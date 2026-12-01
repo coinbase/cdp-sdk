@@ -354,7 +354,7 @@ public class AsyncWithRawResponseTransfersClient {
     /**
      * Create a new transfer to move funds from a source to a target.
      * All transfers first transition to <code>quoted</code>. If <code>execute: false</code>, the transfer stays quoted until you call <code>/v2/transfers/{transferId}/execute</code>.
-     * If <code>execute: true</code>, quoted status emits momentarily before the transfer moves to <code>processing</code>, where execution proceeds. Subscribe to the transfers webhook to  follow progress in real time instead of polling.
+     * If <code>execute: true</code>, quoted status emits momentarily before the transfer moves to <code>processing</code>, where execution proceeds. Subscribe to the transfers webhook to follow progress in real time instead of polling.
      */
     public CompletableFuture<CdpClientHttpResponse<Transfer>> createTransfer(
         TransferRequest request) {
@@ -364,7 +364,7 @@ public class AsyncWithRawResponseTransfersClient {
     /**
      * Create a new transfer to move funds from a source to a target.
      * All transfers first transition to <code>quoted</code>. If <code>execute: false</code>, the transfer stays quoted until you call <code>/v2/transfers/{transferId}/execute</code>.
-     * If <code>execute: true</code>, quoted status emits momentarily before the transfer moves to <code>processing</code>, where execution proceeds. Subscribe to the transfers webhook to  follow progress in real time instead of polling.
+     * If <code>execute: true</code>, quoted status emits momentarily before the transfer moves to <code>processing</code>, where execution proceeds. Subscribe to the transfers webhook to follow progress in real time instead of polling.
      */
     public CompletableFuture<CdpClientHttpResponse<Transfer>> createTransfer(
         TransferRequest request, RequestOptions requestOptions) {
@@ -637,7 +637,7 @@ public class AsyncWithRawResponseTransfersClient {
 
           /**
            * Submit travel rule information for a deposit transfer held pending compliance review.
-           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.</p>
+           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, <code>accountNumber</code>, and <code>financialServiceProvider</code>.</p>
            * <p>If the submitted information satisfies all jurisdictional requirements, <code>status</code> will be <code>completed</code> and the transfer will proceed. Otherwise, <code>status</code> will be <code>incomplete</code> and <code>missingFields</code> will indicate which fields still need to be provided.</p>
            */
           public CompletableFuture<CdpClientHttpResponse<DepositTravelRuleResponse>> submitDepositTravelRule(
@@ -647,7 +647,7 @@ public class AsyncWithRawResponseTransfersClient {
 
           /**
            * Submit travel rule information for a deposit transfer held pending compliance review.
-           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.</p>
+           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, <code>accountNumber</code>, and <code>financialServiceProvider</code>.</p>
            * <p>If the submitted information satisfies all jurisdictional requirements, <code>status</code> will be <code>completed</code> and the transfer will proceed. Otherwise, <code>status</code> will be <code>incomplete</code> and <code>missingFields</code> will indicate which fields still need to be provided.</p>
            */
           public CompletableFuture<CdpClientHttpResponse<DepositTravelRuleResponse>> submitDepositTravelRule(
@@ -657,7 +657,7 @@ public class AsyncWithRawResponseTransfersClient {
 
           /**
            * Submit travel rule information for a deposit transfer held pending compliance review.
-           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.</p>
+           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, <code>accountNumber</code>, and <code>financialServiceProvider</code>.</p>
            * <p>If the submitted information satisfies all jurisdictional requirements, <code>status</code> will be <code>completed</code> and the transfer will proceed. Otherwise, <code>status</code> will be <code>incomplete</code> and <code>missingFields</code> will indicate which fields still need to be provided.</p>
            */
           public CompletableFuture<CdpClientHttpResponse<DepositTravelRuleResponse>> submitDepositTravelRule(
@@ -667,7 +667,7 @@ public class AsyncWithRawResponseTransfersClient {
 
           /**
            * Submit travel rule information for a deposit transfer held pending compliance review.
-           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.</p>
+           * <p>Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, <code>accountNumber</code>, and <code>financialServiceProvider</code>.</p>
            * <p>If the submitted information satisfies all jurisdictional requirements, <code>status</code> will be <code>completed</code> and the transfer will proceed. Otherwise, <code>status</code> will be <code>incomplete</code> and <code>missingFields</code> will indicate which fields still need to be provided.</p>
            */
           public CompletableFuture<CdpClientHttpResponse<DepositTravelRuleResponse>> submitDepositTravelRule(

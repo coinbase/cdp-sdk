@@ -5,6 +5,7 @@
 package com.coinbase.cdp.resources.policyengine.requests;
 
 import com.coinbase.cdp.core.ObjectMappers;
+import com.coinbase.cdp.types.PolicyGroupType;
 import com.coinbase.cdp.types.PolicyRules;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
@@ -30,15 +31,18 @@ import org.jetbrains.annotations.NotNull;
 public final class UpdatePolicyRequest {
   private final Optional<String> idempotencyKey;
 
+  private final Optional<PolicyGroupType> groupType;
+
   private final Optional<String> description;
 
   private final PolicyRules rules;
 
   private final Map<String, Object> additionalProperties;
 
-  private UpdatePolicyRequest(Optional<String> idempotencyKey, Optional<String> description,
-      PolicyRules rules, Map<String, Object> additionalProperties) {
+  private UpdatePolicyRequest(Optional<String> idempotencyKey, Optional<PolicyGroupType> groupType,
+      Optional<String> description, PolicyRules rules, Map<String, Object> additionalProperties) {
     this.idempotencyKey = idempotencyKey;
+    this.groupType = groupType;
     this.description = description;
     this.rules = rules;
     this.additionalProperties = additionalProperties;
@@ -52,6 +56,14 @@ public final class UpdatePolicyRequest {
   @JsonIgnore
   public Optional<String> getIdempotencyKey() {
     return idempotencyKey;
+  }
+
+  /**
+   * @return Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.
+   */
+  @JsonIgnore
+  public Optional<PolicyGroupType> getGroupType() {
+    return groupType;
   }
 
   /**
@@ -80,12 +92,12 @@ public final class UpdatePolicyRequest {
   }
 
   private boolean equalTo(UpdatePolicyRequest other) {
-    return idempotencyKey.equals(other.idempotencyKey) && description.equals(other.description) && rules.equals(other.rules);
+    return idempotencyKey.equals(other.idempotencyKey) && groupType.equals(other.groupType) && description.equals(other.description) && rules.equals(other.rules);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.idempotencyKey, this.description, this.rules);
+    return Objects.hash(this.idempotencyKey, this.groupType, this.description, this.rules);
   }
 
   @java.lang.Override
@@ -120,6 +132,13 @@ public final class UpdatePolicyRequest {
     _FinalStage idempotencyKey(String idempotencyKey);
 
     /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    _FinalStage groupType(Optional<PolicyGroupType> groupType);
+
+    _FinalStage groupType(PolicyGroupType groupType);
+
+    /**
      * <p>An optional human-readable description for the policy.
      * Policy descriptions can consist of alphanumeric characters, spaces, commas, and periods, and be 50 characters or less.</p>
      */
@@ -136,6 +155,8 @@ public final class UpdatePolicyRequest {
 
     private Optional<String> description = Optional.empty();
 
+    private Optional<PolicyGroupType> groupType = Optional.empty();
+
     private Optional<String> idempotencyKey = Optional.empty();
 
     @JsonAnySetter
@@ -147,6 +168,7 @@ public final class UpdatePolicyRequest {
     @java.lang.Override
     public Builder from(UpdatePolicyRequest other) {
       idempotencyKey(other.getIdempotencyKey());
+      groupType(other.getGroupType());
       description(other.getDescription());
       rules(other.getRules());
       return this;
@@ -185,6 +207,29 @@ public final class UpdatePolicyRequest {
     }
 
     /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage groupType(PolicyGroupType groupType) {
+      this.groupType = Optional.ofNullable(groupType);
+      return this;
+    }
+
+    /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "groupType",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage groupType(Optional<PolicyGroupType> groupType) {
+      this.groupType = groupType;
+      return this;
+    }
+
+    /**
      * <p>An optional string request header for making requests safely retryable.
      * When included, duplicate requests with the same key will return identical responses.
      * Refer to our <a href="https://docs.cdp.coinbase.com/api-reference/v2/idempotency">Idempotency docs</a> for more information on using idempotency keys.</p>
@@ -209,7 +254,7 @@ public final class UpdatePolicyRequest {
 
     @java.lang.Override
     public UpdatePolicyRequest build() {
-      return new UpdatePolicyRequest(idempotencyKey, description, rules, additionalProperties);
+      return new UpdatePolicyRequest(idempotencyKey, groupType, description, rules, additionalProperties);
     }
 
     @java.lang.Override

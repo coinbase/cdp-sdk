@@ -34,7 +34,7 @@ class HealthMaintenanceStartedEventAllOfData(BaseModel):
     service: HealthService = Field(description="The service this maintenance window applies to.")
     operation: Optional[HealthOperation] = Field(default=None, description="The operation this maintenance window applies to. Omitted when the maintenance window applies to the service as a whole.")
     starts_at: datetime = Field(description="The start time of the maintenance window: in the future for a `scheduled` window, in the past for one that has already `started`.", alias="startsAt")
-    expected_duration_seconds: Annotated[int, Field(strict=True, ge=0)] = Field(description="The expected duration of the maintenance window, in seconds.", alias="expectedDurationSeconds")
+    expected_duration_seconds: Optional[Annotated[int, Field(strict=True, ge=0)]] = Field(default=None, description="The expected duration of the maintenance window, in seconds.", alias="expectedDurationSeconds")
     status: StrictStr
     message: Optional[StrictStr] = Field(default=None, description="A human-readable description of the maintenance window.")
     __properties: ClassVar[List[str]] = ["service", "operation", "startsAt", "expectedDurationSeconds", "status", "message"]

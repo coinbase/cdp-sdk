@@ -16,7 +16,8 @@
  * When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
  * - The originator's (i.e. your end customer's) name
  * - The originator's address
- * - Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+ * - The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+ * - The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
  *
  * In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
  */

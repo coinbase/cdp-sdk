@@ -39,7 +39,7 @@ public final class DepositTravelRuleVasp {
   }
 
   /**
-   * @return The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).
+   * @return Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.
    */
   @JsonProperty("identifier")
   public Optional<String> getIdentifier() {
@@ -104,7 +104,7 @@ public final class DepositTravelRuleVasp {
     }
 
     /**
-     * <p>The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).</p>
+     * <p>Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.</p>
      */
     @JsonSetter(
         value = "identifier",

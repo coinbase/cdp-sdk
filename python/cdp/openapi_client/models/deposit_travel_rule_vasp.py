@@ -25,9 +25,9 @@ from typing_extensions import Self
 
 class DepositTravelRuleVasp(BaseModel):
     """
-    Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.
+    Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.  > **Deprecation Notice:** Superseded by > `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward > compatibility; no removal date has been announced. The deposit originator > accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The > legacy `identifier` string is passed through unchanged and is not a substitute > for a registry ID. Do not send this field and `financialServiceProvider` for the > same party.
     """ # noqa: E501
-    identifier: Optional[StrictStr] = Field(default=None, description="The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).")
+    identifier: Optional[StrictStr] = Field(default=None, description="Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.")
     name: Optional[StrictStr] = Field(default=None, description="The name of the Virtual Asset Service Provider (VASP).")
     __properties: ClassVar[List[str]] = ["identifier", "name"]
 

@@ -104,7 +104,7 @@ public final class TransferRequest {
   }
 
   /**
-   * @return The symbol of the asset for the amount. This must be one of the assets of the source or target.
+   * @return The symbol of the asset for the amount. It must match the asset of the source when <code>amountType</code> is <code>source</code> (the default), or the asset of the target when <code>amountType</code> is <code>target</code>.
    */
   @JsonProperty("asset")
   public Asset getAsset() {
@@ -200,7 +200,7 @@ public final class TransferRequest {
 
   public interface AssetStage {
     /**
-     * <p>The symbol of the asset for the amount. This must be one of the assets of the source or target.</p>
+     * <p>The symbol of the asset for the amount. It must match the asset of the source when <code>amountType</code> is <code>source</code> (the default), or the asset of the target when <code>amountType</code> is <code>target</code>.</p>
      */
     ExecuteStage asset(@NotNull Asset asset);
   }
@@ -330,8 +330,8 @@ public final class TransferRequest {
     }
 
     /**
-     * <p>The symbol of the asset for the amount. This must be one of the assets of the source or target.</p>
-     * <p>The symbol of the asset for the amount. This must be one of the assets of the source or target.</p>
+     * <p>The symbol of the asset for the amount. It must match the asset of the source when <code>amountType</code> is <code>source</code> (the default), or the asset of the target when <code>amountType</code> is <code>target</code>.</p>
+     * <p>The symbol of the asset for the amount. It must match the asset of the source when <code>amountType</code> is <code>source</code> (the default), or the asset of the target when <code>amountType</code> is <code>target</code>.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override

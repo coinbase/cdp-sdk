@@ -9,8 +9,18 @@ export interface TravelRuleBeneficiary {
     /** Full name of the party. */
     name?: string | undefined;
     address?: CoinbaseApi.PhysicalAddress | undefined;
-    /** Name of the financial institution. */
+    /**
+     * Name of the financial institution.
+     *
+     * > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+     * > for backward compatibility; no removal date has been announced. Replacement:
+     * > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+     * > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+     * > Do not send both fields for the same party.
+     */
     financialInstitution?: string | undefined;
+    /** Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true. */
+    financialServiceProvider?: CoinbaseApi.FinancialServiceProvider | undefined;
     /** The type of the beneficiary's wallet. */
     walletType?: TravelRuleBeneficiary.WalletType | undefined;
 }

@@ -30,7 +30,7 @@ class PaymentMethodBase(BaseModel):
     Common properties shared by all payment method types.
     """ # noqa: E501
     payment_method_id: Annotated[str, Field(strict=True)] = Field(description="The ID of the Payment Method, which is a UUID prefixed by the string `paymentMethod_`.", alias="paymentMethodId")
-    active: StrictBool = Field(description="Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.")
+    active: StrictBool = Field(description="Whether the payment method is active and can be used in transfers.")
     created_at: datetime = Field(description="The timestamp when the payment method was created.", alias="createdAt")
     updated_at: datetime = Field(description="The timestamp when the payment method was last updated.", alias="updatedAt")
     __properties: ClassVar[List[str]] = ["paymentMethodId", "active", "createdAt", "updatedAt"]

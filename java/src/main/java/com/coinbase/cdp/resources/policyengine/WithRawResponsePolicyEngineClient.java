@@ -28,6 +28,7 @@ import com.coinbase.cdp.resources.policyengine.requests.GetPolicyByIdRequest;
 import com.coinbase.cdp.resources.policyengine.requests.ListPoliciesRequest;
 import com.coinbase.cdp.resources.policyengine.requests.PausePolicyRequest;
 import com.coinbase.cdp.resources.policyengine.requests.ResumePolicyRequest;
+import com.coinbase.cdp.resources.policyengine.requests.SimulatePoliciesBody;
 import com.coinbase.cdp.resources.policyengine.requests.UpdatePolicyRequest;
 import com.coinbase.cdp.resources.policyengine.types.ListPoliciesResponse;
 import com.coinbase.cdp.types.Error;
@@ -58,7 +59,7 @@ public class WithRawResponsePolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public CdpClientHttpResponse<ListPoliciesResponse> listPolicies() {
@@ -66,7 +67,7 @@ public class WithRawResponsePolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public CdpClientHttpResponse<ListPoliciesResponse> listPolicies(RequestOptions requestOptions) {
@@ -74,7 +75,7 @@ public class WithRawResponsePolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public CdpClientHttpResponse<ListPoliciesResponse> listPolicies(ListPoliciesRequest request) {
@@ -82,14 +83,17 @@ public class WithRawResponsePolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public CdpClientHttpResponse<ListPoliciesResponse> listPolicies(ListPoliciesRequest request,
       RequestOptions requestOptions) {
     HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
-      .addPathSegments("v2/policy-engine/policies");if (request.getPageSize().isPresent()) {
+      .addPathSegments("v2/policy-engine/policies");if (request.getGroupType().isPresent()) {
+        QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+      }
+      if (request.getPageSize().isPresent()) {
         QueryStringMapper.addQueryParameter(httpUrl, "pageSize", request.getPageSize().get(), false);
       }
       if (request.getPageToken().isPresent()) {
@@ -155,7 +159,10 @@ public class WithRawResponsePolicyEngineClient {
         RequestOptions requestOptions) {
       HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
-        .addPathSegments("v2/policy-engine/policies");if (requestOptions != null) {
+        .addPathSegments("v2/policy-engine/policies");if (request.getGroupType().isPresent()) {
+          QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+        }
+        if (requestOptions != null) {
           requestOptions.getQueryParameters().forEach((_key, _value) -> {
             httpUrl.addQueryParameter(_key, _value);
           } );
@@ -219,7 +226,29 @@ public class WithRawResponsePolicyEngineClient {
        * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
        */
       public CdpClientHttpResponse<PolicySimulationResult> simulatePolicies(
-          SimulatePoliciesRequest request) {
+          SimulatePoliciesRequest body) {
+        return simulatePolicies(SimulatePoliciesBody.builder().body(body).build());
+      }
+
+      /**
+       * Simulates policy evaluation for one operation against the project's current policies and returns the <code>action</code> the real operation would take, the rule that decided it, and the first unmet criterion of every rule that did not match.  Nothing is signed, broadcast, or persisted, and gas and nonce are not populated: the transaction is evaluated as submitted.
+       * Each unmet criterion (<code>observed</code>) and each matched-rule criterion (<code>observations</code>) can include the value observed in the request, with messages and decoded arguments returned up to their documented size limits.
+       * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
+       * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
+       */
+      public CdpClientHttpResponse<PolicySimulationResult> simulatePolicies(
+          SimulatePoliciesRequest body, RequestOptions requestOptions) {
+        return simulatePolicies(SimulatePoliciesBody.builder().body(body).build(), requestOptions);
+      }
+
+      /**
+       * Simulates policy evaluation for one operation against the project's current policies and returns the <code>action</code> the real operation would take, the rule that decided it, and the first unmet criterion of every rule that did not match.  Nothing is signed, broadcast, or persisted, and gas and nonce are not populated: the transaction is evaluated as submitted.
+       * Each unmet criterion (<code>observed</code>) and each matched-rule criterion (<code>observations</code>) can include the value observed in the request, with messages and decoded arguments returned up to their documented size limits.
+       * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
+       * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
+       */
+      public CdpClientHttpResponse<PolicySimulationResult> simulatePolicies(
+          SimulatePoliciesBody request) {
         return simulatePolicies(request,null);
       }
 
@@ -230,29 +259,32 @@ public class WithRawResponsePolicyEngineClient {
        * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
        */
       public CdpClientHttpResponse<PolicySimulationResult> simulatePolicies(
-          SimulatePoliciesRequest request, RequestOptions requestOptions) {
+          SimulatePoliciesBody request, RequestOptions requestOptions) {
         HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
-          .addPathSegments("v2/policy-engine/simulate");if (requestOptions != null) {
+          .addPathSegments("v2/policy-engine/simulate");if (request.getGroupType().isPresent()) {
+            QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+          }
+          if (requestOptions != null) {
             requestOptions.getQueryParameters().forEach((_key, _value) -> {
               httpUrl.addQueryParameter(_key, _value);
             } );
           }
           RequestBody body;
           try {
-            body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+            body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request.getBody()), MediaTypes.APPLICATION_JSON);
           }
-          catch(JsonProcessingException e) {
-            throw new CdpClientException("Failed to serialize request", e);
+          catch(Exception e) {
+            throw new RuntimeException(e);
           }
-          Request okhttpRequest = new Request.Builder()
+          Request.Builder _requestBuilder = new Request.Builder()
             .url(httpUrl.build())
             .method("POST", body)
             .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
             .headers(Headers.of(clientOptions.headers(requestOptions)))
             .addHeader("Content-Type", "application/json")
-            .addHeader("Accept", "application/json")
-            .build();
+            .addHeader("Accept", "application/json");
+          Request okhttpRequest = _requestBuilder.build();
           OkHttpClient client = clientOptions.httpClient();
           if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
             client = clientOptions.httpClientWithTimeout(requestOptions);
@@ -320,7 +352,10 @@ public class WithRawResponsePolicyEngineClient {
           HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
             .addPathSegments("v2/policy-engine/policies")
-            .addPathSegment(policyId);if (requestOptions != null) {
+            .addPathSegment(policyId);if (request.getGroupType().isPresent()) {
+              QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+            }
+            if (requestOptions != null) {
               requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
               } );
@@ -380,7 +415,10 @@ public class WithRawResponsePolicyEngineClient {
             HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
               .addPathSegments("v2/policy-engine/policies")
-              .addPathSegment(policyId);if (requestOptions != null) {
+              .addPathSegment(policyId);if (request.getGroupType().isPresent()) {
+                QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+              }
+              if (requestOptions != null) {
                 requestOptions.getQueryParameters().forEach((_key, _value) -> {
                   httpUrl.addQueryParameter(_key, _value);
                 } );
@@ -469,7 +507,10 @@ public class WithRawResponsePolicyEngineClient {
               HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
                 .addPathSegments("v2/policy-engine/policies")
-                .addPathSegment(policyId);if (requestOptions != null) {
+                .addPathSegment(policyId);if (request.getGroupType().isPresent()) {
+                  QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+                }
+                if (requestOptions != null) {
                   requestOptions.getQueryParameters().forEach((_key, _value) -> {
                     httpUrl.addQueryParameter(_key, _value);
                   } );
@@ -551,7 +592,10 @@ public class WithRawResponsePolicyEngineClient {
 
                   .addPathSegments("v2/policy-engine/policies")
                   .addPathSegment(policyId)
-                  .addPathSegments("pause");if (requestOptions != null) {
+                  .addPathSegments("pause");if (request.getGroupType().isPresent()) {
+                    QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+                  }
+                  if (requestOptions != null) {
                     requestOptions.getQueryParameters().forEach((_key, _value) -> {
                       httpUrl.addQueryParameter(_key, _value);
                     } );
@@ -640,7 +684,10 @@ public class WithRawResponsePolicyEngineClient {
 
                     .addPathSegments("v2/policy-engine/policies")
                     .addPathSegment(policyId)
-                    .addPathSegments("resume");if (requestOptions != null) {
+                    .addPathSegments("resume");if (request.getGroupType().isPresent()) {
+                      QueryStringMapper.addQueryParameter(httpUrl, "groupType", request.getGroupType().get(), false);
+                    }
+                    if (requestOptions != null) {
                       requestOptions.getQueryParameters().forEach((_key, _value) -> {
                         httpUrl.addQueryParameter(_key, _value);
                       } );

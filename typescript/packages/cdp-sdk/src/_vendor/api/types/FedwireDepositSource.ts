@@ -3,17 +3,17 @@
 import type * as CoinbaseApi from "../index.js";
 
 /**
- * The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.
+ * The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.
  */
 export interface FedwireDepositSource {
     /** The fiat currency of the Fedwire deposit (e.g., `usd`). */
     currency: CoinbaseApi.Asset;
-    /** The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. */
+    /** The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits. */
     omad: string;
-    /** The originator's bank account number. Masked on webhook payloads. */
+    /** The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits. */
     accountNumber: string;
-    /** The name of the originator. Masked on webhook payloads. */
+    /** The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits. */
     originatorName: string;
-    /** The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. */
+    /** The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits. */
     originatorToBeneficiary?: string[] | undefined;
 }

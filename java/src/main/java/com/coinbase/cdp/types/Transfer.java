@@ -53,6 +53,8 @@ public final class Transfer {
 
   private final Optional<String> failureReason;
 
+  private final Optional<TransferFailureDetails> failureDetails;
+
   private final Optional<OffsetDateTime> expiresAt;
 
   private final Optional<OffsetDateTime> executedAt;
@@ -72,10 +74,11 @@ public final class Transfer {
       Optional<Asset> sourceAsset, Optional<String> targetAmount, Optional<Asset> targetAsset,
       Optional<TransferExchangeRate> exchangeRate, Optional<TransferFees> fees,
       Optional<TransferEstimate> estimate, Optional<OffsetDateTime> completedAt,
-      Optional<String> failureReason, Optional<OffsetDateTime> expiresAt,
-      Optional<OffsetDateTime> executedAt, Optional<OffsetDateTime> createdAt,
-      Optional<OffsetDateTime> updatedAt, Optional<Metadata> metadata,
-      Optional<TransferDetails> details, Map<String, Object> additionalProperties) {
+      Optional<String> failureReason, Optional<TransferFailureDetails> failureDetails,
+      Optional<OffsetDateTime> expiresAt, Optional<OffsetDateTime> executedAt,
+      Optional<OffsetDateTime> createdAt, Optional<OffsetDateTime> updatedAt,
+      Optional<Metadata> metadata, Optional<TransferDetails> details,
+      Map<String, Object> additionalProperties) {
     this.transferId = transferId;
     this.status = status;
     this.source = source;
@@ -89,6 +92,7 @@ public final class Transfer {
     this.estimate = estimate;
     this.completedAt = completedAt;
     this.failureReason = failureReason;
+    this.failureDetails = failureDetails;
     this.expiresAt = expiresAt;
     this.executedAt = executedAt;
     this.createdAt = createdAt;
@@ -191,6 +195,14 @@ public final class Transfer {
   }
 
   /**
+   * @return Structured, machine-readable failure information. Always present when status is <code>failed</code> (a <code>generic_failure</code> code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text <code>failureReason</code> for programmatic error handling.
+   */
+  @JsonProperty("failureDetails")
+  public Optional<TransferFailureDetails> getFailureDetails() {
+    return failureDetails;
+  }
+
+  /**
    * @return The date and time when this transfer will expire if not executed. Only present for <code>quoted</code> status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false.
    */
   @JsonProperty("expiresAt")
@@ -244,12 +256,12 @@ public final class Transfer {
   }
 
   private boolean equalTo(Transfer other) {
-    return transferId.equals(other.transferId) && status.equals(other.status) && source.equals(other.source) && target.equals(other.target) && sourceAmount.equals(other.sourceAmount) && sourceAsset.equals(other.sourceAsset) && targetAmount.equals(other.targetAmount) && targetAsset.equals(other.targetAsset) && exchangeRate.equals(other.exchangeRate) && fees.equals(other.fees) && estimate.equals(other.estimate) && completedAt.equals(other.completedAt) && failureReason.equals(other.failureReason) && expiresAt.equals(other.expiresAt) && executedAt.equals(other.executedAt) && createdAt.equals(other.createdAt) && updatedAt.equals(other.updatedAt) && metadata.equals(other.metadata) && details.equals(other.details);
+    return transferId.equals(other.transferId) && status.equals(other.status) && source.equals(other.source) && target.equals(other.target) && sourceAmount.equals(other.sourceAmount) && sourceAsset.equals(other.sourceAsset) && targetAmount.equals(other.targetAmount) && targetAsset.equals(other.targetAsset) && exchangeRate.equals(other.exchangeRate) && fees.equals(other.fees) && estimate.equals(other.estimate) && completedAt.equals(other.completedAt) && failureReason.equals(other.failureReason) && failureDetails.equals(other.failureDetails) && expiresAt.equals(other.expiresAt) && executedAt.equals(other.executedAt) && createdAt.equals(other.createdAt) && updatedAt.equals(other.updatedAt) && metadata.equals(other.metadata) && details.equals(other.details);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.transferId, this.status, this.source, this.target, this.sourceAmount, this.sourceAsset, this.targetAmount, this.targetAsset, this.exchangeRate, this.fees, this.estimate, this.completedAt, this.failureReason, this.expiresAt, this.executedAt, this.createdAt, this.updatedAt, this.metadata, this.details);
+    return Objects.hash(this.transferId, this.status, this.source, this.target, this.sourceAmount, this.sourceAsset, this.targetAmount, this.targetAsset, this.exchangeRate, this.fees, this.estimate, this.completedAt, this.failureReason, this.failureDetails, this.expiresAt, this.executedAt, this.createdAt, this.updatedAt, this.metadata, this.details);
   }
 
   @java.lang.Override
@@ -350,6 +362,13 @@ public final class Transfer {
     _FinalStage failureReason(String failureReason);
 
     /**
+     * <p>Structured, machine-readable failure information. Always present when status is <code>failed</code> (a <code>generic_failure</code> code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text <code>failureReason</code> for programmatic error handling.</p>
+     */
+    _FinalStage failureDetails(Optional<TransferFailureDetails> failureDetails);
+
+    _FinalStage failureDetails(TransferFailureDetails failureDetails);
+
+    /**
      * <p>The date and time when this transfer will expire if not executed. Only present for <code>quoted</code> status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false.</p>
      */
     _FinalStage expiresAt(Optional<OffsetDateTime> expiresAt);
@@ -406,6 +425,8 @@ public final class Transfer {
 
     private Optional<OffsetDateTime> expiresAt = Optional.empty();
 
+    private Optional<TransferFailureDetails> failureDetails = Optional.empty();
+
     private Optional<String> failureReason = Optional.empty();
 
     private Optional<OffsetDateTime> completedAt = Optional.empty();
@@ -449,6 +470,7 @@ public final class Transfer {
       estimate(other.getEstimate());
       completedAt(other.getCompletedAt());
       failureReason(other.getFailureReason());
+      failureDetails(other.getFailureDetails());
       expiresAt(other.getExpiresAt());
       executedAt(other.getExecutedAt());
       createdAt(other.getCreatedAt());
@@ -593,6 +615,29 @@ public final class Transfer {
     )
     public _FinalStage expiresAt(Optional<OffsetDateTime> expiresAt) {
       this.expiresAt = expiresAt;
+      return this;
+    }
+
+    /**
+     * <p>Structured, machine-readable failure information. Always present when status is <code>failed</code> (a <code>generic_failure</code> code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text <code>failureReason</code> for programmatic error handling.</p>
+     * @return Reference to {@code this} so that method calls can be chained together.
+     */
+    @java.lang.Override
+    public _FinalStage failureDetails(TransferFailureDetails failureDetails) {
+      this.failureDetails = Optional.ofNullable(failureDetails);
+      return this;
+    }
+
+    /**
+     * <p>Structured, machine-readable failure information. Always present when status is <code>failed</code> (a <code>generic_failure</code> code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text <code>failureReason</code> for programmatic error handling.</p>
+     */
+    @java.lang.Override
+    @JsonSetter(
+        value = "failureDetails",
+        nulls = Nulls.SKIP
+    )
+    public _FinalStage failureDetails(Optional<TransferFailureDetails> failureDetails) {
+      this.failureDetails = failureDetails;
       return this;
     }
 
@@ -837,7 +882,7 @@ public final class Transfer {
 
     @java.lang.Override
     public Transfer build() {
-      return new Transfer(transferId, status, source, target, sourceAmount, sourceAsset, targetAmount, targetAsset, exchangeRate, fees, estimate, completedAt, failureReason, expiresAt, executedAt, createdAt, updatedAt, metadata, details, additionalProperties);
+      return new Transfer(transferId, status, source, target, sourceAmount, sourceAsset, targetAmount, targetAsset, exchangeRate, fees, estimate, completedAt, failureReason, failureDetails, expiresAt, executedAt, createdAt, updatedAt, metadata, details, additionalProperties);
     }
 
     @java.lang.Override

@@ -72,3 +72,95 @@ describe("PausePolicyBodySchema", () => {
     }
   });
 });
+
+describe("transfer rules", () => {
+  const transferRule = (criteria: unknown[]) => ({
+    action: "accept",
+    operation: "transfer",
+    criteria,
+  });
+
+  const validCriteria: Record<string, unknown> = {
+    evmAddress: {
+      type: "evmAddress",
+      addresses: ["0x742d35Cc6634C0532925a3b844Bc454e4438f44e"],
+      operator: "in",
+    },
+    evmNetwork: { type: "evmNetwork", networks: ["base", "ethereum"], operator: "in" },
+    solAddress: {
+      type: "solAddress",
+      addresses: ["HpabPRRCFbBKSuJr5PdkVvQc85FyxyTWkFM2obBRSvHT"],
+      operator: "not in",
+    },
+    solNetwork: { type: "solNetwork", networks: ["solana"], operator: "in" },
+    transferAmount: {
+      type: "transferAmount",
+      currency: "usd",
+      amount: "100.00",
+      operator: ">",
+    },
+  };
+
+  it.each(Object.entries(validCriteria))("should accept a %s criterion", (_type, criterion) => {
+    const result = CreatePolicyBodySchema.safeParse({
+      scope: "account",
+      rules: [transferRule([criterion])],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("should accept every criterion type in one rule", () => {
+    const result = UpdatePolicyBodySchema.safeParse({
+      rules: [transferRule(Object.values(validCriteria))],
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it.each([
+    ["empty criteria", []],
+    ["unknown network", [{ type: "evmNetwork", networks: ["not-a-chain"], operator: "in" }]],
+    ["short evm address", [{ type: "evmAddress", addresses: ["0x123"], operator: "in" }]],
+    [
+      "solana address in evmAddress",
+      [
+        {
+          type: "evmAddress",
+          addresses: ["HpabPRRCFbBKSuJr5PdkVvQc85FyxyTWkFM2obBRSvHT"],
+          operator: "in",
+        },
+      ],
+    ],
+    [
+      "usdc currency",
+      [{ type: "transferAmount", currency: "usdc", amount: "1.00", operator: ">" }],
+    ],
+    ["negative amount", [{ type: "transferAmount", currency: "usd", amount: "-1", operator: ">" }]],
+    [
+      "scientific notation amount",
+      [{ type: "transferAmount", currency: "usd", amount: "1e3", operator: ">" }],
+    ],
+    [
+      "leading zero amount",
+      [{ type: "transferAmount", currency: "usd", amount: "01.00", operator: ">" }],
+    ],
+    [
+      "in operator on transferAmount",
+      [{ type: "transferAmount", currency: "usd", amount: "1.00", operator: "in" }],
+    ],
+    ["unknown criterion type", [{ type: "ethValue", ethValue: "1", operator: ">" }]],
+  ])("should reject %s", (_name, criteria) => {
+    const result = CreatePolicyBodySchema.safeParse({
+      scope: "account",
+      rules: [transferRule(criteria)],
+    });
+    expect(result.success).toBe(false);
+  });
+
+  it("should still reject an unknown operation", () => {
+    const result = CreatePolicyBodySchema.safeParse({
+      scope: "account",
+      rules: [{ action: "accept", operation: "wire", criteria: [validCriteria.transferAmount] }],
+    });
+    expect(result.success).toBe(false);
+  });
+});

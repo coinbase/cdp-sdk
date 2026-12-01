@@ -9,7 +9,7 @@ description: |
 compatibility: Requires a CDP API key and wallet secret. Node.js >= 22 (TypeScript) or Python >= 3.10.
 metadata:
   author: cdp@coinbase.com
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Build an x402 client
@@ -26,10 +26,12 @@ you resolved to in step 3. This file covers TypeScript and Python; reading both 
 - **The user's end users should pay from their own wallets.** That is
   [x402 payments with User Wallets](https://docs.cdp.coinbase.com/wallets/using-wallets/x402-payments),
   a browser flow, not this server-side one.
-- **The user wants an agent to spend money now, without writing code.** Use the agentic-wallet
-  [pay-for-service](https://docs.cdp.coinbase.com/agentic-wallet/cli/skills/pay-for-service) skill,
-  which drives the `awal` CLI. It is the nearest neighbour to this skill and the most likely
-  mis-selection.
+- **The user wants an agent to spend money now, without writing code.** Send them to
+  [Coinbase Wallet MCP](https://www.coinbase.com/skill.md): choose its Wallet MCP section (Coinbase
+  MCP is for account trading) and follow the
+  [setup guide](https://docs.cdp.coinbase.com/coinbase-for-agents/wallet-mcp/skill.md). Check that
+  the Wallet MCP tools are callable before paying. Depending on the tool, a payment returns an
+  approval link for the user or signs without one; follow the live tool descriptions.
 - **The user is the one charging.** Use the `build-x402-server` skill.
 - **The user needs to construct and sign a payment by hand** (`signX402Payment`, custom retry
   logic). Out of scope here; see

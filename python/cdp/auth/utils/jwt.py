@@ -193,10 +193,13 @@ def generate_jwt(options: JwtOptions) -> str:
         claims = {
             "sub": options.api_key_id,
             "iss": "cdp",
-            "aud": options.audience,
             "nbf": now,
             "exp": now + expires_in,
         }
+
+        # RFC 7519 allows only string or array values, so omit aud when unset
+        if options.audience:
+            claims["aud"] = options.audience
 
         # Add the uris claim only for JWTs intended for REST API requests, not for websocket connections
         if has_all_uri_params:

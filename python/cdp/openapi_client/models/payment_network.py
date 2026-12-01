@@ -32,6 +32,7 @@ class PaymentNetwork(str, Enum):
     SOLANA = 'solana'
     ARBITRUM = 'arbitrum'
     OPTIMISM = 'optimism'
+    POLYGON = 'polygon'
     MONAD = 'monad'
     SUI = 'sui'
     AVACCHAIN = 'avacchain'

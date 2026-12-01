@@ -6,12 +6,23 @@ import type * as CoinbaseApi from "../index.js";
  * Originator information for a deposit travel rule submission.
  */
 export interface DepositTravelRuleOriginator {
+    /** The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise. */
+    accountNumber?: string | undefined;
     /** Full name of the originator. */
     name?: string | undefined;
     address?: CoinbaseApi.PhysicalAddress | undefined;
-    /** Name of the financial institution. */
+    /**
+     * Name of the financial institution.
+     *
+     * > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+     * > for backward compatibility; no removal date has been announced. Replacement:
+     * > `financialServiceProvider.name` with `identifier.type: registry_id`. Do not
+     * > send both fields for the same party.
+     */
     financialInstitution?: string | undefined;
     virtualAssetServiceProvider?: CoinbaseApi.DepositTravelRuleVasp | undefined;
+    /** Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions. */
+    financialServiceProvider?: CoinbaseApi.FinancialServiceProvider | undefined;
     /** Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier). */
     personalId?: string | undefined;
     /** Date of birth of the originator. */

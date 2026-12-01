@@ -1051,6 +1051,11 @@ Determines whether the policy applies at the project level or account level."""
 PolicyScope = Literal["project", "account"]
 
 
+"""Type selecting whether a policy request uses the project or the entity policy group.
+Omitting it sends no groupType and uses the project."""
+PolicyGroupType = Literal["project", "entity"]
+
+
 """Type representing a policy rule that can accept or reject specific operations based on a set of criteria."""
 Rule = (
     SendEvmTransactionRule

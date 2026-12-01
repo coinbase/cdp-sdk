@@ -30,3 +30,7 @@ export * from "../_vendor/api/types/DepositTravelRuleOriginator.js";
 export * from "../_vendor/api/types/DepositTravelRuleResponse.js";
 export * from "../_vendor/api/types/DepositTravelRuleVasp.js";
 export * from "../_vendor/api/types/FiatDepositDestination.js";
+export * from "../_vendor/api/types/PaymentsDepositDestinationsActivatedEvent.js";
+export * from "../_vendor/api/types/PaymentsDepositDestinationsDeactivatedEvent.js";
+export * from "../_vendor/api/types/PaymentsDepositDestinationsEventData.js";
+export * from "../_vendor/api/types/PaymentsDepositDestinationsInitiatedEvent.js";

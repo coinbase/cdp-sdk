@@ -21,8 +21,8 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
+from cdp.openapi_client.models.customer_address import CustomerAddress
 from cdp.openapi_client.models.date_of_birth_lenient import DateOfBirthLenient
-from cdp.openapi_client.models.individual_input_address import IndividualInputAddress
 from typing import Optional, Set
 from typing_extensions import Self
 
@@ -30,9 +30,9 @@ class IndividualInput(BaseModel):
     """
     Individual customer data submitted on create / update requests. Fields are organized by the capabilities they unlock; not all are required for all customers (the requirements depend on which capabilities are requested). Read responses return the narrower `Individual` object (only `firstName`, `lastName`, and `email`), not this full request shape. 
     """ # noqa: E501
-    first_name: Optional[StrictStr] = Field(default=None, description="First name (given name).", alias="firstName")
-    last_name: Optional[StrictStr] = Field(default=None, description="Last name (family name/surname).", alias="lastName")
-    address: Optional[IndividualInputAddress] = None
+    first_name: Optional[Annotated[str, Field(strict=True, max_length=60)]] = Field(default=None, description="First name (given name). At most 60 characters.", alias="firstName")
+    last_name: Optional[Annotated[str, Field(strict=True, max_length=60)]] = Field(default=None, description="Last name (family name/surname). At most 60 characters.", alias="lastName")
+    address: Optional[CustomerAddress] = Field(default=None, description="Primary residential address. Only US addresses are currently supported. Non-US `countryCode` values are rejected with a 400. `line1` and `line2` are each at most 35 characters, `city` at most 40, and `postCode` at most 16. Abbreviate a long street as described on `CustomerAddress`. ")
     ssn_last4: Optional[Annotated[str, Field(min_length=4, strict=True, max_length=4)]] = Field(default=None, description="Last 4 digits of the Social Security Number (US only). Used for identity verification. ", alias="ssnLast4")
     date_of_birth: Optional[DateOfBirthLenient] = Field(default=None, description="Date of birth.", alias="dateOfBirth")
     full_ssn: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="Full Social Security Number (US only). ", alias="fullSsn")
@@ -205,7 +205,7 @@ class IndividualInput(BaseModel):
         _obj = cls.model_validate({
             "firstName": obj.get("firstName"),
             "lastName": obj.get("lastName"),
-            "address": IndividualInputAddress.from_dict(obj["address"]) if obj.get("address") is not None else None,
+            "address": CustomerAddress.from_dict(obj["address"]) if obj.get("address") is not None else None,
             "ssnLast4": obj.get("ssnLast4"),
             "dateOfBirth": DateOfBirthLenient.from_dict(obj["dateOfBirth"]) if obj.get("dateOfBirth") is not None else None,
             "fullSsn": obj.get("fullSsn"),

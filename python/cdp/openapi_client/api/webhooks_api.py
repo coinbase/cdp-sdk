@@ -21,7 +21,12 @@ from datetime import datetime
 from pydantic import Field, StrictStr, field_validator
 from typing import Optional
 from typing_extensions import Annotated
+from cdp.openapi_client.models.webhook_delivery_list_response import WebhookDeliveryListResponse
+from cdp.openapi_client.models.webhook_delivery_response import WebhookDeliveryResponse
 from cdp.openapi_client.models.webhook_event_list_response import WebhookEventListResponse
+from cdp.openapi_client.models.webhook_match_list_response import WebhookMatchListResponse
+from cdp.openapi_client.models.webhook_match_response import WebhookMatchResponse
+from cdp.openapi_client.models.webhook_match_status import WebhookMatchStatus
 from cdp.openapi_client.models.webhook_subscription_list_response import WebhookSubscriptionListResponse
 from cdp.openapi_client.models.webhook_subscription_request import WebhookSubscriptionRequest
 from cdp.openapi_client.models.webhook_subscription_response import WebhookSubscriptionResponse
@@ -878,6 +883,915 @@ class WebhooksApi:
 
 
     @validate_call
+    async def get_webhook_subscription_delivery(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        delivery_id: Annotated[StrictStr, Field(description="Unique identifier for the webhook delivery attempt.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> WebhookDeliveryResponse:
+        """Get webhook subscription delivery
+
+        Retrieve a single webhook delivery attempt for a subscription, including its event ID, attempt number, and attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param delivery_id: Unique identifier for the webhook delivery attempt. (required)
+        :type delivery_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_delivery_serialize(
+            subscription_id=subscription_id,
+            delivery_id=delivery_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def get_webhook_subscription_delivery_with_http_info(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        delivery_id: Annotated[StrictStr, Field(description="Unique identifier for the webhook delivery attempt.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[WebhookDeliveryResponse]:
+        """Get webhook subscription delivery
+
+        Retrieve a single webhook delivery attempt for a subscription, including its event ID, attempt number, and attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param delivery_id: Unique identifier for the webhook delivery attempt. (required)
+        :type delivery_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_delivery_serialize(
+            subscription_id=subscription_id,
+            delivery_id=delivery_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def get_webhook_subscription_delivery_without_preload_content(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        delivery_id: Annotated[StrictStr, Field(description="Unique identifier for the webhook delivery attempt.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get webhook subscription delivery
+
+        Retrieve a single webhook delivery attempt for a subscription, including its event ID, attempt number, and attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param delivery_id: Unique identifier for the webhook delivery attempt. (required)
+        :type delivery_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_delivery_serialize(
+            subscription_id=subscription_id,
+            delivery_id=delivery_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_webhook_subscription_delivery_serialize(
+        self,
+        subscription_id,
+        delivery_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if subscription_id is not None:
+            _path_params['subscriptionId'] = subscription_id
+        if delivery_id is not None:
+            _path_params['deliveryId'] = delivery_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'apiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries/{deliveryId}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def get_webhook_subscription_match(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        match_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook matched event.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> WebhookMatchResponse:
+        """Get webhook subscription matched event
+
+        Retrieve a specific webhook matched event for a subscription, including its payload, delivery state, attempt count, and latest delivery attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param match_id: Unique identifier for the webhook matched event. (required)
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_match_serialize(
+            subscription_id=subscription_id,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def get_webhook_subscription_match_with_http_info(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        match_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook matched event.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[WebhookMatchResponse]:
+        """Get webhook subscription matched event
+
+        Retrieve a specific webhook matched event for a subscription, including its payload, delivery state, attempt count, and latest delivery attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param match_id: Unique identifier for the webhook matched event. (required)
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_match_serialize(
+            subscription_id=subscription_id,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def get_webhook_subscription_match_without_preload_content(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        match_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook matched event.")],
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Get webhook subscription matched event
+
+        Retrieve a specific webhook matched event for a subscription, including its payload, delivery state, attempt count, and latest delivery attempt details. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param match_id: Unique identifier for the webhook matched event. (required)
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._get_webhook_subscription_match_serialize(
+            subscription_id=subscription_id,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _get_webhook_subscription_match_serialize(
+        self,
+        subscription_id,
+        match_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if subscription_id is not None:
+            _path_params['subscriptionId'] = subscription_id
+        if match_id is not None:
+            _path_params['matchId'] = match_id
+        # process the query parameters
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'apiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/data/webhooks/subscriptions/{subscriptionId}/matches/{matchId}',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def list_webhook_subscription_deliveries(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of deliveries to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        match_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter delivery attempts by a specific matched event ID.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> WebhookDeliveryListResponse:
+        """List webhook subscription deliveries
+
+        Retrieve a paginated list of delivery attempts for a webhook subscription, ordered by `attemptedAt` in descending order (most recent first).  Each delivery represents one attempt to the `target` URL, including its attempt number and outcome.  Use `matchId` to filter attempts for a specific matched event. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of deliveries to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param match_id: Filter delivery attempts by a specific matched event ID.
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_deliveries_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def list_webhook_subscription_deliveries_with_http_info(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of deliveries to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        match_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter delivery attempts by a specific matched event ID.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[WebhookDeliveryListResponse]:
+        """List webhook subscription deliveries
+
+        Retrieve a paginated list of delivery attempts for a webhook subscription, ordered by `attemptedAt` in descending order (most recent first).  Each delivery represents one attempt to the `target` URL, including its attempt number and outcome.  Use `matchId` to filter attempts for a specific matched event. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of deliveries to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param match_id: Filter delivery attempts by a specific matched event ID.
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_deliveries_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def list_webhook_subscription_deliveries_without_preload_content(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of deliveries to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        match_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter delivery attempts by a specific matched event ID.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List webhook subscription deliveries
+
+        Retrieve a paginated list of delivery attempts for a webhook subscription, ordered by `attemptedAt` in descending order (most recent first).  Each delivery represents one attempt to the `target` URL, including its attempt number and outcome.  Use `matchId` to filter attempts for a specific matched event. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of deliveries to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param match_id: Filter delivery attempts by a specific matched event ID.
+        :type match_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_deliveries_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            match_id=match_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookDeliveryListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_webhook_subscription_deliveries_serialize(
+        self,
+        subscription_id,
+        page_size,
+        page_token,
+        match_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if subscription_id is not None:
+            _path_params['subscriptionId'] = subscription_id
+        # process the query parameters
+        if page_size is not None:
+            
+            _query_params.append(('pageSize', page_size))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        if match_id is not None:
+            
+            _query_params.append(('matchId', match_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'apiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
     async def list_webhook_subscription_events(
         self,
         subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
@@ -898,9 +1812,9 @@ class WebhooksApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> WebhookEventListResponse:
-        """List webhook subscription events
+        """(Deprecated) List webhook subscription events
 
-        Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
+        **Deprecation Notice:** This endpoint is deprecated in favor of `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches`. Use `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches` for a richer history of events delivered to a webhook subscription.  Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
 
         :param subscription_id: Unique identifier for the webhook subscription. (required)
         :type subscription_id: str
@@ -933,6 +1847,7 @@ class WebhooksApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/data/webhooks/subscriptions/{subscriptionId}/events is deprecated.", DeprecationWarning)
 
         _param = self._list_webhook_subscription_events_serialize(
             subscription_id=subscription_id,
@@ -986,9 +1901,9 @@ class WebhooksApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[WebhookEventListResponse]:
-        """List webhook subscription events
+        """(Deprecated) List webhook subscription events
 
-        Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
+        **Deprecation Notice:** This endpoint is deprecated in favor of `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches`. Use `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches` for a richer history of events delivered to a webhook subscription.  Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
 
         :param subscription_id: Unique identifier for the webhook subscription. (required)
         :type subscription_id: str
@@ -1021,6 +1936,7 @@ class WebhooksApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/data/webhooks/subscriptions/{subscriptionId}/events is deprecated.", DeprecationWarning)
 
         _param = self._list_webhook_subscription_events_serialize(
             subscription_id=subscription_id,
@@ -1074,9 +1990,9 @@ class WebhooksApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """List webhook subscription events
+        """(Deprecated) List webhook subscription events
 
-        Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
+        **Deprecation Notice:** This endpoint is deprecated in favor of `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches`. Use `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches` for a richer history of events delivered to a webhook subscription.  Retrieve webhook event delivery attempts for a specific subscription. Returns event deliveries in descending order by creation time (newest first), including delivery status, retry count, and response details.  ### Use Cases - Debug webhook delivery failures and inspect response codes - Monitor delivery status and retry counts - Audit event delivery history for a subscription - Verify that expected events were sent to webhook URLs  ### Filtering Use optional query parameters to narrow results: - `eventId` — find a specific event by ID - `minCreatedAt` / `maxCreatedAt` — filter by time range - `eventTypeNames` — filter by event type (comma-separated)  **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported. 
 
         :param subscription_id: Unique identifier for the webhook subscription. (required)
         :type subscription_id: str
@@ -1109,6 +2025,7 @@ class WebhooksApi:
         :type _host_index: int, optional
         :return: Returns the result object.
         """ # noqa: E501
+        warnings.warn("GET /v2/data/webhooks/subscriptions/{subscriptionId}/events is deprecated.", DeprecationWarning)
 
         _param = self._list_webhook_subscription_events_serialize(
             subscription_id=subscription_id,
@@ -1224,6 +2141,419 @@ class WebhooksApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v2/data/webhooks/subscriptions/{subscriptionId}/events',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def list_webhook_subscription_matches(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of matches to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        event_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter by a specific event ID.")] = None,
+        min_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or after this timestamp (RFC 3339 format).")] = None,
+        max_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or before this timestamp (RFC 3339 format).")] = None,
+        event_types: Annotated[Optional[StrictStr], Field(description="Filter by event type names (comma-separated).")] = None,
+        status: Annotated[Optional[WebhookMatchStatus], Field(description="Filter matched events by status.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> WebhookMatchListResponse:
+        """List webhook subscription matched events
+
+        Retrieve webhook events that match the `subscriptionId` specified.  Returns matches in descending order by creation time (newest first), including delivery status, retry count, next attempt time, and response details.  Only matched events are returned. Matched events are events that **both**:   * Have the same `eventType` as defined in the subscription's list of `eventTypes`.   * Match all `labels` defined in the subscription's `labels`.  If an event didn't match the subscription's `labels` or `eventTypes`, it will not be returned by this endpoint.  ### Use Cases  - View all events for a subscription to inspect subscription health - Confirm that a `target` URL received all matched events successfully  Use `eventId` to find all matches for a specific event, including replays.  Use `status` to return only matches in a given delivery state, such as `retrying` matches that need attention.  Use `pageSize` to control the number of matched events returned and `pageToken` to retrieve subsequent pages. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of matches to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param event_id: Filter by a specific event ID.
+        :type event_id: str
+        :param min_created_at: Filter matched events created at or after this timestamp (RFC 3339 format).
+        :type min_created_at: datetime
+        :param max_created_at: Filter matched events created at or before this timestamp (RFC 3339 format).
+        :type max_created_at: datetime
+        :param event_types: Filter by event type names (comma-separated).
+        :type event_types: str
+        :param status: Filter matched events by status.
+        :type status: WebhookMatchStatus
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_matches_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            event_id=event_id,
+            min_created_at=min_created_at,
+            max_created_at=max_created_at,
+            event_types=event_types,
+            status=status,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def list_webhook_subscription_matches_with_http_info(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of matches to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        event_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter by a specific event ID.")] = None,
+        min_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or after this timestamp (RFC 3339 format).")] = None,
+        max_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or before this timestamp (RFC 3339 format).")] = None,
+        event_types: Annotated[Optional[StrictStr], Field(description="Filter by event type names (comma-separated).")] = None,
+        status: Annotated[Optional[WebhookMatchStatus], Field(description="Filter matched events by status.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[WebhookMatchListResponse]:
+        """List webhook subscription matched events
+
+        Retrieve webhook events that match the `subscriptionId` specified.  Returns matches in descending order by creation time (newest first), including delivery status, retry count, next attempt time, and response details.  Only matched events are returned. Matched events are events that **both**:   * Have the same `eventType` as defined in the subscription's list of `eventTypes`.   * Match all `labels` defined in the subscription's `labels`.  If an event didn't match the subscription's `labels` or `eventTypes`, it will not be returned by this endpoint.  ### Use Cases  - View all events for a subscription to inspect subscription health - Confirm that a `target` URL received all matched events successfully  Use `eventId` to find all matches for a specific event, including replays.  Use `status` to return only matches in a given delivery state, such as `retrying` matches that need attention.  Use `pageSize` to control the number of matched events returned and `pageToken` to retrieve subsequent pages. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of matches to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param event_id: Filter by a specific event ID.
+        :type event_id: str
+        :param min_created_at: Filter matched events created at or after this timestamp (RFC 3339 format).
+        :type min_created_at: datetime
+        :param max_created_at: Filter matched events created at or before this timestamp (RFC 3339 format).
+        :type max_created_at: datetime
+        :param event_types: Filter by event type names (comma-separated).
+        :type event_types: str
+        :param status: Filter matched events by status.
+        :type status: WebhookMatchStatus
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_matches_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            event_id=event_id,
+            min_created_at=min_created_at,
+            max_created_at=max_created_at,
+            event_types=event_types,
+            status=status,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def list_webhook_subscription_matches_without_preload_content(
+        self,
+        subscription_id: Annotated[str, Field(strict=True, description="Unique identifier for the webhook subscription.")],
+        page_size: Annotated[Optional[Annotated[int, Field(le=1000, strict=True, ge=1)]], Field(description="The number of matches to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        event_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="Filter by a specific event ID.")] = None,
+        min_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or after this timestamp (RFC 3339 format).")] = None,
+        max_created_at: Annotated[Optional[datetime], Field(description="Filter matched events created at or before this timestamp (RFC 3339 format).")] = None,
+        event_types: Annotated[Optional[StrictStr], Field(description="Filter by event type names (comma-separated).")] = None,
+        status: Annotated[Optional[WebhookMatchStatus], Field(description="Filter matched events by status.")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List webhook subscription matched events
+
+        Retrieve webhook events that match the `subscriptionId` specified.  Returns matches in descending order by creation time (newest first), including delivery status, retry count, next attempt time, and response details.  Only matched events are returned. Matched events are events that **both**:   * Have the same `eventType` as defined in the subscription's list of `eventTypes`.   * Match all `labels` defined in the subscription's `labels`.  If an event didn't match the subscription's `labels` or `eventTypes`, it will not be returned by this endpoint.  ### Use Cases  - View all events for a subscription to inspect subscription health - Confirm that a `target` URL received all matched events successfully  Use `eventId` to find all matches for a specific event, including replays.  Use `status` to return only matches in a given delivery state, such as `retrying` matches that need attention.  Use `pageSize` to control the number of matched events returned and `pageToken` to retrieve subsequent pages. 
+
+        :param subscription_id: Unique identifier for the webhook subscription. (required)
+        :type subscription_id: str
+        :param page_size: The number of matches to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param event_id: Filter by a specific event ID.
+        :type event_id: str
+        :param min_created_at: Filter matched events created at or after this timestamp (RFC 3339 format).
+        :type min_created_at: datetime
+        :param max_created_at: Filter matched events created at or before this timestamp (RFC 3339 format).
+        :type max_created_at: datetime
+        :param event_types: Filter by event type names (comma-separated).
+        :type event_types: str
+        :param status: Filter matched events by status.
+        :type status: WebhookMatchStatus
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_webhook_subscription_matches_serialize(
+            subscription_id=subscription_id,
+            page_size=page_size,
+            page_token=page_token,
+            event_id=event_id,
+            min_created_at=min_created_at,
+            max_created_at=max_created_at,
+            event_types=event_types,
+            status=status,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "WebhookMatchListResponse",
+            '400': "Error",
+            '401': "Error",
+            '404': "Error",
+            '429': "Error",
+            '500': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_webhook_subscription_matches_serialize(
+        self,
+        subscription_id,
+        page_size,
+        page_token,
+        event_id,
+        min_created_at,
+        max_created_at,
+        event_types,
+        status,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if subscription_id is not None:
+            _path_params['subscriptionId'] = subscription_id
+        # process the query parameters
+        if page_size is not None:
+            
+            _query_params.append(('pageSize', page_size))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        if event_id is not None:
+            
+            _query_params.append(('eventId', event_id))
+            
+        if min_created_at is not None:
+            if isinstance(min_created_at, datetime):
+                _query_params.append(
+                    (
+                        'minCreatedAt',
+                        min_created_at.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('minCreatedAt', min_created_at))
+            
+        if max_created_at is not None:
+            if isinstance(max_created_at, datetime):
+                _query_params.append(
+                    (
+                        'maxCreatedAt',
+                        max_created_at.strftime(
+                            self.api_client.configuration.datetime_format
+                        )
+                    )
+                )
+            else:
+                _query_params.append(('maxCreatedAt', max_created_at))
+            
+        if event_types is not None:
+            
+            _query_params.append(('eventTypes', event_types))
+            
+        if status is not None:
+            
+            _query_params.append(('status', status.value))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'apiKeyAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/data/webhooks/subscriptions/{subscriptionId}/matches',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

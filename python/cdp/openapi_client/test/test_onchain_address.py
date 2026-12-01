@@ -38,7 +38,7 @@ class TestOnchainAddress(unittest.TestCase):
             return OnchainAddress(
                 address = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
                 network = 'base',
-                destination_tag = '',
+                destination_tag = '1234567890',
                 asset = 'usd'
             )
         else:

@@ -16,18 +16,11 @@ export interface OnchainAddress {
      */
     address: CoinbaseApi.BlockchainAddress;
     network: CoinbaseApi.PaymentNetwork;
+    destinationTag?: CoinbaseApi.DestinationTag | undefined;
     /**
-     * The destination tag of the onchain address. Destination tags are used by certain networks
-     * (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-     * The tag ensures funds are credited to the correct account within the shared address.
+     * Asset symbol of the payment received by the recipient.
      *
-     * Examples by network:
-     * - XRP/Ripple: Numeric values like "1234567890" or "123456"
-     * - Stellar (XLM): Memos which can be text, ID, or hash format
-     *
-     * Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+     * - Supported: `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`.
      */
-    destinationTag?: string | undefined;
-    /** Asset symbol of the payment received by the recipient. Supported values are `usdc` and `eurc`. */
     asset: CoinbaseApi.Asset;
 }

@@ -9,9 +9,33 @@ export interface TravelRuleOriginator {
     /** Full name of the party. */
     name?: string | undefined;
     address?: CoinbaseApi.PhysicalAddress | undefined;
-    /** Name of the financial institution. */
+    /**
+     * Name of the financial institution.
+     *
+     * > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+     * > for backward compatibility; no removal date has been announced. Replacement:
+     * > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+     * > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+     * > Do not send both fields for the same party.
+     */
     financialInstitution?: string | undefined;
-    /** Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers. */
+    /** Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true. */
+    financialServiceProvider?: CoinbaseApi.FinancialServiceProvider | undefined;
+    /** The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise. */
+    accountNumber?: string | undefined;
+    /**
+     * Information about the originating Virtual Asset Service Provider (VASP) that
+     * handles cryptocurrency or other virtual assets on behalf of customers.
+     *
+     * > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+     * > for backward compatibility; no removal date has been announced. Replacement:
+     * > `financialServiceProvider` with the same `name` and `address` and a typed
+     * > `identifier`. This party, the intermediary send originator, accepts
+     * > `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+     * > string is passed through unchanged and is not converted into a typed
+     * > identifier. Do not send this field and `financialServiceProvider` for the
+     * > same party.
+     */
     virtualAssetServiceProvider?: TravelRuleOriginator.VirtualAssetServiceProvider | undefined;
     /** Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier). */
     personalId?: string | undefined;
@@ -21,10 +45,20 @@ export interface TravelRuleOriginator {
 
 export namespace TravelRuleOriginator {
     /**
-     * Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+     * Information about the originating Virtual Asset Service Provider (VASP) that
+     * handles cryptocurrency or other virtual assets on behalf of customers.
+     *
+     * > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+     * > for backward compatibility; no removal date has been announced. Replacement:
+     * > `financialServiceProvider` with the same `name` and `address` and a typed
+     * > `identifier`. This party, the intermediary send originator, accepts
+     * > `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+     * > string is passed through unchanged and is not converted into a typed
+     * > identifier. Do not send this field and `financialServiceProvider` for the
+     * > same party.
      */
     export interface VirtualAssetServiceProvider {
-        /** The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP). */
+        /** Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided. */
         identifier?: string | undefined;
         /** The name of the originating Virtual Asset Service Provider (VASP). */
         name?: string | undefined;

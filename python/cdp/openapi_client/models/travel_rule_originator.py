@@ -21,6 +21,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from cdp.openapi_client.models.date_of_birth import DateOfBirth
+from cdp.openapi_client.models.financial_service_provider import FinancialServiceProvider
 from cdp.openapi_client.models.physical_address import PhysicalAddress
 from cdp.openapi_client.models.travel_rule_originator_all_of_virtual_asset_service_provider import TravelRuleOriginatorAllOfVirtualAssetServiceProvider
 from typing import Optional, Set
@@ -32,11 +33,13 @@ class TravelRuleOriginator(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="Full name of the party.")
     address: Optional[PhysicalAddress] = None
-    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.", alias="financialInstitution")
+    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.  > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted > for backward compatibility; no removal date has been announced. Replacement: > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on > the beneficiary, `registry_id` or `lei` on the intermediary send originator. > Do not send both fields for the same party.", alias="financialInstitution")
+    financial_service_provider: Optional[FinancialServiceProvider] = Field(default=None, description="Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.", alias="financialServiceProvider")
+    account_number: Optional[StrictStr] = Field(default=None, description="The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.", alias="accountNumber")
     virtual_asset_service_provider: Optional[TravelRuleOriginatorAllOfVirtualAssetServiceProvider] = Field(default=None, alias="virtualAssetServiceProvider")
     personal_id: Optional[StrictStr] = Field(default=None, description="Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier).", alias="personalId")
     date_of_birth: Optional[DateOfBirth] = Field(default=None, description="Date of birth of the originator. Required by certain jurisdictions (such as Coinbase Luxembourg) to satisfy Travel Rule reporting obligations.", alias="dateOfBirth")
-    __properties: ClassVar[List[str]] = ["name", "address", "financialInstitution", "virtualAssetServiceProvider", "personalId", "dateOfBirth"]
+    __properties: ClassVar[List[str]] = ["name", "address", "financialInstitution", "financialServiceProvider", "accountNumber", "virtualAssetServiceProvider", "personalId", "dateOfBirth"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -80,6 +83,9 @@ class TravelRuleOriginator(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of address
         if self.address:
             _dict['address'] = self.address.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of financial_service_provider
+        if self.financial_service_provider:
+            _dict['financialServiceProvider'] = self.financial_service_provider.to_dict()
         # override the default output from pydantic by calling `to_dict()` of virtual_asset_service_provider
         if self.virtual_asset_service_provider:
             _dict['virtualAssetServiceProvider'] = self.virtual_asset_service_provider.to_dict()
@@ -101,6 +107,8 @@ class TravelRuleOriginator(BaseModel):
             "name": obj.get("name"),
             "address": PhysicalAddress.from_dict(obj["address"]) if obj.get("address") is not None else None,
             "financialInstitution": obj.get("financialInstitution"),
+            "financialServiceProvider": FinancialServiceProvider.from_dict(obj["financialServiceProvider"]) if obj.get("financialServiceProvider") is not None else None,
+            "accountNumber": obj.get("accountNumber"),
             "virtualAssetServiceProvider": TravelRuleOriginatorAllOfVirtualAssetServiceProvider.from_dict(obj["virtualAssetServiceProvider"]) if obj.get("virtualAssetServiceProvider") is not None else None,
             "personalId": obj.get("personalId"),
             "dateOfBirth": DateOfBirth.from_dict(obj["dateOfBirth"]) if obj.get("dateOfBirth") is not None else None

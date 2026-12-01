@@ -5,6 +5,7 @@
 package com.coinbase.cdp.resources.policyengine.requests;
 
 import com.coinbase.cdp.core.ObjectMappers;
+import com.coinbase.cdp.types.PolicyGroupType;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -29,13 +30,16 @@ import java.util.Optional;
 public final class PausePolicyRequest {
   private final Optional<String> idempotencyKey;
 
+  private final Optional<PolicyGroupType> groupType;
+
   private final Optional<OffsetDateTime> resumeAt;
 
   private final Map<String, Object> additionalProperties;
 
-  private PausePolicyRequest(Optional<String> idempotencyKey, Optional<OffsetDateTime> resumeAt,
-      Map<String, Object> additionalProperties) {
+  private PausePolicyRequest(Optional<String> idempotencyKey, Optional<PolicyGroupType> groupType,
+      Optional<OffsetDateTime> resumeAt, Map<String, Object> additionalProperties) {
     this.idempotencyKey = idempotencyKey;
+    this.groupType = groupType;
     this.resumeAt = resumeAt;
     this.additionalProperties = additionalProperties;
   }
@@ -48,6 +52,14 @@ public final class PausePolicyRequest {
   @JsonIgnore
   public Optional<String> getIdempotencyKey() {
     return idempotencyKey;
+  }
+
+  /**
+   * @return Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.
+   */
+  @JsonIgnore
+  public Optional<PolicyGroupType> getGroupType() {
+    return groupType;
   }
 
   /**
@@ -70,12 +82,12 @@ public final class PausePolicyRequest {
   }
 
   private boolean equalTo(PausePolicyRequest other) {
-    return idempotencyKey.equals(other.idempotencyKey) && resumeAt.equals(other.resumeAt);
+    return idempotencyKey.equals(other.idempotencyKey) && groupType.equals(other.groupType) && resumeAt.equals(other.resumeAt);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.idempotencyKey, this.resumeAt);
+    return Objects.hash(this.idempotencyKey, this.groupType, this.resumeAt);
   }
 
   @java.lang.Override
@@ -93,6 +105,8 @@ public final class PausePolicyRequest {
   public static final class Builder {
     private Optional<String> idempotencyKey = Optional.empty();
 
+    private Optional<PolicyGroupType> groupType = Optional.empty();
+
     private Optional<OffsetDateTime> resumeAt = Optional.empty();
 
     @JsonAnySetter
@@ -103,6 +117,7 @@ public final class PausePolicyRequest {
 
     public Builder from(PausePolicyRequest other) {
       idempotencyKey(other.getIdempotencyKey());
+      groupType(other.getGroupType());
       resumeAt(other.getResumeAt());
       return this;
     }
@@ -119,6 +134,23 @@ public final class PausePolicyRequest {
 
     public Builder idempotencyKey(String idempotencyKey) {
       this.idempotencyKey = Optional.ofNullable(idempotencyKey);
+      return this;
+    }
+
+    /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    @JsonSetter(
+        value = "groupType",
+        nulls = Nulls.SKIP
+    )
+    public Builder groupType(Optional<PolicyGroupType> groupType) {
+      this.groupType = groupType;
+      return this;
+    }
+
+    public Builder groupType(PolicyGroupType groupType) {
+      this.groupType = Optional.ofNullable(groupType);
       return this;
     }
 
@@ -140,7 +172,7 @@ public final class PausePolicyRequest {
     }
 
     public PausePolicyRequest build() {
-      return new PausePolicyRequest(idempotencyKey, resumeAt, additionalProperties);
+      return new PausePolicyRequest(idempotencyKey, groupType, resumeAt, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

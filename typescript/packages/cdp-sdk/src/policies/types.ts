@@ -26,6 +26,7 @@ import {
   SignEndUserSolMessageRuleSchema,
   SendEndUserSolAssetRuleSchema,
 } from "./solanaSchema.js";
+import { TransferRuleSchema } from "./transferSchema.js";
 
 /**
  * A single Policy that can be used to govern the behavior of projects and accounts.
@@ -87,6 +88,7 @@ export const RuleSchema = z.discriminatedUnion("operation", [
   SendEndUserOperationRuleSchema,
   CreateEndUserEvmSwapRuleSchema,
   SendEndUserSolAssetRuleSchema,
+  TransferRuleSchema,
 ]);
 
 /**

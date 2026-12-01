@@ -12,6 +12,7 @@ import type * as CoinbaseApi from "../../../../index.js";
  *     isIntermediary: true,
  *     attestVerifiedWalletOwnership: true,
  *     originator: {
+ *         accountNumber: "123456789",
  *         name: "John Doe",
  *         address: {
  *             line1: "123 Main St",
@@ -20,7 +21,44 @@ import type * as CoinbaseApi from "../../../../index.js";
  *             postCode: "94105",
  *             countryCode: "US"
  *         },
- *         financialInstitution: "PayPal, Inc.",
+ *         financialServiceProvider: {
+ *             name: "Fidelity Digital Asset Services, LLC",
+ *             identifier: {
+ *                 type: "registry_id",
+ *                 value: "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+ *             }
+ *         },
+ *         personalId: "123-45-6789",
+ *         dateOfBirth: {
+ *             day: "15",
+ *             month: "08",
+ *             year: "1990"
+ *         },
+ *         walletType: "custodial"
+ *     },
+ *     beneficiary: {
+ *         name: "Jane Smith"
+ *     }
+ * }
+ * ```
+ *
+ * @example
+ * ```ts
+ * {
+ *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+ *     transferId: "transfer_af2937b0-9846-4fe7-bfe9-ccc22d935114",
+ *     isSelf: false,
+ *     isIntermediary: true,
+ *     attestVerifiedWalletOwnership: true,
+ *     originator: {
+ *         name: "John Doe",
+ *         address: {
+ *             line1: "123 Main St",
+ *             city: "San Francisco",
+ *             state: "CA",
+ *             postCode: "94105",
+ *             countryCode: "US"
+ *         },
  *         virtualAssetServiceProvider: {
  *             identifier: "5493001KJTIIGC8Y1R17",
  *             name: "Fidelity Digital Asset Services, LLC"

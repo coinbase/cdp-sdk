@@ -178,6 +178,7 @@ export const ErrorType = {
   mandate_canceled: "mandate_canceled",
   mandate_revoked: "mandate_revoked",
   mandate_invalid_status: "mandate_invalid_status",
+  policy_not_applicable: "policy_not_applicable",
 } as const;
 
 /**
@@ -262,6 +263,35 @@ export interface CreateAccountRequest {
   name?: AccountName;
   /** Required when `owner` is a Customer ID; omit for Entity-owned accounts. */
   compliance?: Compliance;
+}
+
+/**
+ * The ID of an account-scoped policy.
+ * @pattern ^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$
+ */
+export type AccountPolicyId = string;
+
+/**
+ * The policy applied to an account, if any. `accountPolicyId` is omitted when no policy is applied.
+ */
+export interface AppliedAccountPolicy {
+  accountId: AccountId;
+  accountPolicyId?: AccountPolicyId;
+}
+
+/**
+ * The request body to apply a policy to an account.
+ */
+export interface UpdateAccountPolicyRequest {
+  accountPolicyId: AccountPolicyId;
+}
+
+/**
+ * The policy applied to an account.
+ */
+export interface AccountPolicy {
+  accountId: AccountId;
+  accountPolicyId: AccountPolicyId;
 }
 
 /**
@@ -545,6 +575,14 @@ This field appears only under the requirement key `taxAttestation`.
 Submit each `form` back via `taxAttestations[].form` on
 `Update Customer` (or `Create Customer`) together with the other
 fields required for that form to clear the requirement.
+
+A recorded form stays valid while the name and taxpayer identification
+number it certified stay the same. Changing `firstName`, `lastName`,
+or `fullSsn` afterwards voids it: this requirement returns as `due`
+with the form listed again and the capabilities in `impact[]` move
+back to `pending` until a new attestation for that form is recorded.
+Sending the new attestation in the same update as the change keeps
+the capabilities active.
  */
   taxForms?: TaxForm[];
 }
@@ -715,6 +753,82 @@ export interface PhysicalAddress {
 }
 
 /**
+ * ISO 3166-1 alpha-2 country code. Only US addresses
+are currently supported.
+
+ */
+export type CustomerAddressAllOfCountryCode =
+  (typeof CustomerAddressAllOfCountryCode)[keyof typeof CustomerAddressAllOfCountryCode];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const CustomerAddressAllOfCountryCode = {
+  US: "US",
+} as const;
+
+export type CustomerAddressAllOf = {
+  /**
+   * Number and street. At most 35 characters. Abbreviate a long
+street with a postal suffix (`St`, `Ave`, `Blvd`, `Rd`) and
+drop periods so the unit number still fits.
+
+   * @maxLength 35
+   */
+  line1?: unknown;
+  /**
+   * Apartment, suite, or other secondary line. At most 35
+characters. Abbreviate the same way as `line1`. Omit this
+field when there is no second line.
+
+   * @maxLength 35
+   */
+  line2?: unknown;
+  /**
+   * City or locality. At most 40 characters.
+
+   * @maxLength 40
+   */
+  city?: unknown;
+  /**
+   * Postal or ZIP code. At most 16 characters.
+
+   * @maxLength 16
+   */
+  postCode?: unknown;
+  /** ISO 3166-1 alpha-2 country code. Only US addresses
+are currently supported.
+ */
+  countryCode?: CustomerAddressAllOfCountryCode;
+  /**
+   * Two-letter US state or territory code (`CA`, `DC`, `PR`),
+without a country prefix.
+
+   * @minLength 2
+   * @maxLength 2
+   * @pattern ^[A-Z]{2}$
+   */
+  state?: unknown;
+};
+
+/**
+ * A US customer address. `line1` and `line2` are each at most 35
+characters, `city` is at most 40 characters, and `postCode` is at
+most 16 characters. `state` is a two-letter US state or territory
+code. Non-US `countryCode` values are rejected with a 400. A value
+over the maximum is rejected, not truncated.
+Shorten a long street the way IRS Publication 4164 shortens
+electronic `AddressLine1Txt` (35 characters). Use a postal suffix
+(`Street` as `St`, `Avenue` as `Ave`, `Boulevard` as `Blvd`, `Road`
+as `Rd`), write a half as `1/2` with no spaces, replace each period
+with a single space, and do not use two spaces in a row. Do not
+prefix a house, apartment, route, or PO Box number with `No.`,
+`Num`, `#`, or `Number` (`859 Adams Avenue No 7` fits as
+`859 Adams Ave 7`). Keep the apartment, suite, or box number, and
+put it on `line2` when it does not fit on `line1`.
+
+ */
+export type CustomerAddress = PhysicalAddress & CustomerAddressAllOf;
+
+/**
  * Date of birth with lenient formatting. Accepts both zero-padded ("04", "07")
 and single-digit ("4", "7") values for day and month.
 
@@ -756,40 +870,6 @@ export type CountryCode = string;
  * @pattern ^\+[1-9]\d{1,14}$
  */
 export type PhoneNumber = string;
-
-/**
- * ISO 3166-1 alpha-2 country code. Only US addresses
-are currently supported.
-
- */
-export type IndividualInputAddressAllOfCountryCode =
-  (typeof IndividualInputAddressAllOfCountryCode)[keyof typeof IndividualInputAddressAllOfCountryCode];
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const IndividualInputAddressAllOfCountryCode = {
-  US: "US",
-} as const;
-
-export type IndividualInputAddressAllOf = {
-  /** ISO 3166-1 alpha-2 country code. Only US addresses
-are currently supported.
- */
-  countryCode?: IndividualInputAddressAllOfCountryCode;
-  /**
-   * Two-letter US state or territory code (`CA`, `DC`, `PR`),
-without a country prefix.
-
-   * @pattern ^[A-Z]{2}$
-   */
-  state?: string;
-};
-
-/**
- * Primary residential address. Only US addresses are currently
-supported. Non-US `countryCode` values are rejected with a 400.
-
- */
-export type IndividualInputAddress = PhysicalAddress & IndividualInputAddressAllOf;
 
 /**
  * Primary purpose for using Coinbase services.
@@ -963,14 +1043,23 @@ Read responses return the narrower `Individual` object (only `firstName`,
 
  */
 export interface IndividualInput {
-  /** First name (given name). */
+  /**
+   * First name (given name). At most 60 characters.
+   * @maxLength 60
+   */
   firstName?: string;
-  /** Last name (family name/surname). */
+  /**
+   * Last name (family name/surname). At most 60 characters.
+   * @maxLength 60
+   */
   lastName?: string;
   /** Primary residential address. Only US addresses are currently
 supported. Non-US `countryCode` values are rejected with a 400.
+`line1` and `line2` are each at most 35 characters, `city` at
+most 40, and `postCode` at most 16. Abbreviate a long street
+as described on `CustomerAddress`.
  */
-  address?: IndividualInputAddress;
+  address?: CustomerAddress;
   /**
    * Last 4 digits of the Social Security Number (US only).
 Used for identity verification.
@@ -1057,6 +1146,12 @@ required form listed in `Customer.requirements.taxAttestation.taxForms[]`
 (returned on `Get Customer`, `Create Customer`, and `Update Customer`
 whenever a `taxAttestation` requirement is unsatisfied). The `form` field
 selects the variant and determines which additional fields are required.
+
+An attestation certifies the customer's name and taxpayer identification
+number as they are at submission. If `firstName`, `lastName`, or `fullSsn`
+changes later, the attestation is voided and the `taxAttestation`
+requirement returns until a new one for the same `form` is submitted;
+include it in the same update as the change to avoid an interruption.
 
  */
 export type TaxAttestation = UsW9Attestation;
@@ -1163,6 +1258,7 @@ export const PaymentNetwork = {
   solana: "solana",
   arbitrum: "arbitrum",
   optimism: "optimism",
+  polygon: "polygon",
   monad: "monad",
   sui: "sui",
   avacchain: "avacchain",
@@ -1195,6 +1291,20 @@ export interface DepositDestinationTargetAccount {
 }
 
 /**
+ * The destination tag of the onchain address. Destination tags are used by certain networks
+(primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
+The tag ensures funds are credited to the correct account within the shared address.
+
+Examples by network:
+- XRP/Ripple: Numeric values like "1234567890" or "123456"
+- Stellar (XLM): Memos which can be text, ID, or hash format
+
+Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+
+ */
+export type DestinationTag = string;
+
+/**
  * The target of the payment is an onchain address.
  */
 export interface OnchainAddress {
@@ -1207,18 +1317,11 @@ Examples:
  */
   address: BlockchainAddress;
   network: PaymentNetwork;
-  /** The destination tag of the onchain address. Destination tags are used by certain networks
-(primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-The tag ensures funds are credited to the correct account within the shared address.
+  destinationTag?: DestinationTag;
+  /** Asset symbol of the payment received by the recipient.
 
-Examples by network:
-- XRP/Ripple: Numeric values like "1234567890" or "123456"
-- Stellar (XLM): Memos which can be text, ID, or hash format
-
-Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+- Supported: `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`.
  */
-  destinationTag?: string;
-  /** Asset symbol of the payment received by the recipient. Supported values are `usdc` and `eurc`. */
   asset: Asset;
 }
 
@@ -1491,7 +1594,7 @@ export const TransferStatus = {
 export interface TransfersAccount {
   /** The ID of the Account. */
   accountId: AccountId;
-  /** The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`. */
+  /** The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`. */
   asset: Asset;
 }
 
@@ -1535,29 +1638,29 @@ export interface AchDepositSource {
 }
 
 /**
- * The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.
+ * The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.
  */
 export interface FedwireDepositSource {
   /** The fiat currency of the Fedwire deposit (e.g., `usd`). */
   currency: Asset;
   /**
-   * The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.
+   * The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.
    * @maxLength 22
    */
   omad: string;
   /**
-   * The originator's bank account number. Masked on webhook payloads.
+   * The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
    * @minLength 4
    * @maxLength 17
    */
   accountNumber: string;
   /**
-   * The name of the originator. Masked on webhook payloads.
+   * The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
    * @maxLength 35
    */
   originatorName: string;
   /**
-   * The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.
+   * The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.
    * @maxItems 4
    */
   originatorToBeneficiary?: string[];
@@ -1667,6 +1770,46 @@ export interface TransferEstimate {
 }
 
 /**
+ * A stable, machine-readable code indicating why the transfer reached the terminal `failed` state. New values may be added over time, so clients should tolerate an unrecognized value by falling back to `failureMessage`. See the [failures reference](https://docs.cdp.coinbase.com/api-reference/v2/failures#transfers) for per-code detail, including retry guidance.
+ */
+export type TransferFailureCode = (typeof TransferFailureCode)[keyof typeof TransferFailureCode];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferFailureCode = {
+  /** A risk or compliance review rejected the transfer. */
+  risk_review_rejected: "risk_review_rejected",
+  /** The source account did not have sufficient balance to complete the transfer at execution time. */
+  insufficient_balance: "insufficient_balance",
+  /** The transfer\'s quote failed re-validation at execution time, for example because market conditions changed. */
+  quote_validation_failed: "quote_validation_failed",
+  /** A business validation rule failed during execution. */
+  validation_failed: "validation_failed",
+  /** The transfer timed out waiting for a downstream step to complete within the allotted completion window, and is now terminally `failed`. */
+  timeout: "timeout",
+  /** The funding deposit backing this transfer was reversed (for example, an ACH return or chargeback) before the transfer completed. */
+  reversed: "reversed",
+  /** A downstream payment provider or rail failed the transfer for a non-retryable reason not otherwise categorized. */
+  provider_error: "provider_error",
+  /** An internal orchestration error caused the failure. */
+  internal_error: "internal_error",
+  /** The account is not permitted to move money this way (for example, a restricted account); retrying the same request will keep failing until the restriction is lifted. */
+  capability_rejected: "capability_rejected",
+  /** The transfer failed for a reason that has not been categorized into a specific failure code. Consult `failureMessage` for detail. */
+  generic_failure: "generic_failure",
+} as const;
+
+/**
+ * Structured, machine-readable information about why a transfer failed. Always present when `status` is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise.
+ */
+export interface TransferFailureDetails {
+  failureCode: TransferFailureCode;
+  /** A human-readable description of why the transfer failed. */
+  failureMessage: string;
+  /** A link to documentation with detail on this `failureCode`, including cause, resolution steps, and retry guidance. */
+  failureLink: Url;
+}
+
+/**
  * A reference to the deposit destination associated with the transfer.
  */
 export interface DepositDestinationReference {
@@ -1741,6 +1884,8 @@ export interface Transfer {
   completedAt?: string;
   /** The reason for failure, if the transfer failed. Only present when status is `failed`. */
   failureReason?: string;
+  /** Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling. */
+  failureDetails?: TransferFailureDetails;
   /** The date and time when this transfer will expire if not executed. Only present for `quoted` status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false. */
   expiresAt?: string;
   /** The date and time the transfer was executed and moved to processing. Only present when status has progressed beyond `quoted`. */
@@ -1780,12 +1925,47 @@ The Travel Rule (FATF Recommendation 16) requires VASPs to collect and share cer
 When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
 - The originator's (i.e. your end customer's) name
 - The originator's address
-- Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+- The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+- The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
 
 In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
 
  */
 export type IsIntermediary = boolean;
+
+/**
+ * The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.
+ */
+export type FinancialServiceProviderIdentifierType =
+  (typeof FinancialServiceProviderIdentifierType)[keyof typeof FinancialServiceProviderIdentifierType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const FinancialServiceProviderIdentifierType = {
+  /** Registry ID of a registered counterparty VASP. `value` must be a UUID. */
+  registry_id: "registry_id",
+  /** ISO 17442 Legal Entity Identifier (LEI) of an institution that is not a registered VASP. `value` must be 20 characters: 18 uppercase letters or digits followed by 2 check digits. */
+  lei: "lei",
+} as const;
+
+/**
+ * Identifier for a financial service provider. The scheme in `type` determines how `value` is interpreted and validated.
+ */
+export interface FinancialServiceProviderIdentifier {
+  /** The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party. */
+  type: FinancialServiceProviderIdentifierType;
+  /** The identifier value, in the scheme declared by `type`: a UUID for `registry_id`, or a 20-character ISO 17442 LEI for `lei`. */
+  value: string;
+}
+
+/**
+ * A financial service provider associated with a travel rule party: the institution that holds the party's account and moves funds on their behalf. Use this instead of the deprecated `financialInstitution` and `virtualAssetServiceProvider` inputs.
+ */
+export interface FinancialServiceProvider {
+  /** Display name of the financial service provider. */
+  name?: string;
+  identifier?: FinancialServiceProviderIdentifier;
+  address?: PhysicalAddress;
+}
 
 /**
  * Information about a party (originator or beneficiary) for travel rule compliance.
@@ -1794,8 +1974,19 @@ export interface TravelRuleParty {
   /** Full name of the party. */
   name?: string;
   address?: PhysicalAddress;
-  /** Name of the financial institution. */
+  /**
+   * Name of the financial institution.
+
+> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+> for backward compatibility; no removal date has been announced. Replacement:
+> `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+> the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+> Do not send both fields for the same party.
+   * @deprecated
+   */
   financialInstitution?: string;
+  /** Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true. */
+  financialServiceProvider?: FinancialServiceProvider;
 }
 
 /**
@@ -1826,10 +2017,21 @@ export interface DateOfBirth {
 }
 
 /**
- * Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+ * Information about the originating Virtual Asset Service Provider (VASP) that
+handles cryptocurrency or other virtual assets on behalf of customers.
+
+> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+> for backward compatibility; no removal date has been announced. Replacement:
+> `financialServiceProvider` with the same `name` and `address` and a typed
+> `identifier`. This party, the intermediary send originator, accepts
+> `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+> string is passed through unchanged and is not converted into a typed
+> identifier. Do not send this field and `financialServiceProvider` for the
+> same party.
+ * @deprecated
  */
 export type TravelRuleOriginatorAllOfVirtualAssetServiceProvider = {
-  /** The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP). */
+  /** Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided. */
   identifier?: string;
   /** The name of the originating Virtual Asset Service Provider (VASP). */
   name?: string;
@@ -1838,7 +2040,22 @@ export type TravelRuleOriginatorAllOfVirtualAssetServiceProvider = {
 };
 
 export type TravelRuleOriginatorAllOf = {
-  /** Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers. */
+  /** The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise. */
+  accountNumber?: string;
+  /**
+   * Information about the originating Virtual Asset Service Provider (VASP) that
+handles cryptocurrency or other virtual assets on behalf of customers.
+
+> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+> for backward compatibility; no removal date has been announced. Replacement:
+> `financialServiceProvider` with the same `name` and `address` and a typed
+> `identifier`. This party, the intermediary send originator, accepts
+> `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+> string is passed through unchanged and is not converted into a typed
+> identifier. Do not send this field and `financialServiceProvider` for the
+> same party.
+   * @deprecated
+   */
   virtualAssetServiceProvider?: TravelRuleOriginatorAllOfVirtualAssetServiceProvider;
   /** Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier). */
   personalId?: string;
@@ -1912,7 +2129,7 @@ export interface TransferRequest {
   target: TransferTarget;
   /** The amount of the transfer, as a decimal string in standard unit denomination of the asset specified by `asset` (e.g., "100.00" for 100 USD, "0.05" for 0.05 ETH). */
   amount: PositiveDecimal;
-  /** The symbol of the asset for the amount. This must be one of the assets of the source or target. */
+  /** The symbol of the asset for the amount. It must match the asset of the source when `amountType` is `source` (the default), or the asset of the target when `amountType` is `target`. */
   asset: Asset;
   /** Specifies whether the given amount is to be received by the target or taken from the source.
 
@@ -1930,10 +2147,20 @@ export interface TransferRequest {
 }
 
 /**
- * Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.
+ * Information about the Virtual Asset Service Provider (VASP) for a deposit
+travel rule submission.
+
+> **Deprecation Notice:** Superseded by
+> `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward
+> compatibility; no removal date has been announced. The deposit originator
+> accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The
+> legacy `identifier` string is passed through unchanged and is not a substitute
+> for a registry ID. Do not send this field and `financialServiceProvider` for the
+> same party.
+ * @deprecated
  */
 export interface DepositTravelRuleVasp {
-  /** The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP). */
+  /** Identifier of the Virtual Asset Service Provider (VASP), passed through as provided. */
   identifier?: string;
   /** The name of the Virtual Asset Service Provider (VASP). */
   name?: string;
@@ -1957,12 +2184,24 @@ export const DepositTravelRuleOriginatorWalletType = {
  * Originator information for a deposit travel rule submission.
  */
 export interface DepositTravelRuleOriginator {
+  /** The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise. */
+  accountNumber?: string;
   /** Full name of the originator. */
   name?: string;
   address?: PhysicalAddress;
-  /** Name of the financial institution. */
+  /**
+   * Name of the financial institution.
+
+> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+> for backward compatibility; no removal date has been announced. Replacement:
+> `financialServiceProvider.name` with `identifier.type: registry_id`. Do not
+> send both fields for the same party.
+   * @deprecated
+   */
   financialInstitution?: string;
   virtualAssetServiceProvider?: DepositTravelRuleVasp;
+  /** Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions. */
+  financialServiceProvider?: FinancialServiceProvider;
   /** Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier). */
   personalId?: string;
   /** Date of birth of the originator. */
@@ -2311,9 +2550,19 @@ export interface RefundWallet {
 }
 
 /**
- * The source from which a refund is funded.
+ * The merchant's Coinbase retail account the refund is paid from, identified by `coinbaseUserId`.
  */
-export type RefundSource = TransfersAccount | RefundWallet;
+export interface RefundCoinbase {
+  /** The unique identifier of the Coinbase retail account. */
+  coinbaseUserId: string;
+  /** The asset to refund. Currently only `usdc` is supported. */
+  asset: Asset;
+}
+
+/**
+ * The source from which a refund is funded: a CDP account (`accountId`), an onchain address (`address`), or a Coinbase retail account (`coinbaseUserId`).
+ */
+export type RefundSource = TransfersAccount | RefundWallet | RefundCoinbase;
 
 /**
  * A return of previously captured funds to the payer. Multiple partial refunds are allowed up to the total captured amount.
@@ -2323,7 +2572,7 @@ export interface Refund {
   refundId?: RefundId;
   /** The ID of the payment session this refund belongs to. */
   paymentSessionId?: PaymentSessionId;
-  /** The source from which the refund is funded. Can be a CDP account or an onchain address. */
+  /** The source from which the refund is funded. Can be a CDP account, an onchain address, or a Coinbase retail account. */
   source?: RefundSource;
   /** The current status of the refund. */
   status?: PaymentActionStatus;
@@ -2701,6 +2950,8 @@ export const IneligibleWalletAuthorizationAddressCode = {
   insufficient_funds: "insufficient_funds",
   /** The address was superseded because a preferred funding option was selected instead. */
   superseded_by_preferred_option: "superseded_by_preferred_option",
+  /** The address holds enough funds on a supported source network, but no quote could be issued for that funding route, for example because the quote rejected the amount. Only the preferred funding route is quoted, so the address is not retried on another funded network. Retrying later, or with a different `network` filter or amount, can succeed. */
+  option_unavailable: "option_unavailable",
 } as const;
 
 /**
@@ -2713,7 +2964,7 @@ export interface IneligibleWalletAuthorizationAddress {
   code: IneligibleWalletAuthorizationAddressCode;
   /** A human-readable, English-language description of why this address has no eligible authorization option. Suitable for surfacing in product UIs — does not contain personally identifiable information or internal infrastructure details. Clients that need localized strings should dispatch on `code` and provide their own translations. */
   message: string;
-  /** The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. */
+  /** The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. Absent for every other `code`. For `option_unavailable` the address already holds enough funds. For `superseded_by_preferred_option` another option was preferred. */
   fundsRequired?: WalletAuthorizationFundsRequirement[];
 }
 
@@ -2817,7 +3068,7 @@ export interface CreateVoidRequest {
  * A request to create a refund for a payment session.
  */
 export interface CreateRefundRequest {
-  /** The source from which to fund the refund. Can be a CDP account or an onchain address. */
+  /** The source from which to fund the refund. Can be a CDP account, an onchain address, or a Coinbase retail account. */
   source: RefundSource;
   /** A decimal representation of the amount to refund, denominated in the session's `asset`. If omitted, the full remaining refundable amount is refunded. */
   amount?: string;
@@ -4028,6 +4279,147 @@ export interface PaymasterContext {
 }
 
 /**
+ * The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+ * @pattern ^vault_[a-f0-9-]{36}$
+ */
+export type VaultId = string;
+
+/**
+ * The network on which the lend resource (catalog vault or vault) is deployed.
+ */
+export type LendNetwork = (typeof LendNetwork)[keyof typeof LendNetwork];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const LendNetwork = {
+  base: "base",
+} as const;
+
+/**
+ * A non-negative decimal string without scientific notation, whitespace, leading zeros, or a trailing dot. Zero is allowed.
+ * @pattern ^(0|[1-9][0-9]*)([.][0-9]+)?$
+ */
+export type NonNegativeDecimal = string;
+
+/**
+ * An account's current share balance and underlying asset value in a lend vault.
+ */
+export interface LendPosition {
+  vaultId: VaultId;
+  network: LendNetwork;
+  /** The symbol of the vault's underlying asset. */
+  underlyingAsset: Asset;
+  /** The account's vault share balance in standard units of the share token. */
+  vaultShares: NonNegativeDecimal;
+  /** The current underlying asset value of the shares, in standard units of underlyingAsset. */
+  assetBalance: NonNegativeDecimal;
+}
+
+/**
+ * The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
+ */
+export type VaultDepositAmount = PositiveDecimal;
+
+/**
+ * The 0x-prefixed address that receives the minted vault shares. Defaults to the depositing account given in the path.
+ * @pattern ^0x[0-9a-fA-F]{40}$
+ */
+export type VaultDepositReceiver = BlockchainAddress;
+
+/**
+ * Fields shared by vault deposit requests. Composed into `EoaVaultDepositRequest` and `SmartAccountVaultDepositRequest`,  which add their account-specific fields on top.
+ */
+export interface VaultDepositRequest {
+  vaultId?: VaultId;
+  amount?: VaultDepositAmount;
+  receiver?: VaultDepositReceiver;
+  /**
+   * The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+   * @pattern ^[a-zA-Z0-9-]{1,100}$
+   */
+  walletSecretId?: string;
+}
+
+/**
+ * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. The deposit reverts if the vault's share price moves beyond this bound. A guard of 100 bps (i.e. 1%) is applied when omitted.
+ * @minimum 0
+ * @maximum 9999
+ */
+export type VaultDepositMaxSlippageBps = number;
+
+/**
+ * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an end user's EVM account (EOA). The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+ */
+export type EoaVaultDepositRequestAllOf = {
+  maxSlippageBps?: VaultDepositMaxSlippageBps;
+};
+
+export type EoaVaultDepositRequest = VaultDepositRequest & EoaVaultDepositRequestAllOf;
+
+/**
+ * The result of a vault deposit from an EOA after broadcast.
+ */
+export interface EoaVaultDepositResponse {
+  /**
+   * The hash of the broadcast deposit transaction, as a 0x-prefixed hex string.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  transactionHash: string;
+}
+
+/**
+ * The amount of the vault's underlying asset to withdraw, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC). Cannot be used when `withdrawAll` is `true`.
+ */
+export type VaultWithdrawAmount = PositiveDecimal;
+
+/**
+ * Whether to withdraw the account's entire position in the vault. When true, every vault share held by the account is redeemed for the underlying asset (e.g. USDC). Cannot be `true` when `amount` is set.
+ */
+export type VaultWithdrawAll = boolean;
+
+/**
+ * The 0x-prefixed address that receives the withdrawn underlying asset. Defaults to the withdrawing account given in the path.
+ * @pattern ^0x[0-9a-fA-F]{40}$
+ */
+export type VaultWithdrawReceiver = BlockchainAddress;
+
+/**
+ * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
+ * @minimum 0
+ * @maximum 9999
+ */
+export type VaultWithdrawMaxSlippageBps = number;
+
+/**
+ * Fields shared by vault withdrawal requests. Composed into `EoaVaultWithdrawRequest` and `SmartAccountVaultWithdrawRequest`, which add their account-specific fields on top.
+Provide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.
+ */
+export interface VaultWithdrawRequest {
+  vaultId: VaultId;
+  amount?: VaultWithdrawAmount;
+  withdrawAll?: VaultWithdrawAll;
+  receiver?: VaultWithdrawReceiver;
+  maxSlippageBps?: VaultWithdrawMaxSlippageBps;
+  /**
+   * The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+   * @pattern ^[a-zA-Z0-9-]{1,100}$
+   */
+  walletSecretId?: string;
+}
+
+export type EoaVaultWithdrawRequest = VaultWithdrawRequest & unknown;
+
+/**
+ * The result of a vault withdrawal from an EOA after broadcast.
+ */
+export interface EoaVaultWithdrawResponse {
+  /**
+   * The hash of the broadcast withdrawal transaction, as a 0x-prefixed hex string.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  transactionHash: string;
+}
+
+/**
  * The request body for revoking a user-scoped or account-scoped delegation.
  */
 export interface RevokeDelegationRequest {
@@ -4339,6 +4731,72 @@ If `useCdpPaymaster` is `false` and no `paymasterUrl` is set, the smart account 
 }
 
 /**
+ * Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to deposit without holding native gas tokens. Cannot be used together with `paymasterUrl`.
+ */
+export type VaultDepositUseCdpPaymaster = boolean;
+
+/**
+ * Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
+ */
+export type VaultDepositPaymasterUrl = Url;
+
+/**
+ * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an end user's EVM Smart Account. The token approval and deposit are batched into a single user operation.
+ */
+export type SmartAccountVaultDepositRequestAllOf = {
+  useCdpPaymaster?: VaultDepositUseCdpPaymaster;
+  paymasterUrl?: VaultDepositPaymasterUrl;
+  paymasterContext?: PaymasterContext;
+};
+
+export type SmartAccountVaultDepositRequest = VaultDepositRequest &
+  SmartAccountVaultDepositRequestAllOf;
+
+/**
+ * The result of a vault deposit from an EVM Smart Account after broadcast.
+ */
+export interface SmartAccountVaultDepositResponse {
+  /**
+   * The hash of the user operation executing the deposit, as a 0x-prefixed hex string.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  userOpHash: string;
+}
+
+/**
+ * Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to withdraw without holding native gas tokens. Cannot be used together with `paymasterUrl`.
+ */
+export type VaultWithdrawUseCdpPaymaster = boolean;
+
+/**
+ * Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
+ */
+export type VaultWithdrawPaymasterUrl = Url;
+
+/**
+ * A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an end user's EVM Smart Account. The share approval and withdrawal are batched into a single user operation.
+ */
+export type SmartAccountVaultWithdrawRequestAllOf = {
+  useCdpPaymaster?: VaultWithdrawUseCdpPaymaster;
+  paymasterUrl?: VaultWithdrawPaymasterUrl;
+  paymasterContext?: PaymasterContext;
+};
+
+export type SmartAccountVaultWithdrawRequest = VaultWithdrawRequest &
+  SmartAccountVaultWithdrawRequestAllOf;
+
+/**
+ * The result of a vault withdrawal from an EVM Smart Account after broadcast.
+ */
+export interface SmartAccountVaultWithdrawResponse {
+  /**
+   * The hash of the user operation executing the withdrawal, as a 0x-prefixed hex string.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  userOpHash: string;
+}
+
+/**
  * The version of the x402 protocol.
  */
 export type X402Version = (typeof X402Version)[keyof typeof X402Version];
@@ -4368,7 +4826,11 @@ export const X402V2Network = {
 } as const;
 
 /**
- * The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.
+ * The scheme of the payment protocol to use.
+
+- `exact`: pays exactly the amount the payment requirements ask for.
+- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
  */
 export type X402V2PaymentRequirementsScheme =
   (typeof X402V2PaymentRequirementsScheme)[keyof typeof X402V2PaymentRequirementsScheme];
@@ -4389,7 +4851,11 @@ export type X402V2PaymentRequirementsExtra = { [key: string]: unknown };
  * The x402 v2 payment requirements. Uses CAIP-2 network identifiers and supports `exact`, `upto`, and `batch-settlement` schemes. Carries only the payment fields (no resource metadata — that is in the enclosing `x402V2PaymentPayload.resource`).
  */
 export interface X402V2PaymentRequirements {
-  /** The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`. */
+  /** The scheme of the payment protocol to use.
+
+- `exact`: pays exactly the amount the payment requirements ask for.
+- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction. */
   scheme: X402V2PaymentRequirementsScheme;
   /** The network of the blockchain to send payment on in CAIP-2 format. */
   network: X402V2Network;
@@ -5275,7 +5741,7 @@ export const VaultStatus = {
  * The trailing 30-day net APY of a lend resource, along with the timestamp of observation.
  */
 export interface ApyMetrics {
-  /** The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed. */
+  /** The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed. */
   apyBps?: number;
   /** The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present. */
   apyUpdatedAt?: string;
@@ -5305,7 +5771,7 @@ export interface Vault {
   address: string;
   catalogVaultId: CatalogVaultId;
   /**
-   * Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee.
+   * Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards.
    * @minimum 0
    * @maximum 5000
    */
@@ -5324,6 +5790,125 @@ export interface Vault {
   /** The vault's current metrics. Only present once at least one metrics snapshot has been observed for the vault. */
   metrics?: VaultMetrics;
 }
+
+/**
+ * Fields shared by vault fee redemption requests. Composed into `EoaVaultRedeemFeesRequest` and `SmartAccountVaultRedeemFeesRequest`, which add their account-specific fields on top.
+ */
+export interface VaultRedeemFeesRequest {
+  vaultId: VaultId;
+  /**
+   * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
+   * @minimum 0
+   * @maximum 9999
+   */
+  maxSlippageBps?: number;
+}
+
+/**
+ * A request to redeem the fee shares held by the vault's fee recipient EVM account for the vault's underlying asset (e.g. USDC). The account signs an EIP-2612 permit over its vault shares, and the share approval and redemption are executed in a single transaction.
+ */
+export type EoaVaultRedeemFeesRequestAllOf = { [key: string]: unknown };
+
+export type EoaVaultRedeemFeesRequest = VaultRedeemFeesRequest & EoaVaultRedeemFeesRequestAllOf;
+
+/**
+ * The result of a vault fee redemption from an EVM account after broadcast.
+ */
+export interface EoaVaultRedeemFeesResponse {
+  /**
+   * The hash of the broadcast fee redemption transaction, as a 0x-prefixed hex string.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  transactionHash: string;
+}
+
+/**
+ * A request to redeem the fee shares held by the vault's fee recipient EVM Smart Account for the vault's underlying asset (e.g. USDC). The share approval and redemption are batched into a single user operation.
+ */
+export type SmartAccountVaultRedeemFeesRequestAllOf = {
+  /** Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to redeem fees without holding native gas tokens. Cannot be used together with `paymasterUrl`. */
+  useCdpPaymaster?: boolean;
+  /** Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`. */
+  paymasterUrl?: Url;
+  paymasterContext?: PaymasterContext;
+};
+
+export type SmartAccountVaultRedeemFeesRequest = VaultRedeemFeesRequest &
+  SmartAccountVaultRedeemFeesRequestAllOf;
+
+/**
+ * The result of a vault fee redemption from an EVM Smart Account after broadcast.
+ */
+export interface SmartAccountVaultRedeemFeesResponse {
+  /**
+   * The hash of the user operation executing the fee redemption, as a 0x-prefixed hex string. Poll `getUserOperation` for the operation's status.
+   * @pattern ^0x[0-9a-fA-F]{64}$
+   */
+  userOpHash: string;
+}
+
+/**
+ * Fields shared by the API-key requests that deposit into a vault from an EVM account or an EVM Smart Account. Composed into `DepositToVaultWithEvmAccountRequest` and `DepositToVaultWithEvmSmartAccountRequest`.
+ */
+export interface DepositToVaultBaseRequest {
+  vaultId?: VaultId;
+  amount?: VaultDepositAmount;
+  receiver?: VaultDepositReceiver;
+}
+
+/**
+ * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an EVM account. The account signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+ */
+export type DepositToVaultWithEvmAccountRequestAllOf = {
+  maxSlippageBps?: VaultDepositMaxSlippageBps;
+};
+
+export type DepositToVaultWithEvmAccountRequest = DepositToVaultBaseRequest &
+  DepositToVaultWithEvmAccountRequestAllOf;
+
+/**
+ * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an EVM Smart Account. The token approval and deposit are batched into a single user operation.
+ */
+export type DepositToVaultWithEvmSmartAccountRequestAllOf = {
+  useCdpPaymaster?: VaultDepositUseCdpPaymaster;
+  paymasterUrl?: VaultDepositPaymasterUrl;
+  paymasterContext?: PaymasterContext;
+};
+
+export type DepositToVaultWithEvmSmartAccountRequest = DepositToVaultBaseRequest &
+  DepositToVaultWithEvmSmartAccountRequestAllOf;
+
+/**
+ * Fields shared by the API-key requests that withdraw from a vault with an EVM account or an EVM Smart Account. Composed into `WithdrawFromVaultWithEvmAccountRequest` and `WithdrawFromVaultWithEvmSmartAccountRequest`.
+Provide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.
+ */
+export interface WithdrawFromVaultBaseRequest {
+  vaultId: VaultId;
+  amount?: VaultWithdrawAmount;
+  withdrawAll?: VaultWithdrawAll;
+  receiver?: VaultWithdrawReceiver;
+  maxSlippageBps?: VaultWithdrawMaxSlippageBps;
+}
+
+/**
+ * A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an EVM account. The account signs an EIP-2612 permit over its vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
+ */
+export type WithdrawFromVaultWithEvmAccountRequestAllOf = { [key: string]: unknown };
+
+export type WithdrawFromVaultWithEvmAccountRequest = WithdrawFromVaultBaseRequest &
+  WithdrawFromVaultWithEvmAccountRequestAllOf;
+
+/**
+ * A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an EVM Smart Account. The share approval and withdrawal are batched into a single user operation.
+ */
+export type WithdrawFromVaultWithEvmSmartAccountRequestAllOf = {
+  useCdpPaymaster?: VaultWithdrawUseCdpPaymaster;
+  paymasterUrl?: VaultWithdrawPaymasterUrl;
+  paymasterContext?: PaymasterContext;
+};
+
+export type WithdrawFromVaultWithEvmSmartAccountRequest = WithdrawFromVaultBaseRequest &
+  WithdrawFromVaultWithEvmSmartAccountRequestAllOf;
 
 /**
  * The network on which to perform the swap.
@@ -5652,6 +6237,17 @@ export interface TokenBalance {
   token: Token;
 }
 
+/**
+ * Whether policy operations use the entity ID or the project ID from the caller's credential.
+ */
+export type PolicyGroupType = (typeof PolicyGroupType)[keyof typeof PolicyGroupType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PolicyGroupType = {
+  PolicyGroupTypeProject: "project",
+  PolicyGroupTypeEntity: "entity",
+} as const;
+
 export type EthValueCriterionType =
   (typeof EthValueCriterionType)[keyof typeof EthValueCriterionType];
 
@@ -5965,9 +6561,6 @@ export const SignEvmTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEvmTransactionRuleOperation =
   (typeof SignEvmTransactionRuleOperation)[keyof typeof SignEvmTransactionRuleOperation];
 
@@ -5979,7 +6572,6 @@ export const SignEvmTransactionRuleOperation = {
 export interface SignEvmTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEvmTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEvmTransactionRuleOperation;
   criteria: SignEvmTransactionCriteria;
 }
@@ -6062,9 +6654,6 @@ export const SendEvmTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEvmTransactionRuleOperation =
   (typeof SendEvmTransactionRuleOperation)[keyof typeof SendEvmTransactionRuleOperation];
 
@@ -6076,7 +6665,6 @@ export const SendEvmTransactionRuleOperation = {
 export interface SendEvmTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEvmTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEvmTransactionRuleOperation;
   criteria: SendEvmTransactionCriteria;
 }
@@ -6115,9 +6703,6 @@ export const SignEvmMessageRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEvmMessageRuleOperation =
   (typeof SignEvmMessageRuleOperation)[keyof typeof SignEvmMessageRuleOperation];
 
@@ -6129,7 +6714,6 @@ export const SignEvmMessageRuleOperation = {
 export interface SignEvmMessageRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEvmMessageRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEvmMessageRuleOperation;
   criteria: SignEvmMessageCriteria;
 }
@@ -6295,9 +6879,6 @@ export const SignEvmTypedDataRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEvmTypedDataRuleOperation =
   (typeof SignEvmTypedDataRuleOperation)[keyof typeof SignEvmTypedDataRuleOperation];
 
@@ -6309,7 +6890,6 @@ export const SignEvmTypedDataRuleOperation = {
 export interface SignEvmTypedDataRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEvmTypedDataRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEvmTypedDataRuleOperation;
   criteria: SignEvmTypedDataCriteria;
 }
@@ -6692,9 +7272,6 @@ export const SignSolTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignSolTransactionRuleOperation =
   (typeof SignSolTransactionRuleOperation)[keyof typeof SignSolTransactionRuleOperation];
 
@@ -6706,7 +7283,6 @@ export const SignSolTransactionRuleOperation = {
 export interface SignSolTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignSolTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignSolTransactionRuleOperation;
   criteria: SignSolTransactionCriteria;
 }
@@ -6781,9 +7357,6 @@ export const SendSolTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendSolTransactionRuleOperation =
   (typeof SendSolTransactionRuleOperation)[keyof typeof SendSolTransactionRuleOperation];
 
@@ -6795,7 +7368,6 @@ export const SendSolTransactionRuleOperation = {
 export interface SendSolTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendSolTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendSolTransactionRuleOperation;
   criteria: SendSolTransactionCriteria;
 }
@@ -6834,9 +7406,6 @@ export const SignSolMessageRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignSolMessageRuleOperation =
   (typeof SignSolMessageRuleOperation)[keyof typeof SignSolMessageRuleOperation];
 
@@ -6848,7 +7417,6 @@ export const SignSolMessageRuleOperation = {
 export interface SignSolMessageRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignSolMessageRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignSolMessageRuleOperation;
   criteria: SignSolMessageCriteria;
 }
@@ -6865,9 +7433,6 @@ export const SignEvmHashRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies.
- */
 export type SignEvmHashRuleOperation =
   (typeof SignEvmHashRuleOperation)[keyof typeof SignEvmHashRuleOperation];
 
@@ -6879,7 +7444,6 @@ export const SignEvmHashRuleOperation = {
 export interface SignEvmHashRule {
   /** Whether any attempts to sign a hash will be accepted or rejected. This rule does not accept any criteria. */
   action: SignEvmHashRuleAction;
-  /** The operation to which the rule applies. */
   operation: SignEvmHashRuleOperation;
 }
 
@@ -6907,9 +7471,6 @@ export const PrepareUserOperationRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type PrepareUserOperationRuleOperation =
   (typeof PrepareUserOperationRuleOperation)[keyof typeof PrepareUserOperationRuleOperation];
 
@@ -6921,7 +7482,6 @@ export const PrepareUserOperationRuleOperation = {
 export interface PrepareUserOperationRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: PrepareUserOperationRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: PrepareUserOperationRuleOperation;
   criteria: PrepareUserOperationCriteria;
 }
@@ -6950,9 +7510,6 @@ export const SendUserOperationRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendUserOperationRuleOperation =
   (typeof SendUserOperationRuleOperation)[keyof typeof SendUserOperationRuleOperation];
 
@@ -6964,7 +7521,6 @@ export const SendUserOperationRuleOperation = {
 export interface SendUserOperationRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendUserOperationRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendUserOperationRuleOperation;
   criteria: SendUserOperationCriteria;
 }
@@ -6992,9 +7548,6 @@ export const SignEndUserEvmTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEndUserEvmTransactionRuleOperation =
   (typeof SignEndUserEvmTransactionRuleOperation)[keyof typeof SignEndUserEvmTransactionRuleOperation];
 
@@ -7006,7 +7559,6 @@ export const SignEndUserEvmTransactionRuleOperation = {
 export interface SignEndUserEvmTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEndUserEvmTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEndUserEvmTransactionRuleOperation;
   criteria: SignEndUserEvmTransactionCriteria;
 }
@@ -7035,9 +7587,6 @@ export const SendEndUserEvmTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEndUserEvmTransactionRuleOperation =
   (typeof SendEndUserEvmTransactionRuleOperation)[keyof typeof SendEndUserEvmTransactionRuleOperation];
 
@@ -7049,7 +7598,6 @@ export const SendEndUserEvmTransactionRuleOperation = {
 export interface SendEndUserEvmTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEndUserEvmTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEndUserEvmTransactionRuleOperation;
   criteria: SendEndUserEvmTransactionCriteria;
 }
@@ -7071,9 +7619,6 @@ export const SignEndUserEvmMessageRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEndUserEvmMessageRuleOperation =
   (typeof SignEndUserEvmMessageRuleOperation)[keyof typeof SignEndUserEvmMessageRuleOperation];
 
@@ -7085,7 +7630,6 @@ export const SignEndUserEvmMessageRuleOperation = {
 export interface SignEndUserEvmMessageRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEndUserEvmMessageRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEndUserEvmMessageRuleOperation;
   criteria: SignEndUserEvmMessageCriteria;
 }
@@ -7111,9 +7655,6 @@ export const SignEndUserEvmTypedDataRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEndUserEvmTypedDataRuleOperation =
   (typeof SignEndUserEvmTypedDataRuleOperation)[keyof typeof SignEndUserEvmTypedDataRuleOperation];
 
@@ -7125,7 +7666,6 @@ export const SignEndUserEvmTypedDataRuleOperation = {
 export interface SignEndUserEvmTypedDataRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEndUserEvmTypedDataRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEndUserEvmTypedDataRuleOperation;
   criteria: SignEndUserEvmTypedDataCriteria;
 }
@@ -7142,9 +7682,6 @@ export const SignEndUserEvmHashRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies.
- */
 export type SignEndUserEvmHashRuleOperation =
   (typeof SignEndUserEvmHashRuleOperation)[keyof typeof SignEndUserEvmHashRuleOperation];
 
@@ -7156,7 +7693,6 @@ export const SignEndUserEvmHashRuleOperation = {
 export interface SignEndUserEvmHashRule {
   /** Whether any attempts to sign a hash will be accepted or rejected. This rule does not accept any criteria. */
   action: SignEndUserEvmHashRuleAction;
-  /** The operation to which the rule applies. */
   operation: SignEndUserEvmHashRuleOperation;
 }
 
@@ -7186,9 +7722,6 @@ export const SignEndUserSolTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEndUserSolTransactionRuleOperation =
   (typeof SignEndUserSolTransactionRuleOperation)[keyof typeof SignEndUserSolTransactionRuleOperation];
 
@@ -7200,7 +7733,6 @@ export const SignEndUserSolTransactionRuleOperation = {
 export interface SignEndUserSolTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEndUserSolTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEndUserSolTransactionRuleOperation;
   criteria: SignEndUserSolTransactionCriteria;
 }
@@ -7232,9 +7764,6 @@ export const SendEndUserSolTransactionRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEndUserSolTransactionRuleOperation =
   (typeof SendEndUserSolTransactionRuleOperation)[keyof typeof SendEndUserSolTransactionRuleOperation];
 
@@ -7246,7 +7775,6 @@ export const SendEndUserSolTransactionRuleOperation = {
 export interface SendEndUserSolTransactionRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEndUserSolTransactionRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEndUserSolTransactionRuleOperation;
   criteria: SendEndUserSolTransactionCriteria;
 }
@@ -7268,9 +7796,6 @@ export const SignEndUserSolMessageRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SignEndUserSolMessageRuleOperation =
   (typeof SignEndUserSolMessageRuleOperation)[keyof typeof SignEndUserSolMessageRuleOperation];
 
@@ -7282,7 +7807,6 @@ export const SignEndUserSolMessageRuleOperation = {
 export interface SignEndUserSolMessageRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SignEndUserSolMessageRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SignEndUserSolMessageRuleOperation;
   criteria: SignEndUserSolMessageCriteria;
 }
@@ -7309,9 +7833,6 @@ export const SendEndUserEvmAssetRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEndUserEvmAssetRuleOperation =
   (typeof SendEndUserEvmAssetRuleOperation)[keyof typeof SendEndUserEvmAssetRuleOperation];
 
@@ -7323,7 +7844,6 @@ export const SendEndUserEvmAssetRuleOperation = {
 export interface SendEndUserEvmAssetRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEndUserEvmAssetRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEndUserEvmAssetRuleOperation;
   criteria: SendEndUserEvmAssetCriteria;
 }
@@ -7351,9 +7871,6 @@ export const SendEndUserSolAssetRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEndUserSolAssetRuleOperation =
   (typeof SendEndUserSolAssetRuleOperation)[keyof typeof SendEndUserSolAssetRuleOperation];
 
@@ -7365,7 +7882,6 @@ export const SendEndUserSolAssetRuleOperation = {
 export interface SendEndUserSolAssetRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEndUserSolAssetRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEndUserSolAssetRuleOperation;
   criteria: SendEndUserSolAssetCriteria;
 }
@@ -7394,9 +7910,6 @@ export const SendEndUserOperationRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type SendEndUserOperationRuleOperation =
   (typeof SendEndUserOperationRuleOperation)[keyof typeof SendEndUserOperationRuleOperation];
 
@@ -7408,7 +7921,6 @@ export const SendEndUserOperationRuleOperation = {
 export interface SendEndUserOperationRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: SendEndUserOperationRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: SendEndUserOperationRuleOperation;
   criteria: SendEndUserOperationCriteria;
 }
@@ -7435,9 +7947,6 @@ export const CreateEndUserEvmSwapRuleAction = {
   accept: "accept",
 } as const;
 
-/**
- * The operation to which the rule applies. Every element of the `criteria` array must match the specified operation.
- */
 export type CreateEndUserEvmSwapRuleOperation =
   (typeof CreateEndUserEvmSwapRuleOperation)[keyof typeof CreateEndUserEvmSwapRuleOperation];
 
@@ -7449,9 +7958,98 @@ export const CreateEndUserEvmSwapRuleOperation = {
 export interface CreateEndUserEvmSwapRule {
   /** Whether matching the rule will cause the request to be rejected or accepted. */
   action: CreateEndUserEvmSwapRuleAction;
-  /** The operation to which the rule applies. Every element of the `criteria` array must match the specified operation. */
   operation: CreateEndUserEvmSwapRuleOperation;
   criteria: CreateEndUserEvmSwapCriteria;
+}
+
+/**
+ * The type of criterion to use. This should be `transferAmount`.
+ */
+export type TransferAmountCriterionType =
+  (typeof TransferAmountCriterionType)[keyof typeof TransferAmountCriterionType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferAmountCriterionType = {
+  TransferAmountCriterionTypeTransferAmount: "transferAmount",
+} as const;
+
+/**
+ * The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.
+ */
+export type TransferAmountCriterionCurrency =
+  (typeof TransferAmountCriterionCurrency)[keyof typeof TransferAmountCriterionCurrency];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferAmountCriterionCurrency = {
+  TransferAmountCriterionCurrencyUsd: "usd",
+  TransferAmountCriterionCurrencyEur: "eur",
+} as const;
+
+/**
+ * The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.
+ */
+export type TransferAmountCriterionOperator =
+  (typeof TransferAmountCriterionOperator)[keyof typeof TransferAmountCriterionOperator];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferAmountCriterionOperator = {
+  TransferAmountCriterionOperatorGreaterThan: ">",
+  TransferAmountCriterionOperatorGreaterThanEqual: ">=",
+  TransferAmountCriterionOperatorLessThan: "<",
+  TransferAmountCriterionOperatorLessThanEqual: "<=",
+  TransferAmountCriterionOperatorEqualEqual: "==",
+} as const;
+
+/**
+ * A schema for specifying a criterion for the amount of a custodial transfer in a given currency. The criterion compares the larger of the transfer's quoted legs whose asset belongs to the specified currency, so fees and spread cannot shrink the compared amount. `usd` covers `usd` and `usdc`. `eur` covers `eur` and `eurc`. A custom stablecoin needs no criterion of its own. Its amount counts toward the currency that backs it, so a criterion with `currency: usd` also applies to a custom stablecoin backed by USD. Each covered asset counts 1:1 toward its currency. Legs in other currencies are never converted at an exchange rate. A transfer with no leg in the specified currency does not match.
+ */
+export interface TransferAmountCriterion {
+  /** The type of criterion to use. This should be `transferAmount`. */
+  type: TransferAmountCriterionType;
+  /** The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR. */
+  currency: TransferAmountCriterionCurrency;
+  /** The amount, as a decimal string in standard units of `currency` (e.g., "10000.00" for 10,000 USD), that the transfer's eligible leg should be compared to. */
+  amount: NonNegativeDecimal;
+  /** The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side. */
+  operator: TransferAmountCriterionOperator;
+}
+
+export type TransferCriteriaItem =
+  | EvmAddressCriterion
+  | EvmNetworkCriterion
+  | SolAddressCriterion
+  | SolNetworkCriterion
+  | TransferAmountCriterion;
+
+/**
+ * A set of criteria that must all match for the transfer rule to apply. The `evmAddress`, `evmNetwork`, `solAddress`, and `solNetwork` criteria apply only to onchain transfer targets. The `transferAmount` criterion applies to every transfer target.
+ */
+export type TransferCriteria = TransferCriteriaItem[];
+
+/**
+ * Whether matching the rule rejects or accepts the transfer.
+ */
+export type TransferRuleAction = (typeof TransferRuleAction)[keyof typeof TransferRuleAction];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferRuleAction = {
+  TransferRuleActionReject: "reject",
+  TransferRuleActionAccept: "accept",
+} as const;
+
+export type TransferRuleOperation =
+  (typeof TransferRuleOperation)[keyof typeof TransferRuleOperation];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const TransferRuleOperation = {
+  transfer: "transfer",
+} as const;
+
+export interface TransferRule {
+  /** Whether matching the rule rejects or accepts the transfer. */
+  action: TransferRuleAction;
+  operation: TransferRuleOperation;
+  criteria: TransferCriteria;
 }
 
 /**
@@ -7479,7 +8077,8 @@ export type Rule =
   | SendEndUserEvmAssetRule
   | SendEndUserSolAssetRule
   | SendEndUserOperationRule
-  | CreateEndUserEvmSwapRule;
+  | CreateEndUserEvmSwapRule
+  | TransferRule;
 
 /**
  * A list of rules that comprise the policy. Each policy is limited to 100 rules and a total serialized size of 8 MiB.
@@ -9371,7 +9970,7 @@ export const UserWebhookResponseLabelsSandbox = {
 } as const;
 
 /**
- * Server-injected labels returned for user-scoped subscriptions.
+ * Labels returned for user-scoped subscriptions, including the server-injected user UUID.
  */
 export interface UserWebhookResponseLabels {
   /** Authenticated user whose events are delivered. */
@@ -9428,6 +10027,9 @@ export const EventType = {
   paymentstransfersexpired: "payments.transfers.expired",
   paymentstransferstravel_rule_incomplete: "payments.transfers.travel_rule_incomplete",
   paymentstransferstravel_rule_completed: "payments.transfers.travel_rule_completed",
+  paymentsdeposit_destinationsinitiated: "payments.deposit_destinations.initiated",
+  paymentsdeposit_destinationsactivated: "payments.deposit_destinations.activated",
+  paymentsdeposit_destinationsdeactivated: "payments.deposit_destinations.deactivated",
   onramptransactioncreated: "onramp.transaction.created",
   onramptransactionupdated: "onramp.transaction.updated",
   onramptransactionsuccess: "onramp.transaction.success",
@@ -9663,6 +10265,29 @@ export interface HealthWebhookLabels {
 }
 
 /**
+ * Whether to receive sandbox events. Defaults to `"false"` when omitted.
+ */
+export type UserWebhookLabelsSandbox =
+  (typeof UserWebhookLabelsSandbox)[keyof typeof UserWebhookLabelsSandbox];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const UserWebhookLabelsSandbox = {
+  true: "true",
+  false: "false",
+} as const;
+
+/**
+ * Labels accepted for `payment_link.*`, `invoicing.*`, and `checkout.*` subscriptions.
+Omit labels or use an empty object to receive production events by default.
+The `sandbox` label must be supplied if you'd like to receive sandbox events.
+
+ */
+export interface UserWebhookLabels {
+  /** Whether to receive sandbox events. Defaults to `"false"` when omitted. */
+  sandbox?: UserWebhookLabelsSandbox;
+}
+
+/**
  * Optional subscription metadata. Up to 10 key/value pairs may be provided. Keys and values must each contain between 1 and 50 characters.
  */
 export interface WebhookMetadata {
@@ -9774,6 +10399,169 @@ export interface WebhookEventListResponse {
   /** The list of webhook event delivery attempts. */
   events: WebhookEventResponse[];
 }
+
+/**
+ * Current state of the matched event.
+
+- `retrying`: The event is currently being retried. For when the next attempt will occur, see `nextAttemptAt`.
+- `abandoned`: The event was abandoned. This means the subscription was disabled during the retry lifecycle.
+- `succeeded`: The event was successfully delivered to the `target` URL.
+- `failed`: The event delivery failed due to reaching the maximum number of retry attempts or other non-retryable failure such as a subscription misconfiguration.
+ */
+export type WebhookMatchStatus = (typeof WebhookMatchStatus)[keyof typeof WebhookMatchStatus];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const WebhookMatchStatus = {
+  retrying: "retrying",
+  abandoned: "abandoned",
+  succeeded: "succeeded",
+  failed: "failed",
+} as const;
+
+/**
+ * Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+
+- `success`: The delivery succeeded.
+- `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+- `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+
+ */
+export type WebhookDeliveryAttemptResult =
+  (typeof WebhookDeliveryAttemptResult)[keyof typeof WebhookDeliveryAttemptResult];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const WebhookDeliveryAttemptResult = {
+  success: "success",
+  retryable_failure: "retryable_failure",
+  permanent_failure: "permanent_failure",
+} as const;
+
+export type WebhookDeliveryAttemptRequestHeadersItem = {
+  /** Name of the header. */
+  name: string;
+  /** Header value. User-supplied headers are always redacted. System-supplied headers are redacted only when sensitive.
+   */
+  value: string;
+};
+
+/**
+ * Outcome and timing of a single webhook delivery attempt.
+ */
+export interface WebhookDeliveryAttempt {
+  /** Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+
+- `success`: The delivery succeeded.
+- `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+- `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+ */
+  result: WebhookDeliveryAttemptResult;
+  /** Error message describing the failure, when available. */
+  errorMessage?: string;
+  /** Timestamp when this delivery was attempted. */
+  attemptedAt: string;
+  /** HTTP status code returned by the webhook target. This is helpful for debugging delivery attempt errors.
+
+This value is only supplied if there was a completed outgoing request to the `target` URL and a valid HTTP response was received.
+
+If the delivery attempt experienced a network error, subscription configuration error, or other error that prevented a status code from being received, this field is omitted.
+ */
+  statusCode?: number;
+  /**
+   * Monotonically increasing attempt number for this matched event. The initial attempt is 1.
+
+A replayed match will have the same `eventId`, a new `matchId`, and a reset `attemptNumber` to 1.
+
+   * @minimum 1
+   */
+  attemptNumber: number;
+  /** Redacted list of headers sent in the request to the `target` URL.
+
+This list contains both:
+  * The list of headers supplied by the user in the subscription's `headers` field (redacted).
+  * The headers added by the system, such as `Content-Type`, `X-Webhook-Auth`, etc.
+ */
+  requestHeaders?: WebhookDeliveryAttemptRequestHeadersItem[];
+  /** URL of the webhook target. */
+  targetUrl?: string;
+}
+
+/**
+ * The payload of the event.
+ */
+export type WebhookMatchResponsePayload = { [key: string]: unknown };
+
+/**
+ * Details of an event that matched a webhook subscription.
+ */
+export interface WebhookMatchResponse {
+  /** Unique identifier for the webhook event. */
+  eventId: string;
+  /** Unique identifier for the webhook match. */
+  matchId: string;
+  /** Unique identifier for the webhook subscription. */
+  subscriptionId: string;
+  /** The type of event that was delivered (e.g., "onchain.activity.detected"). */
+  eventType: string;
+  status: WebhookMatchStatus;
+  /** Timestamp when the underlying event was processed by the webhook system.
+
+If an event is replayed, a new `createdAt` will be recorded at the time of replay. */
+  createdAt: string;
+  /** Timestamp when the underlying event actually occurred.
+
+This is different from `createdAt`, which is the timestamp the event reached the webhook system and matched the subscription.
+
+If an event is replayed, the `occurredAt` timestamp will remain the same. */
+  occurredAt: string;
+  /** Timestamp when the matched event was successfully delivered to the `target` URL. Only present if `status` is `succeeded`. */
+  succeededAt?: string;
+  /** Number of delivery attempts so far.
+
+Includes the initial attempt and all retry attempts. */
+  attemptCount: number;
+  /** The payload of the event. */
+  payload?: WebhookMatchResponsePayload;
+  latestAttempt?: WebhookDeliveryAttempt;
+  /** Timestamp when the matched event will be retried. Only supplied if the matched event's `status` is `retrying`. */
+  nextAttemptAt?: string;
+}
+
+export type WebhookMatchListResponseAllOf = {
+  /** The list of webhook events that match the `subscriptionId` specified.
+
+Events are sorted by `createdAt` in descending order (most recent first). */
+  matches: WebhookMatchResponse[];
+};
+
+/**
+ * Response containing a list of webhook events that match the `subscriptionId` specified.
+ */
+export type WebhookMatchListResponse = WebhookMatchListResponseAllOf & ListResponse;
+
+/**
+ * Details of a single webhook delivery attempt for an event and subscription.
+ */
+export interface WebhookDeliveryResponse {
+  /** Unique identifier for this delivery attempt. */
+  deliveryId: string;
+  /** Unique identifier for the webhook match. */
+  matchId: string;
+  /** Unique identifier for the matched webhook event. */
+  eventId: string;
+  /** Unique identifier for the webhook subscription. */
+  subscriptionId: string;
+  attempt: WebhookDeliveryAttempt;
+}
+
+export type WebhookDeliveryListResponseAllOf = {
+  /** The webhook delivery attempts, ordered by attemptedAt in descending order (most recent first). */
+  deliveries: WebhookDeliveryResponse[];
+};
+
+/**
+ * Response containing a paginated list of webhook delivery attempts.
+ */
+export type WebhookDeliveryListResponse = WebhookDeliveryListResponseAllOf & ListResponse;
 
 /**
  * The reason the payment is invalid on the x402 protocol.
@@ -10422,6 +11210,10 @@ Populated even though `success` is `false` when `errorReason` is `settlement_pen
 
 /**
  * The scheme of the payment protocol.
+
+- `exact`: pays exactly the amount the payment requirements ask for.
+- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
  */
 export type X402SupportedPaymentKindScheme =
   (typeof X402SupportedPaymentKindScheme)[keyof typeof X402SupportedPaymentKindScheme];
@@ -10459,9 +11251,9 @@ export const X402SupportedPaymentKindNetwork = {
 /**
  * The optional additional scheme-specific payment info.
 Common scheme-specific fields:
-  - `exact` on Solana: `feePayer` — the base58-encoded Solana address that pays transaction fees.
-  - `upto` on EVM: `name`, `version`, and `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
-  - `batch-settlement` on EVM: `name`, `version`, `receiverAuthorizer` (the EVM address authorized to sign claim batches), `withdrawDelay` (channel non-cooperative withdraw delay in seconds, 900–2,592,000), and optionally `assetTransferMethod` (e.g., `"eip3009"`).
+  - `exact` on Solana: `feePayer` (the base58-encoded Solana address that pays transaction fees) and `transactionVersions` (the Solana transaction message versions the facilitator settles, as JSON numbers; currently `[0]`, version 0).
+  - `upto` on EVM: `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
+  - `batch-settlement` on EVM: `receiverAuthorizer` (the EVM address authorized to sign claim batches) and `delegatedRefund` (`true` when cooperative refunds are bound to the authenticated caller).
  */
 export type X402SupportedPaymentKindExtra = { [key: string]: unknown };
 
@@ -10470,15 +11262,19 @@ export type X402SupportedPaymentKindExtra = { [key: string]: unknown };
  */
 export interface X402SupportedPaymentKind {
   x402Version: X402Version;
-  /** The scheme of the payment protocol. */
+  /** The scheme of the payment protocol.
+
+- `exact`: pays exactly the amount the payment requirements ask for.
+- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction. */
   scheme: X402SupportedPaymentKindScheme;
   /** The network of the blockchain. The format corresponds to the `x402Version` of the enclosing `x402SupportedPaymentKind`: v1 uses human-readable names (see `X402V1Network`); v2 uses CAIP-2 chain IDs (see `X402V2Network`). */
   network: X402SupportedPaymentKindNetwork;
   /** The optional additional scheme-specific payment info.
 Common scheme-specific fields:
-  - `exact` on Solana: `feePayer` — the base58-encoded Solana address that pays transaction fees.
-  - `upto` on EVM: `name`, `version`, and `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
-  - `batch-settlement` on EVM: `name`, `version`, `receiverAuthorizer` (the EVM address authorized to sign claim batches), `withdrawDelay` (channel non-cooperative withdraw delay in seconds, 900–2,592,000), and optionally `assetTransferMethod` (e.g., `"eip3009"`). */
+  - `exact` on Solana: `feePayer` (the base58-encoded Solana address that pays transaction fees) and `transactionVersions` (the Solana transaction message versions the facilitator settles, as JSON numbers; currently `[0]`, version 0).
+  - `upto` on EVM: `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
+  - `batch-settlement` on EVM: `receiverAuthorizer` (the EVM address authorized to sign claim batches) and `delegatedRefund` (`true` when cooperative refunds are bound to the authenticated caller). */
   extra?: X402SupportedPaymentKindExtra;
 }
 
@@ -11126,6 +11922,7 @@ export const OnrampQuotePaymentMethodTypeId = {
   CARD: "CARD",
   ACH: "ACH",
   APPLE_PAY: "APPLE_PAY",
+  GOOGLE_PAY: "GOOGLE_PAY",
   PAYPAL: "PAYPAL",
   FIAT_WALLET: "FIAT_WALLET",
   CRYPTO_WALLET: "CRYPTO_WALLET",
@@ -11219,7 +12016,7 @@ export interface OnrampMobileChallenge {
 
 **iOS**: pass this value directly to `DCAppAttestService.generateAssertion(keyId, clientDataHash: SHA256(challenge))`.
 
-**Android**: compute `requestHash = base64url(SHA256(challenge))` and pass it to `StandardIntegrityManager.requestToken(requestHash)`. */
+**Android**: pass this value unchanged as `requestHash` to `StandardIntegrityManager.requestToken(requestHash)`. Do not hash it. */
   challenge: OnrampMobileChallengeToken;
   /** The time at which the challenge expires. Challenges are short-lived; submit the attestation to [Create Onramp Mobile Session](#operation/createOnrampMobileSession) before this time or request a new challenge. */
   expiresAt: string;
@@ -11239,7 +12036,7 @@ export interface IosAssertionPayload {
  * Android Play Integrity Standard API payload for verifying a signed challenge.
  */
 export interface AndroidIntegrityPayload {
-  /** Play Integrity token (JWT) obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. The token must have been requested with `requestHash = base64url(SHA256(challenge))`, where `challenge` is the opaque token issued by the [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge) endpoint. */
+  /** Play Integrity token obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. Request the token with `requestHash` set to the challenge string returned by [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge). Pass that string through unchanged. Do not hash it. */
   integrityToken: string;
 }
 
@@ -11485,7 +12282,7 @@ export interface OnrampLimitUpgradeEmbeddedResponse {
  */
 export interface PaymentMethodBase {
   paymentMethodId: PaymentMethodId;
-  /** Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions. */
+  /** Whether the payment method is active and can be used in transfers. */
   active: boolean;
   /** The timestamp when the payment method was created. */
   createdAt: string;
@@ -12389,6 +13186,83 @@ export type PaymentsTransfersTravelRuleCompletedEventAllOf = {
 
 export type PaymentsTransfersTravelRuleCompletedEvent = PaymentsTransfersEventBase &
   PaymentsTransfersTravelRuleCompletedEventAllOf;
+
+/**
+ * The ID of the deposit destination associated with this event. Use the ID to retrieve the full destination details.
+ */
+export interface PaymentsDepositDestinationsEventData {
+  depositDestinationId: DepositDestinationId;
+}
+
+/**
+ * Common envelope fields included in every payments deposit destinations webhook event payload.
+ */
+export interface PaymentsDepositDestinationsEventBase {
+  /** Unique identifier for this webhook event. Use this for idempotency. */
+  eventId: string;
+  /** The type of webhook event. */
+  eventType: string;
+  /** The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered. */
+  timestamp: string;
+  data: PaymentsDepositDestinationsEventData;
+}
+
+/**
+ * The type of webhook event.
+ */
+export type PaymentsDepositDestinationsInitiatedEventAllOfEventType =
+  (typeof PaymentsDepositDestinationsInitiatedEventAllOfEventType)[keyof typeof PaymentsDepositDestinationsInitiatedEventAllOfEventType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PaymentsDepositDestinationsInitiatedEventAllOfEventType = {
+  paymentsdeposit_destinationsinitiated: "payments.deposit_destinations.initiated",
+} as const;
+
+export type PaymentsDepositDestinationsInitiatedEventAllOf = {
+  /** The type of webhook event. */
+  eventType: PaymentsDepositDestinationsInitiatedEventAllOfEventType;
+};
+
+export type PaymentsDepositDestinationsInitiatedEvent = PaymentsDepositDestinationsEventBase &
+  PaymentsDepositDestinationsInitiatedEventAllOf;
+
+/**
+ * The type of webhook event.
+ */
+export type PaymentsDepositDestinationsActivatedEventAllOfEventType =
+  (typeof PaymentsDepositDestinationsActivatedEventAllOfEventType)[keyof typeof PaymentsDepositDestinationsActivatedEventAllOfEventType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PaymentsDepositDestinationsActivatedEventAllOfEventType = {
+  paymentsdeposit_destinationsactivated: "payments.deposit_destinations.activated",
+} as const;
+
+export type PaymentsDepositDestinationsActivatedEventAllOf = {
+  /** The type of webhook event. */
+  eventType: PaymentsDepositDestinationsActivatedEventAllOfEventType;
+};
+
+export type PaymentsDepositDestinationsActivatedEvent = PaymentsDepositDestinationsEventBase &
+  PaymentsDepositDestinationsActivatedEventAllOf;
+
+/**
+ * The type of webhook event.
+ */
+export type PaymentsDepositDestinationsDeactivatedEventAllOfEventType =
+  (typeof PaymentsDepositDestinationsDeactivatedEventAllOfEventType)[keyof typeof PaymentsDepositDestinationsDeactivatedEventAllOfEventType];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PaymentsDepositDestinationsDeactivatedEventAllOfEventType = {
+  paymentsdeposit_destinationsdeactivated: "payments.deposit_destinations.deactivated",
+} as const;
+
+export type PaymentsDepositDestinationsDeactivatedEventAllOf = {
+  /** The type of webhook event. */
+  eventType: PaymentsDepositDestinationsDeactivatedEventAllOfEventType;
+};
+
+export type PaymentsDepositDestinationsDeactivatedEvent = PaymentsDepositDestinationsEventBase &
+  PaymentsDepositDestinationsDeactivatedEventAllOf;
 
 /**
  * A monetary amount with currency.
@@ -13664,13 +14538,7 @@ export type HealthMaintenanceScheduledEventAllOfDataAllOf = {
  * Announces a future maintenance window. Does not change the affected service's or operation's current recorded status.
  */
 export type HealthMaintenanceScheduledEventAllOfData = MaintenanceWindow &
-  HealthMaintenanceScheduledEventAllOfDataAllOf &
-  Required<
-    Pick<
-      MaintenanceWindow & HealthMaintenanceScheduledEventAllOfDataAllOf,
-      "expectedDurationSeconds"
-    >
-  >;
+  HealthMaintenanceScheduledEventAllOfDataAllOf;
 
 export type HealthMaintenanceScheduledEventAllOf = {
   /** The type of webhook event. */
@@ -13709,10 +14577,7 @@ export type HealthMaintenanceStartedEventAllOfDataAllOf = {
  * Fired when a previously scheduled maintenance window begins. The affected service's or operation's effective health status is recomputed and reports `under_maintenance`, unless an organic outage is already in progress, which continues to take priority.
  */
 export type HealthMaintenanceStartedEventAllOfData = MaintenanceWindow &
-  HealthMaintenanceStartedEventAllOfDataAllOf &
-  Required<
-    Pick<MaintenanceWindow & HealthMaintenanceStartedEventAllOfDataAllOf, "expectedDurationSeconds">
-  >;
+  HealthMaintenanceStartedEventAllOfDataAllOf;
 
 export type HealthMaintenanceStartedEventAllOf = {
   /** The type of webhook event. */
@@ -13980,275 +14845,6 @@ export type CustomersRequirementChangedEvent = CustomersEventBase &
   CustomersRequirementChangedEventAllOf;
 
 /**
- * The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
- * @pattern ^vault_[a-f0-9-]{36}$
- */
-export type VaultId = string;
-
-/**
- * The network on which the lend resource (catalog vault or vault) is deployed.
- */
-export type LendNetwork = (typeof LendNetwork)[keyof typeof LendNetwork];
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const LendNetwork = {
-  base: "base",
-} as const;
-
-/**
- * An account's current share balance and underlying asset value in a lend vault.
- */
-export interface LendPosition {
-  vaultId: VaultId;
-  network: LendNetwork;
-  /** The symbol of the vault's underlying asset. */
-  underlyingAsset: Asset;
-  /** The account's vault share balance in standard units of the share token. */
-  vaultShares: NonNegativeDecimal;
-  /** The current underlying asset value of the shares, in standard units of underlyingAsset. */
-  assetBalance: NonNegativeDecimal;
-}
-
-/**
- * A non-negative decimal string without scientific notation, whitespace, leading zeros, or a trailing dot. Zero is allowed.
- * @pattern ^(0|[1-9][0-9]*)([.][0-9]+)?$
- */
-export type NonNegativeDecimal = string;
-
-/**
- * Fields shared by vault fee redemption requests. Composed into `EoaVaultRedeemFeesRequest` and `SmartAccountVaultRedeemFeesRequest`, which add their account-specific fields on top.
- */
-export interface VaultRedeemFeesRequest {
-  vaultId: VaultId;
-  /**
-   * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
-   * @minimum 0
-   * @maximum 9999
-   */
-  maxSlippageBps?: number;
-}
-
-/**
- * A request to redeem the fee shares held by the vault's fee recipient EVM account for the vault's underlying asset (e.g. USDC). The account signs an EIP-2612 permit over its vault shares, and the share approval and redemption are executed in a single transaction.
- */
-export type EoaVaultRedeemFeesRequestAllOf = { [key: string]: unknown };
-
-export type EoaVaultRedeemFeesRequest = VaultRedeemFeesRequest & EoaVaultRedeemFeesRequestAllOf;
-
-/**
- * A request to redeem the fee shares held by the vault's fee recipient EVM Smart Account for the vault's underlying asset (e.g. USDC). The share approval and redemption are batched into a single user operation.
- */
-export type SmartAccountVaultRedeemFeesRequestAllOf = {
-  /** Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to redeem fees without holding native gas tokens. Cannot be used together with `paymasterUrl`. */
-  useCdpPaymaster?: boolean;
-  /** Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`. */
-  paymasterUrl?: Url;
-  paymasterContext?: PaymasterContext;
-};
-
-export type SmartAccountVaultRedeemFeesRequest = VaultRedeemFeesRequest &
-  SmartAccountVaultRedeemFeesRequestAllOf;
-
-/**
- * The result of a vault fee redemption from an EVM account after broadcast.
- */
-export interface EoaVaultRedeemFeesResponse {
-  /**
-   * The hash of the broadcast fee redemption transaction, as a 0x-prefixed hex string.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  transactionHash: string;
-}
-
-/**
- * The result of a vault fee redemption from an EVM Smart Account after broadcast.
- */
-export interface SmartAccountVaultRedeemFeesResponse {
-  /**
-   * The hash of the user operation executing the fee redemption, as a 0x-prefixed hex string. Poll `getUserOperation` for the operation's status.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  userOpHash: string;
-}
-
-/**
- * Fields shared by the API-key requests that deposit into a vault from an EVM account or an EVM Smart Account. Composed into `DepositToVaultWithEvmAccountRequest` and `DepositToVaultWithEvmSmartAccountRequest`.
- */
-export interface DepositToVaultBaseRequest {
-  vaultId?: VaultId;
-  amount?: VaultDepositAmount;
-  receiver?: VaultDepositReceiver;
-}
-
-/**
- * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an EVM account. The account signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
- */
-export type DepositToVaultWithEvmAccountRequestAllOf = {
-  maxSlippageBps?: VaultDepositMaxSlippageBps;
-};
-
-export type DepositToVaultWithEvmAccountRequest = DepositToVaultBaseRequest &
-  DepositToVaultWithEvmAccountRequestAllOf &
-  Required<
-    Pick<DepositToVaultBaseRequest & DepositToVaultWithEvmAccountRequestAllOf, "vaultId" | "amount">
-  >;
-
-/**
- * A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an EVM Smart Account. The token approval and deposit are batched into a single user operation.
- */
-export type DepositToVaultWithEvmSmartAccountRequestAllOf = {
-  useCdpPaymaster?: VaultDepositUseCdpPaymaster;
-  paymasterUrl?: VaultDepositPaymasterUrl;
-  paymasterContext?: PaymasterContext;
-};
-
-export type DepositToVaultWithEvmSmartAccountRequest = DepositToVaultBaseRequest &
-  DepositToVaultWithEvmSmartAccountRequestAllOf &
-  Required<
-    Pick<
-      DepositToVaultBaseRequest & DepositToVaultWithEvmSmartAccountRequestAllOf,
-      "vaultId" | "amount"
-    >
-  >;
-
-/**
- * The result of a vault deposit from an EOA after broadcast.
- */
-export interface EoaVaultDepositResponse {
-  /**
-   * The hash of the broadcast deposit transaction, as a 0x-prefixed hex string.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  transactionHash: string;
-}
-
-/**
- * The result of a vault deposit from an EVM Smart Account after broadcast.
- */
-export interface SmartAccountVaultDepositResponse {
-  /**
-   * The hash of the user operation executing the deposit, as a 0x-prefixed hex string.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  userOpHash: string;
-}
-
-/**
- * The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
- */
-export type VaultDepositAmount = PositiveDecimal;
-
-/**
- * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. The deposit reverts if the vault's share price moves beyond this bound. A guard of 100 bps (i.e. 1%) is applied when omitted.
- * @minimum 0
- * @maximum 9999
- */
-export type VaultDepositMaxSlippageBps = number;
-
-/**
- * Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
- */
-export type VaultDepositPaymasterUrl = Url;
-
-/**
- * The 0x-prefixed address that receives the minted vault shares. Defaults to the depositing account given in the path.
- * @pattern ^0x[0-9a-fA-F]{40}$
- */
-export type VaultDepositReceiver = BlockchainAddress;
-
-/**
- * Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to deposit without holding native gas tokens. Cannot be used together with `paymasterUrl`.
- */
-export type VaultDepositUseCdpPaymaster = boolean;
-
-/**
- * The result of a vault withdrawal from an EOA after broadcast.
- */
-export interface EoaVaultWithdrawResponse {
-  /**
-   * The hash of the broadcast withdrawal transaction, as a 0x-prefixed hex string.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  transactionHash: string;
-}
-
-/**
- * The result of a vault withdrawal from an EVM Smart Account after broadcast.
- */
-export interface SmartAccountVaultWithdrawResponse {
-  /**
-   * The hash of the user operation executing the withdrawal, as a 0x-prefixed hex string.
-   * @pattern ^0x[0-9a-fA-F]{64}$
-   */
-  userOpHash: string;
-}
-
-/**
- * Whether to withdraw the account's entire position in the vault. When true, every vault share held by the account is redeemed for the underlying asset (e.g. USDC). Cannot be `true` when `amount` is set.
- */
-export type VaultWithdrawAll = boolean;
-
-/**
- * The amount of the vault's underlying asset to withdraw, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC). Cannot be used when `withdrawAll` is `true`.
- */
-export type VaultWithdrawAmount = PositiveDecimal;
-
-/**
- * The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
- * @minimum 0
- * @maximum 9999
- */
-export type VaultWithdrawMaxSlippageBps = number;
-
-/**
- * Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
- */
-export type VaultWithdrawPaymasterUrl = Url;
-
-/**
- * The 0x-prefixed address that receives the withdrawn underlying asset. Defaults to the withdrawing account given in the path.
- * @pattern ^0x[0-9a-fA-F]{40}$
- */
-export type VaultWithdrawReceiver = BlockchainAddress;
-
-/**
- * Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to withdraw without holding native gas tokens. Cannot be used together with `paymasterUrl`.
- */
-export type VaultWithdrawUseCdpPaymaster = boolean;
-
-/**
- * Fields shared by the API-key requests that withdraw from a vault with an EVM account or an EVM Smart Account. Composed into `WithdrawFromVaultWithEvmAccountRequest` and `WithdrawFromVaultWithEvmSmartAccountRequest`.
-Provide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.
- */
-export interface WithdrawFromVaultBaseRequest {
-  vaultId: VaultId;
-  amount?: VaultWithdrawAmount;
-  withdrawAll?: VaultWithdrawAll;
-  receiver?: VaultWithdrawReceiver;
-  maxSlippageBps?: VaultWithdrawMaxSlippageBps;
-}
-
-/**
- * A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an EVM account. The account signs an EIP-2612 permit over its vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
- */
-export type WithdrawFromVaultWithEvmAccountRequestAllOf = { [key: string]: unknown };
-
-export type WithdrawFromVaultWithEvmAccountRequest = WithdrawFromVaultBaseRequest &
-  WithdrawFromVaultWithEvmAccountRequestAllOf;
-
-/**
- * A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an EVM Smart Account. The share approval and withdrawal are batched into a single user operation.
- */
-export type WithdrawFromVaultWithEvmSmartAccountRequestAllOf = {
-  useCdpPaymaster?: VaultWithdrawUseCdpPaymaster;
-  paymasterUrl?: VaultWithdrawPaymasterUrl;
-  paymasterContext?: PaymasterContext;
-};
-
-export type WithdrawFromVaultWithEvmSmartAccountRequest = WithdrawFromVaultBaseRequest &
-  WithdrawFromVaultWithEvmSmartAccountRequestAllOf;
-
-/**
  * Idempotency key conflict.
  */
 export type IdempotencyErrorResponse = Error;
@@ -14264,6 +14860,16 @@ export type EndpointUnavailableErrorResponse = Error;
 export type UnauthorizedErrorResponse = Error;
 
 /**
+ * User forbidden from performing the action.
+ */
+export type ForbiddenErrorResponse = Error;
+
+/**
+ * Rate limit exceeded.
+ */
+export type RateLimitExceededResponse = Error;
+
+/**
  * Internal server error.
  */
 export type InternalServerErrorResponse = Error;
@@ -14277,11 +14883,6 @@ export type BadGatewayErrorResponse = Error;
  * Service unavailable.
  */
 export type ServiceUnavailableErrorResponse = Error;
-
-/**
- * Rate limit exceeded.
- */
-export type RateLimitExceededResponse = Error;
 
 /**
  * Payment is required to complete this operation.
@@ -14304,6 +14905,11 @@ export type PaymentMethodRequiredErrorResponse = Error;
 export type DelegationForbiddenErrorResponse = Error;
 
 /**
+ * The request timed out.
+ */
+export type TimedOutErrorResponse = Error;
+
+/**
  * The underlying SQL string is invalid.
  */
 export type InvalidSQLQueryErrorResponse = Error;
@@ -14312,11 +14918,6 @@ export type InvalidSQLQueryErrorResponse = Error;
  * The client closed the connection before the server could send a response.
  */
 export type ClientClosedRequestErrorResponse = Error;
-
-/**
- * The request timed out.
- */
-export type TimedOutErrorResponse = Error;
 
 /**
  * Optional scheme-specific verify metadata returned by the facilitator.
@@ -14396,11 +14997,6 @@ export type X402SupportedPaymentKindsResponseResponse = {
 };
 
 /**
- * User forbidden from performing the action.
- */
-export type ForbiddenErrorResponse = Error;
-
-/**
  * The number of resources to return per page.
  */
 export type PageSizeParameter = number;
@@ -14448,9 +15044,48 @@ section of our Authentication docs for more details on how to generate your Wall
 export type XDeveloperAuthParameter = string;
 
 /**
+ * Whether policy operations use the entity ID or the project ID from the caller's credential.
+ */
+export type PolicyGroupTypeParameter =
+  (typeof PolicyGroupTypeParameter)[keyof typeof PolicyGroupTypeParameter];
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const PolicyGroupTypeParameter = {
+  PolicyGroupTypeProject: "project",
+  PolicyGroupTypeEntity: "entity",
+} as const;
+
+/**
  * The Onramp-issued identifier of a disclosed end partner, scoped to an aggregator's developer app. Aggregators integrating Onramp on behalf of multiple end partners set this header to attribute a request to one of their registered partners; omit it for standard, non-aggregator integrations. Only honored for developer apps registered as an aggregator — requires Onramp aggregator onboarding, including registration of each end partner. Contact the Onramp team for access.
  */
 export type OnrampPartnerIdParameter = string;
+
+/**
+ * HMAC-SHA256 signature supplied on every webhook delivery. The signature is computed from the raw request body using the webhook secret supplied during creation of the webhook subscription.
+
+Webhook receivers can cryptographically verify this header before processing the event to ensure the authenticity of the webhook delivery.
+
+Refer to [the verify signatures documentation](https://docs.cdp.coinbase.com/webhooks/verify-signatures) to learn details about the full payload and the exact verification algorithm.
+
+`X-Hook0-Signature` is deprecated and will eventually be removed. Use `X-Webhook-Signature` going forward. Both headers are sent with identical values and use the same verification algorithm and webhook secret.
+
+This scheme applies to webhook delivery (outbound POSTs from CDP to your endpoint), not to inbound CDP API requests.
+ */
+export type WebhookSignatureParameter = string;
+
+/**
+ * HMAC-SHA256 signature supplied on every webhook delivery. The signature is computed from the raw request body using the webhook secret supplied during creation of the webhook subscription.
+
+Webhook receivers can cryptographically verify this header before processing the event to ensure the authenticity of the webhook delivery.
+
+Refer to [the verify signatures documentation](https://docs.cdp.coinbase.com/webhooks/verify-signatures) to learn details about the full payload and the exact verification algorithm.
+
+`X-Hook0-Signature` is deprecated and will eventually be removed. Use `X-Webhook-Signature` going forward. Both headers are sent with identical values and use the same verification algorithm and webhook secret.
+
+This scheme applies to webhook delivery (outbound POSTs from CDP to your endpoint), not to inbound CDP API requests.
+ * @deprecated
+ */
+export type Hook0SignatureParameter = string;
 
 export type ListCustomersParams = {
   /**
@@ -15055,6 +15690,55 @@ export type SendEvmAssetWithEndUserAccount200 = {
   userOpHash?: string | null;
 };
 
+export type ListLendPositionsWithEndUserAccountParams = {
+  /**
+   * Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+   * @minItems 1
+   * @maxItems 100
+   */
+  vaultIds?: VaultId[];
+  /**
+   * The number of resources to return per page.
+   */
+  pageSize?: PageSizeParameter;
+  /**
+   * The token for the next page of resources, if any.
+   */
+  pageToken?: PageTokenParameter;
+  /**
+   * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+   * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+   */
+  projectID?: ProjectIDOptionalParameter;
+};
+
+/**
+ * The account's non-zero lend positions in project-owned vaults.
+ */
+export type ListLendPositionsWithEndUserAccount200AllOf = {
+  /** The lend positions on this page. Empty when no matching positions remain. */
+  lendPositions: LendPosition[];
+};
+
+export type ListLendPositionsWithEndUserAccount200 = ListLendPositionsWithEndUserAccount200AllOf &
+  ListResponse;
+
+export type DepositToVaultWithEndUserAccountParams = {
+  /**
+   * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+   * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+   */
+  projectID?: ProjectIDOptionalParameter;
+};
+
+export type WithdrawFromVaultWithEndUserAccountParams = {
+  /**
+   * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+   * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+   */
+  projectID?: ProjectIDOptionalParameter;
+};
+
 export type SignEvmMessageWithEndUserAccountParams = {
   /**
    * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
@@ -15301,6 +15985,22 @@ export type AdjustBorrowPositionWithEndUserAccountParams = {
 };
 
 export type CloseBorrowPositionWithEndUserAccountParams = {
+  /**
+   * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+   * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+   */
+  projectID?: ProjectIDOptionalParameter;
+};
+
+export type DepositToVaultWithEndUserEvmSmartAccountParams = {
+  /**
+   * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+   * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
+   */
+  projectID?: ProjectIDOptionalParameter;
+};
+
+export type WithdrawFromVaultWithEndUserEvmSmartAccountParams = {
   /**
    * The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
    * @pattern ^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
@@ -15871,6 +16571,10 @@ export type RequestEvmFaucet200 = {
 
 export type ListPoliciesParams = {
   /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+  /**
    * The number of resources to return per page.
    */
   pageSize?: PageSizeParameter;
@@ -15879,7 +16583,7 @@ export type ListPoliciesParams = {
    */
   pageToken?: PageTokenParameter;
   /**
-   * The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+   * The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
    */
   scope?: ListPoliciesScope;
 };
@@ -15898,6 +16602,13 @@ export type ListPolicies200AllOf = {
 };
 
 export type ListPolicies200 = ListPolicies200AllOf & ListResponse;
+
+export type CreatePolicyParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
 
 /**
  * The scope of the policy.
@@ -15923,6 +16634,34 @@ Policy descriptions can consist of alphanumeric characters, spaces, commas, and 
   rules: PolicyRules;
 };
 
+export type SimulatePoliciesParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
+
+export type GetPolicyByIdParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
+
+export type DeletePolicyParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
+
+export type UpdatePolicyParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
+
 export type UpdatePolicyBody = {
   /**
    * An optional human-readable description for the policy.
@@ -15931,6 +16670,20 @@ Policy descriptions can consist of alphanumeric characters, spaces, commas, and 
    */
   description?: string;
   rules: PolicyRules;
+};
+
+export type PausePolicyParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
+};
+
+export type ResumePolicyParams = {
+  /**
+   * Whether policy operations use the entity ID or the project ID from the caller's credential.
+   */
+  groupType?: PolicyGroupTypeParameter;
 };
 
 export type ListSolanaAccountsParams = {
@@ -16201,6 +16954,58 @@ export type ListWebhookSubscriptionEventsParams = {
    * Filter by event type names (comma-separated).
    */
   eventTypeNames?: string;
+};
+
+export type ListWebhookSubscriptionMatchesParams = {
+  /**
+   * The number of matches to return per page.
+   * @minimum 1
+   * @maximum 1000
+   */
+  pageSize?: number;
+  /**
+   * The token for the next page of resources, if any.
+   */
+  pageToken?: PageTokenParameter;
+  /**
+   * Filter by a specific event ID.
+   * @pattern ^[a-f0-9\-]{36}$
+   */
+  eventId?: string;
+  /**
+   * Filter matched events created at or after this timestamp (RFC 3339 format).
+   */
+  minCreatedAt?: string;
+  /**
+   * Filter matched events created at or before this timestamp (RFC 3339 format).
+   */
+  maxCreatedAt?: string;
+  /**
+   * Filter by event type names (comma-separated).
+   */
+  eventTypes?: string;
+  /**
+   * Filter matched events by status.
+   */
+  status?: WebhookMatchStatus;
+};
+
+export type ListWebhookSubscriptionDeliveriesParams = {
+  /**
+   * The number of deliveries to return per page.
+   * @minimum 1
+   * @maximum 1000
+   */
+  pageSize?: number;
+  /**
+   * The token for the next page of resources, if any.
+   */
+  pageToken?: PageTokenParameter;
+  /**
+   * Filter delivery attempts by a specific matched event ID.
+   * @pattern ^[a-f0-9\-]{36}$
+   */
+  matchId?: string;
 };
 
 export type VerifyX402PaymentBody = {

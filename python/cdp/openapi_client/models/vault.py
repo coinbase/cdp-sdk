@@ -35,7 +35,7 @@ class Vault(BaseModel):
     vault_id: Annotated[str, Field(strict=True)] = Field(description="The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.", alias="vaultId")
     address: Annotated[str, Field(strict=True)] = Field(description="The 0x-prefixed onchain address of the vault. The address is deterministic and known at creation; the vault deploys at this address once the deployment user operation is included onchain.")
     catalog_vault_id: Annotated[str, Field(strict=True)] = Field(description="The globally unique ID of the catalog vault, which is a UUID prefixed with the string `cv_`.", alias="catalogVaultId")
-    performance_fee_bps: Annotated[int, Field(le=5000, strict=True, ge=0)] = Field(description="Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee.", alias="performanceFeeBps")
+    performance_fee_bps: Annotated[int, Field(le=5000, strict=True, ge=0)] = Field(description="Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards.", alias="performanceFeeBps")
     fee_recipient_address: Annotated[str, Field(strict=True)] = Field(description="The 0x-prefixed address that receives the vault's performance fees.", alias="feeRecipientAddress")
     network: LendNetwork
     status: VaultStatus

@@ -46,7 +46,7 @@ public final class TransfersAccount {
   }
 
   /**
-   * @return The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>usd</code>, and <code>eur</code>.
+   * @return The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>, <code>usd</code>, and <code>eur</code>.
    */
   @JsonProperty("asset")
   public Asset getAsset() {
@@ -93,7 +93,7 @@ public final class TransfersAccount {
 
   public interface AssetStage {
     /**
-     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>usd</code>, and <code>eur</code>.</p>
+     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>, <code>usd</code>, and <code>eur</code>.</p>
      */
     _FinalStage asset(@NotNull Asset asset);
   }
@@ -140,8 +140,8 @@ public final class TransfersAccount {
     }
 
     /**
-     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>usd</code>, and <code>eur</code>.</p>
-     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>usd</code>, and <code>eur</code>.</p>
+     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>, <code>usd</code>, and <code>eur</code>.</p>
+     * <p>The asset symbol. Supported values are <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>, <code>usd</code>, and <code>eur</code>.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override

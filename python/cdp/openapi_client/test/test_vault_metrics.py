@@ -36,7 +36,7 @@ class TestVaultMetrics(unittest.TestCase):
         model = VaultMetrics()
         if include_optional:
             return VaultMetrics(
-                apy_bps = 500,
+                apy_bps = 590,
                 apy_updated_at = '2026-09-22T00:00:00Z',
                 tvl = '100.00',
                 tvl_updated_at = '2026-09-22T00:00:00Z'

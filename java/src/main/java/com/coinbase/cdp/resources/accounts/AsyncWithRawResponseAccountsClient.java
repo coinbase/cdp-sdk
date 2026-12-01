@@ -13,23 +13,30 @@ import com.coinbase.cdp.core.MediaTypes;
 import com.coinbase.cdp.core.ObjectMappers;
 import com.coinbase.cdp.core.QueryStringMapper;
 import com.coinbase.cdp.core.RequestOptions;
+import com.coinbase.cdp.errors.BadGatewayError;
 import com.coinbase.cdp.errors.BadRequestError;
 import com.coinbase.cdp.errors.ConflictError;
 import com.coinbase.cdp.errors.ForbiddenError;
 import com.coinbase.cdp.errors.InternalServerError;
 import com.coinbase.cdp.errors.NotFoundError;
 import com.coinbase.cdp.errors.ServiceUnavailableError;
+import com.coinbase.cdp.errors.TooManyRequestsError;
 import com.coinbase.cdp.errors.UnauthorizedError;
 import com.coinbase.cdp.errors.UnprocessableEntityError;
 import com.coinbase.cdp.resources.accounts.requests.CreateAccountRequest;
+import com.coinbase.cdp.resources.accounts.requests.DeleteAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetAccountByIdRequest;
+import com.coinbase.cdp.resources.accounts.requests.GetAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetBalanceByAssetRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListAccountsRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListBalancesRequest;
+import com.coinbase.cdp.resources.accounts.requests.UpdateAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.types.ListAccountsResponse;
 import com.coinbase.cdp.resources.accounts.types.ListBalancesResponse;
 import com.coinbase.cdp.types.Account;
 import com.coinbase.cdp.types.AccountId;
+import com.coinbase.cdp.types.AccountPolicy;
+import com.coinbase.cdp.types.AppliedAccountPolicy;
 import com.coinbase.cdp.types.Asset;
 import com.coinbase.cdp.types.Balance;
 import com.coinbase.cdp.types.Error;
@@ -40,6 +47,7 @@ import java.lang.Object;
 import java.lang.Override;
 import java.lang.RuntimeException;
 import java.lang.String;
+import java.lang.Void;
 import java.util.Collections;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -413,45 +421,39 @@ public class AsyncWithRawResponseAccountsClient {
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+        public CompletableFuture<CdpClientHttpResponse<AppliedAccountPolicy>> getAccountPolicy(
             AccountId accountId) {
-          return listBalances(accountId,ListBalancesRequest.builder().build());
+          return getAccountPolicy(accountId,GetAccountPolicyRequest.builder().build());
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+        public CompletableFuture<CdpClientHttpResponse<AppliedAccountPolicy>> getAccountPolicy(
             AccountId accountId, RequestOptions requestOptions) {
-          return listBalances(accountId,ListBalancesRequest.builder().build(),requestOptions);
+          return getAccountPolicy(accountId,GetAccountPolicyRequest.builder().build(),requestOptions);
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
-            AccountId accountId, ListBalancesRequest request) {
-          return listBalances(accountId,request,null);
+        public CompletableFuture<CdpClientHttpResponse<AppliedAccountPolicy>> getAccountPolicy(
+            AccountId accountId, GetAccountPolicyRequest request) {
+          return getAccountPolicy(accountId,request,null);
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
-            AccountId accountId, ListBalancesRequest request, RequestOptions requestOptions) {
+        public CompletableFuture<CdpClientHttpResponse<AppliedAccountPolicy>> getAccountPolicy(
+            AccountId accountId, GetAccountPolicyRequest request, RequestOptions requestOptions) {
           HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
             .addPathSegments("v2/accounts")
             .addPathSegment(accountId.toString())
-            .addPathSegments("balances");if (request.getPageSize().isPresent()) {
-              QueryStringMapper.addQueryParameter(httpUrl, "pageSize", request.getPageSize().get(), false);
-            }
-            if (request.getPageToken().isPresent()) {
-              QueryStringMapper.addQueryParameter(httpUrl, "pageToken", request.getPageToken().get(), false);
-            }
-            if (requestOptions != null) {
+            .addPathSegments("policy");if (requestOptions != null) {
               requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
               } );
@@ -467,14 +469,14 @@ public class AsyncWithRawResponseAccountsClient {
             if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
               client = clientOptions.httpClientWithTimeout(requestOptions);
             }
-            CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> future = new CompletableFuture<>();
+            CompletableFuture<CdpClientHttpResponse<AppliedAccountPolicy>> future = new CompletableFuture<>();
             client.newCall(okhttpRequest).enqueue(new Callback() {
               @Override
               public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                 try (ResponseBody responseBody = response.body()) {
                   String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                   if (response.isSuccessful()) {
-                    future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ListBalancesResponse.class), response));
+                    future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, AppliedAccountPolicy.class), response));
                     return;
                   }
                   try {
@@ -483,11 +485,15 @@ public class AsyncWithRawResponseAccountsClient {
                       return;
                       case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                       return;
+                      case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                      return;
                       case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                       return;
-                      case 409:future.completeExceptionally(new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                      case 429:future.completeExceptionally(new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                       return;
                       case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                      return;
+                      case 502:future.completeExceptionally(new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                       return;
                       case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                       return;
@@ -517,64 +523,58 @@ public class AsyncWithRawResponseAccountsClient {
           }
 
           /**
-           * Get the balance for an account by asset.
+           * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
            */
-          public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
-              AccountId accountId, Asset asset) {
-            return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build());
+          public CompletableFuture<CdpClientHttpResponse<AccountPolicy>> updateAccountPolicy(
+              AccountId accountId, UpdateAccountPolicyRequest request) {
+            return updateAccountPolicy(accountId,request,null);
           }
 
           /**
-           * Get the balance for an account by asset.
+           * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
            */
-          public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
-              AccountId accountId, Asset asset, RequestOptions requestOptions) {
-            return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build(),requestOptions);
-          }
-
-          /**
-           * Get the balance for an account by asset.
-           */
-          public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
-              AccountId accountId, Asset asset, GetBalanceByAssetRequest request) {
-            return getBalanceByAsset(accountId,asset,request,null);
-          }
-
-          /**
-           * Get the balance for an account by asset.
-           */
-          public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
-              AccountId accountId, Asset asset, GetBalanceByAssetRequest request,
+          public CompletableFuture<CdpClientHttpResponse<AccountPolicy>> updateAccountPolicy(
+              AccountId accountId, UpdateAccountPolicyRequest request,
               RequestOptions requestOptions) {
             HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
               .addPathSegments("v2/accounts")
               .addPathSegment(accountId.toString())
-              .addPathSegments("balances")
-              .addPathSegment(asset.toString());if (requestOptions != null) {
+              .addPathSegments("policy");if (requestOptions != null) {
                 requestOptions.getQueryParameters().forEach((_key, _value) -> {
                   httpUrl.addQueryParameter(_key, _value);
                 } );
               }
+              RequestBody body;
+              try {
+                body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+              }
+              catch(Exception e) {
+                throw new RuntimeException(e);
+              }
               Request.Builder _requestBuilder = new Request.Builder()
                 .url(httpUrl.build())
-                .method("GET", null)
+                .method("PUT", body)
                 .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
                 .addHeader("Accept", "application/json");
+              if (request.getIdempotencyKey().isPresent()) {
+                _requestBuilder.addHeader("X-Idempotency-Key", request.getIdempotencyKey().get());
+              }
               Request okhttpRequest = _requestBuilder.build();
               OkHttpClient client = clientOptions.httpClient();
               if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
                 client = clientOptions.httpClientWithTimeout(requestOptions);
               }
-              CompletableFuture<CdpClientHttpResponse<Balance>> future = new CompletableFuture<>();
+              CompletableFuture<CdpClientHttpResponse<AccountPolicy>> future = new CompletableFuture<>();
               client.newCall(okhttpRequest).enqueue(new Callback() {
                 @Override
                 public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
                   try (ResponseBody responseBody = response.body()) {
                     String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                     if (response.isSuccessful()) {
-                      future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Balance.class), response));
+                      future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, AccountPolicy.class), response));
                       return;
                     }
                     try {
@@ -583,9 +583,19 @@ public class AsyncWithRawResponseAccountsClient {
                         return;
                         case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                         return;
+                        case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                        return;
                         case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                         return;
+                        case 409:future.completeExceptionally(new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                        return;
+                        case 422:future.completeExceptionally(new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                        return;
+                        case 429:future.completeExceptionally(new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                        return;
                         case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                        return;
+                        case 502:future.completeExceptionally(new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                         return;
                         case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
                         return;
@@ -613,4 +623,316 @@ public class AsyncWithRawResponseAccountsClient {
               });
               return future;
             }
-          }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CompletableFuture<CdpClientHttpResponse<Void>> deleteAccountPolicy(
+                AccountId accountId) {
+              return deleteAccountPolicy(accountId,DeleteAccountPolicyRequest.builder().build());
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CompletableFuture<CdpClientHttpResponse<Void>> deleteAccountPolicy(
+                AccountId accountId, RequestOptions requestOptions) {
+              return deleteAccountPolicy(accountId,DeleteAccountPolicyRequest.builder().build(),requestOptions);
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CompletableFuture<CdpClientHttpResponse<Void>> deleteAccountPolicy(
+                AccountId accountId, DeleteAccountPolicyRequest request) {
+              return deleteAccountPolicy(accountId,request,null);
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CompletableFuture<CdpClientHttpResponse<Void>> deleteAccountPolicy(
+                AccountId accountId, DeleteAccountPolicyRequest request,
+                RequestOptions requestOptions) {
+              HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                .addPathSegments("v2/accounts")
+                .addPathSegment(accountId.toString())
+                .addPathSegments("policy");if (requestOptions != null) {
+                  requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                    httpUrl.addQueryParameter(_key, _value);
+                  } );
+                }
+                Request.Builder _requestBuilder = new Request.Builder()
+                  .url(httpUrl.build())
+                  .method("DELETE", null)
+                  .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                  .headers(Headers.of(clientOptions.headers(requestOptions)))
+                  .addHeader("Accept", "application/json");
+                if (request.getIdempotencyKey().isPresent()) {
+                  _requestBuilder.addHeader("X-Idempotency-Key", request.getIdempotencyKey().get());
+                }
+                Request okhttpRequest = _requestBuilder.build();
+                OkHttpClient client = clientOptions.httpClient();
+                if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                  client = clientOptions.httpClientWithTimeout(requestOptions);
+                }
+                CompletableFuture<CdpClientHttpResponse<Void>> future = new CompletableFuture<>();
+                client.newCall(okhttpRequest).enqueue(new Callback() {
+                  @Override
+                  public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                    try (ResponseBody responseBody = response.body()) {
+                      if (response.isSuccessful()) {
+                        future.complete(new CdpClientHttpResponse<>(null, response));
+                        return;
+                      }
+                      String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                      try {
+                        switch (response.code()) {
+                          case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 403:future.completeExceptionally(new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 409:future.completeExceptionally(new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 422:future.completeExceptionally(new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 429:future.completeExceptionally(new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 502:future.completeExceptionally(new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                          case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                          return;
+                        }
+                      }
+                      catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                      }
+                      Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                      future.completeExceptionally(new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                      return;
+                    }
+                    catch (JsonProcessingException e) {
+                      future.completeExceptionally(new CdpClientException("Failed to decode HTTP response", e));
+                    }
+                    catch (IOException e) {
+                      future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                    }
+                  }
+
+                  @Override
+                  public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                    future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                  }
+                });
+                return future;
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+                  AccountId accountId) {
+                return listBalances(accountId,ListBalancesRequest.builder().build());
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+                  AccountId accountId, RequestOptions requestOptions) {
+                return listBalances(accountId,ListBalancesRequest.builder().build(),requestOptions);
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+                  AccountId accountId, ListBalancesRequest request) {
+                return listBalances(accountId,request,null);
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> listBalances(
+                  AccountId accountId, ListBalancesRequest request, RequestOptions requestOptions) {
+                HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                  .addPathSegments("v2/accounts")
+                  .addPathSegment(accountId.toString())
+                  .addPathSegments("balances");if (request.getPageSize().isPresent()) {
+                    QueryStringMapper.addQueryParameter(httpUrl, "pageSize", request.getPageSize().get(), false);
+                  }
+                  if (request.getPageToken().isPresent()) {
+                    QueryStringMapper.addQueryParameter(httpUrl, "pageToken", request.getPageToken().get(), false);
+                  }
+                  if (requestOptions != null) {
+                    requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                      httpUrl.addQueryParameter(_key, _value);
+                    } );
+                  }
+                  Request.Builder _requestBuilder = new Request.Builder()
+                    .url(httpUrl.build())
+                    .method("GET", null)
+                    .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                    .headers(Headers.of(clientOptions.headers(requestOptions)))
+                    .addHeader("Accept", "application/json");
+                  Request okhttpRequest = _requestBuilder.build();
+                  OkHttpClient client = clientOptions.httpClient();
+                  if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                    client = clientOptions.httpClientWithTimeout(requestOptions);
+                  }
+                  CompletableFuture<CdpClientHttpResponse<ListBalancesResponse>> future = new CompletableFuture<>();
+                  client.newCall(okhttpRequest).enqueue(new Callback() {
+                    @Override
+                    public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                      try (ResponseBody responseBody = response.body()) {
+                        String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                        if (response.isSuccessful()) {
+                          future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ListBalancesResponse.class), response));
+                          return;
+                        }
+                        try {
+                          switch (response.code()) {
+                            case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                            case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                            case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                            case 409:future.completeExceptionally(new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                            case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                            case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                            return;
+                          }
+                        }
+                        catch (JsonProcessingException ignored) {
+                          // unable to map error response, throwing generic error
+                        }
+                        Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                        future.completeExceptionally(new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                        return;
+                      }
+                      catch (JsonProcessingException e) {
+                        future.completeExceptionally(new CdpClientException("Failed to decode HTTP response", e));
+                      }
+                      catch (IOException e) {
+                        future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                      }
+                    }
+
+                    @Override
+                    public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                      future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                    }
+                  });
+                  return future;
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
+                    AccountId accountId, Asset asset) {
+                  return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build());
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
+                    AccountId accountId, Asset asset, RequestOptions requestOptions) {
+                  return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build(),requestOptions);
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
+                    AccountId accountId, Asset asset, GetBalanceByAssetRequest request) {
+                  return getBalanceByAsset(accountId,asset,request,null);
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CompletableFuture<CdpClientHttpResponse<Balance>> getBalanceByAsset(
+                    AccountId accountId, Asset asset, GetBalanceByAssetRequest request,
+                    RequestOptions requestOptions) {
+                  HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                    .addPathSegments("v2/accounts")
+                    .addPathSegment(accountId.toString())
+                    .addPathSegments("balances")
+                    .addPathSegment(asset.toString());if (requestOptions != null) {
+                      requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                        httpUrl.addQueryParameter(_key, _value);
+                      } );
+                    }
+                    Request.Builder _requestBuilder = new Request.Builder()
+                      .url(httpUrl.build())
+                      .method("GET", null)
+                      .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                      .headers(Headers.of(clientOptions.headers(requestOptions)))
+                      .addHeader("Accept", "application/json");
+                    Request okhttpRequest = _requestBuilder.build();
+                    OkHttpClient client = clientOptions.httpClient();
+                    if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                      client = clientOptions.httpClientWithTimeout(requestOptions);
+                    }
+                    CompletableFuture<CdpClientHttpResponse<Balance>> future = new CompletableFuture<>();
+                    client.newCall(okhttpRequest).enqueue(new Callback() {
+                      @Override
+                      public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                        try (ResponseBody responseBody = response.body()) {
+                          String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                          if (response.isSuccessful()) {
+                            future.complete(new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Balance.class), response));
+                            return;
+                          }
+                          try {
+                            switch (response.code()) {
+                              case 400:future.completeExceptionally(new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                              return;
+                              case 401:future.completeExceptionally(new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                              return;
+                              case 404:future.completeExceptionally(new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                              return;
+                              case 500:future.completeExceptionally(new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                              return;
+                              case 503:future.completeExceptionally(new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response));
+                              return;
+                            }
+                          }
+                          catch (JsonProcessingException ignored) {
+                            // unable to map error response, throwing generic error
+                          }
+                          Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                          future.completeExceptionally(new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response));
+                          return;
+                        }
+                        catch (JsonProcessingException e) {
+                          future.completeExceptionally(new CdpClientException("Failed to decode HTTP response", e));
+                        }
+                        catch (IOException e) {
+                          future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                        }
+                      }
+
+                      @Override
+                      public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                        future.completeExceptionally(new CdpClientException("Network error executing HTTP request", e));
+                      }
+                    });
+                    return future;
+                  }
+                }

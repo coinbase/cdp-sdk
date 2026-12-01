@@ -56,7 +56,12 @@ public final class X402V2PaymentRequirements {
   }
 
   /**
-   * @return The scheme of the payment protocol to use. Supported schemes are <code>exact</code>, <code>upto</code>, and <code>batch-settlement</code>.
+   * @return The scheme of the payment protocol to use.
+   * <ul>
+   * <li><code>exact</code>: pays exactly the amount the payment requirements ask for.</li>
+   * <li><code>upto</code>: authorizes a maximum amount and lets the facilitator settle for the actual amount used.</li>
+   * <li><code>batch-settlement</code>: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.</li>
+   * </ul>
    */
   @JsonProperty("scheme")
   public X402V2PaymentRequirementsScheme getScheme() {
@@ -146,7 +151,12 @@ public final class X402V2PaymentRequirements {
 
   public interface SchemeStage {
     /**
-     * <p>The scheme of the payment protocol to use. Supported schemes are <code>exact</code>, <code>upto</code>, and <code>batch-settlement</code>.</p>
+     * <p>The scheme of the payment protocol to use.</p>
+     * <ul>
+     * <li><code>exact</code>: pays exactly the amount the payment requirements ask for.</li>
+     * <li><code>upto</code>: authorizes a maximum amount and lets the facilitator settle for the actual amount used.</li>
+     * <li><code>batch-settlement</code>: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.</li>
+     * </ul>
      */
     NetworkStage scheme(@NotNull X402V2PaymentRequirementsScheme scheme);
 
@@ -244,8 +254,18 @@ public final class X402V2PaymentRequirements {
     }
 
     /**
-     * <p>The scheme of the payment protocol to use. Supported schemes are <code>exact</code>, <code>upto</code>, and <code>batch-settlement</code>.</p>
-     * <p>The scheme of the payment protocol to use. Supported schemes are <code>exact</code>, <code>upto</code>, and <code>batch-settlement</code>.</p>
+     * <p>The scheme of the payment protocol to use.</p>
+     * <ul>
+     * <li><code>exact</code>: pays exactly the amount the payment requirements ask for.</li>
+     * <li><code>upto</code>: authorizes a maximum amount and lets the facilitator settle for the actual amount used.</li>
+     * <li><code>batch-settlement</code>: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.</li>
+     * </ul>
+     * <p>The scheme of the payment protocol to use.</p>
+     * <ul>
+     * <li><code>exact</code>: pays exactly the amount the payment requirements ask for.</li>
+     * <li><code>upto</code>: authorizes a maximum amount and lets the facilitator settle for the actual amount used.</li>
+     * <li><code>batch-settlement</code>: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.</li>
+     * </ul>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override

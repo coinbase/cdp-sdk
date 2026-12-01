@@ -24,6 +24,7 @@ from cdp.openapi_client.models.create_policy_request import CreatePolicyRequest
 from cdp.openapi_client.models.list_policies200_response import ListPolicies200Response
 from cdp.openapi_client.models.pause_policy_request import PausePolicyRequest
 from cdp.openapi_client.models.policy import Policy
+from cdp.openapi_client.models.policy_group_type import PolicyGroupType
 from cdp.openapi_client.models.policy_simulation_result import PolicySimulationResult
 from cdp.openapi_client.models.simulate_policies_request import SimulatePoliciesRequest
 from cdp.openapi_client.models.update_policy_request import UpdatePolicyRequest
@@ -50,6 +51,7 @@ class PolicyEngineApi:
     async def create_policy(
         self,
         create_policy_request: CreatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -70,6 +72,8 @@ class PolicyEngineApi:
 
         :param create_policy_request: (required)
         :type create_policy_request: CreatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -96,6 +100,7 @@ class PolicyEngineApi:
 
         _param = self._create_policy_serialize(
             create_policy_request=create_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -127,6 +132,7 @@ class PolicyEngineApi:
     async def create_policy_with_http_info(
         self,
         create_policy_request: CreatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -147,6 +153,8 @@ class PolicyEngineApi:
 
         :param create_policy_request: (required)
         :type create_policy_request: CreatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -173,6 +181,7 @@ class PolicyEngineApi:
 
         _param = self._create_policy_serialize(
             create_policy_request=create_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -204,6 +213,7 @@ class PolicyEngineApi:
     async def create_policy_without_preload_content(
         self,
         create_policy_request: CreatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -224,6 +234,8 @@ class PolicyEngineApi:
 
         :param create_policy_request: (required)
         :type create_policy_request: CreatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -250,6 +262,7 @@ class PolicyEngineApi:
 
         _param = self._create_policy_serialize(
             create_policy_request=create_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -276,6 +289,7 @@ class PolicyEngineApi:
     def _create_policy_serialize(
         self,
         create_policy_request,
+        group_type,
         x_idempotency_key,
         _request_auth,
         _content_type,
@@ -299,6 +313,10 @@ class PolicyEngineApi:
 
         # process the path parameters
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         if x_idempotency_key is not None:
             _header_params['X-Idempotency-Key'] = x_idempotency_key
@@ -357,6 +375,7 @@ class PolicyEngineApi:
     async def delete_policy(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to delete.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -377,6 +396,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to delete. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -403,6 +424,7 @@ class PolicyEngineApi:
 
         _param = self._delete_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -435,6 +457,7 @@ class PolicyEngineApi:
     async def delete_policy_with_http_info(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to delete.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -455,6 +478,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to delete. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -481,6 +506,7 @@ class PolicyEngineApi:
 
         _param = self._delete_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -513,6 +539,7 @@ class PolicyEngineApi:
     async def delete_policy_without_preload_content(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to delete.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -533,6 +560,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to delete. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -559,6 +588,7 @@ class PolicyEngineApi:
 
         _param = self._delete_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -586,6 +616,7 @@ class PolicyEngineApi:
     def _delete_policy_serialize(
         self,
         policy_id,
+        group_type,
         x_idempotency_key,
         _request_auth,
         _content_type,
@@ -611,6 +642,10 @@ class PolicyEngineApi:
         if policy_id is not None:
             _path_params['policyId'] = policy_id
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         if x_idempotency_key is not None:
             _header_params['X-Idempotency-Key'] = x_idempotency_key
@@ -654,6 +689,7 @@ class PolicyEngineApi:
     async def get_policy_by_id(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to get.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -673,6 +709,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to get. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -697,6 +735,7 @@ class PolicyEngineApi:
 
         _param = self._get_policy_by_id_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -725,6 +764,7 @@ class PolicyEngineApi:
     async def get_policy_by_id_with_http_info(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to get.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -744,6 +784,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to get. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -768,6 +810,7 @@ class PolicyEngineApi:
 
         _param = self._get_policy_by_id_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -796,6 +839,7 @@ class PolicyEngineApi:
     async def get_policy_by_id_without_preload_content(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to get.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -815,6 +859,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to get. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -839,6 +885,7 @@ class PolicyEngineApi:
 
         _param = self._get_policy_by_id_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -862,6 +909,7 @@ class PolicyEngineApi:
     def _get_policy_by_id_serialize(
         self,
         policy_id,
+        group_type,
         _request_auth,
         _content_type,
         _headers,
@@ -886,6 +934,10 @@ class PolicyEngineApi:
         if policy_id is not None:
             _path_params['policyId'] = policy_id
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -926,9 +978,10 @@ class PolicyEngineApi:
     @validate_call
     async def list_policies(
         self,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
         page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
-        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.")] = None,
+        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -944,13 +997,15 @@ class PolicyEngineApi:
     ) -> ListPolicies200Response:
         """List policies
 
-        Lists the policies belonging to the developer's CDP Project. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
+        Lists the project's policies by default, or the entity's policies when `groupType=entity`. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
 
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param page_size: The number of resources to return per page.
         :type page_size: int
         :param page_token: The token for the next page of resources, if any.
         :type page_token: str
-        :param scope: The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+        :param scope: The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
         :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -975,6 +1030,7 @@ class PolicyEngineApi:
         """ # noqa: E501
 
         _param = self._list_policies_serialize(
+            group_type=group_type,
             page_size=page_size,
             page_token=page_token,
             scope=scope,
@@ -1004,9 +1060,10 @@ class PolicyEngineApi:
     @validate_call
     async def list_policies_with_http_info(
         self,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
         page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
-        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.")] = None,
+        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1022,13 +1079,15 @@ class PolicyEngineApi:
     ) -> ApiResponse[ListPolicies200Response]:
         """List policies
 
-        Lists the policies belonging to the developer's CDP Project. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
+        Lists the project's policies by default, or the entity's policies when `groupType=entity`. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
 
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param page_size: The number of resources to return per page.
         :type page_size: int
         :param page_token: The token for the next page of resources, if any.
         :type page_token: str
-        :param scope: The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+        :param scope: The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
         :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1053,6 +1112,7 @@ class PolicyEngineApi:
         """ # noqa: E501
 
         _param = self._list_policies_serialize(
+            group_type=group_type,
             page_size=page_size,
             page_token=page_token,
             scope=scope,
@@ -1082,9 +1142,10 @@ class PolicyEngineApi:
     @validate_call
     async def list_policies_without_preload_content(
         self,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
         page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
-        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.")] = None,
+        scope: Annotated[Optional[StrictStr], Field(description="The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1100,13 +1161,15 @@ class PolicyEngineApi:
     ) -> RESTResponseType:
         """List policies
 
-        Lists the policies belonging to the developer's CDP Project. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
+        Lists the project's policies by default, or the entity's policies when `groupType=entity`. Use the `scope` parameter to filter the policies by scope. The response is paginated, and by default, returns 20 policies per page.
 
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param page_size: The number of resources to return per page.
         :type page_size: int
         :param page_token: The token for the next page of resources, if any.
         :type page_token: str
-        :param scope: The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+        :param scope: The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
         :type scope: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
@@ -1131,6 +1194,7 @@ class PolicyEngineApi:
         """ # noqa: E501
 
         _param = self._list_policies_serialize(
+            group_type=group_type,
             page_size=page_size,
             page_token=page_token,
             scope=scope,
@@ -1155,6 +1219,7 @@ class PolicyEngineApi:
 
     def _list_policies_serialize(
         self,
+        group_type,
         page_size,
         page_token,
         scope,
@@ -1180,6 +1245,10 @@ class PolicyEngineApi:
 
         # process the path parameters
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         if page_size is not None:
             
             _query_params.append(('pageSize', page_size))
@@ -1233,6 +1302,7 @@ class PolicyEngineApi:
     async def pause_policy(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to pause.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         pause_policy_request: Optional[PausePolicyRequest] = None,
         _request_timeout: Union[
@@ -1254,6 +1324,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to pause. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param pause_policy_request:
@@ -1282,6 +1354,7 @@ class PolicyEngineApi:
 
         _param = self._pause_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             pause_policy_request=pause_policy_request,
             _request_auth=_request_auth,
@@ -1314,6 +1387,7 @@ class PolicyEngineApi:
     async def pause_policy_with_http_info(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to pause.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         pause_policy_request: Optional[PausePolicyRequest] = None,
         _request_timeout: Union[
@@ -1335,6 +1409,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to pause. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param pause_policy_request:
@@ -1363,6 +1439,7 @@ class PolicyEngineApi:
 
         _param = self._pause_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             pause_policy_request=pause_policy_request,
             _request_auth=_request_auth,
@@ -1395,6 +1472,7 @@ class PolicyEngineApi:
     async def pause_policy_without_preload_content(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to pause.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         pause_policy_request: Optional[PausePolicyRequest] = None,
         _request_timeout: Union[
@@ -1416,6 +1494,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to pause. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param pause_policy_request:
@@ -1444,6 +1524,7 @@ class PolicyEngineApi:
 
         _param = self._pause_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             pause_policy_request=pause_policy_request,
             _request_auth=_request_auth,
@@ -1471,6 +1552,7 @@ class PolicyEngineApi:
     def _pause_policy_serialize(
         self,
         policy_id,
+        group_type,
         x_idempotency_key,
         pause_policy_request,
         _request_auth,
@@ -1497,6 +1579,10 @@ class PolicyEngineApi:
         if policy_id is not None:
             _path_params['policyId'] = policy_id
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         if x_idempotency_key is not None:
             _header_params['X-Idempotency-Key'] = x_idempotency_key
@@ -1555,6 +1641,7 @@ class PolicyEngineApi:
     async def resume_policy(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to resume.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -1575,6 +1662,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to resume. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1601,6 +1690,7 @@ class PolicyEngineApi:
 
         _param = self._resume_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1632,6 +1722,7 @@ class PolicyEngineApi:
     async def resume_policy_with_http_info(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to resume.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -1652,6 +1743,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to resume. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1678,6 +1771,7 @@ class PolicyEngineApi:
 
         _param = self._resume_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1709,6 +1803,7 @@ class PolicyEngineApi:
     async def resume_policy_without_preload_content(
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to resume.")],
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -1729,6 +1824,8 @@ class PolicyEngineApi:
 
         :param policy_id: The ID of the policy to resume. (required)
         :type policy_id: str
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -1755,6 +1852,7 @@ class PolicyEngineApi:
 
         _param = self._resume_policy_serialize(
             policy_id=policy_id,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -1781,6 +1879,7 @@ class PolicyEngineApi:
     def _resume_policy_serialize(
         self,
         policy_id,
+        group_type,
         x_idempotency_key,
         _request_auth,
         _content_type,
@@ -1806,6 +1905,10 @@ class PolicyEngineApi:
         if policy_id is not None:
             _path_params['policyId'] = policy_id
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         if x_idempotency_key is not None:
             _header_params['X-Idempotency-Key'] = x_idempotency_key
@@ -1849,6 +1952,7 @@ class PolicyEngineApi:
     async def simulate_policies(
         self,
         simulate_policies_request: SimulatePoliciesRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1868,6 +1972,8 @@ class PolicyEngineApi:
 
         :param simulate_policies_request: (required)
         :type simulate_policies_request: SimulatePoliciesRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1892,6 +1998,7 @@ class PolicyEngineApi:
 
         _param = self._simulate_policies_serialize(
             simulate_policies_request=simulate_policies_request,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1924,6 +2031,7 @@ class PolicyEngineApi:
     async def simulate_policies_with_http_info(
         self,
         simulate_policies_request: SimulatePoliciesRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -1943,6 +2051,8 @@ class PolicyEngineApi:
 
         :param simulate_policies_request: (required)
         :type simulate_policies_request: SimulatePoliciesRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -1967,6 +2077,7 @@ class PolicyEngineApi:
 
         _param = self._simulate_policies_serialize(
             simulate_policies_request=simulate_policies_request,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -1999,6 +2110,7 @@ class PolicyEngineApi:
     async def simulate_policies_without_preload_content(
         self,
         simulate_policies_request: SimulatePoliciesRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -2018,6 +2130,8 @@ class PolicyEngineApi:
 
         :param simulate_policies_request: (required)
         :type simulate_policies_request: SimulatePoliciesRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -2042,6 +2156,7 @@ class PolicyEngineApi:
 
         _param = self._simulate_policies_serialize(
             simulate_policies_request=simulate_policies_request,
+            group_type=group_type,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -2069,6 +2184,7 @@ class PolicyEngineApi:
     def _simulate_policies_serialize(
         self,
         simulate_policies_request,
+        group_type,
         _request_auth,
         _content_type,
         _headers,
@@ -2091,6 +2207,10 @@ class PolicyEngineApi:
 
         # process the path parameters
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         # process the form parameters
         # process the body parameter
@@ -2148,6 +2268,7 @@ class PolicyEngineApi:
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to update.")],
         update_policy_request: UpdatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -2170,6 +2291,8 @@ class PolicyEngineApi:
         :type policy_id: str
         :param update_policy_request: (required)
         :type update_policy_request: UpdatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2197,6 +2320,7 @@ class PolicyEngineApi:
         _param = self._update_policy_serialize(
             policy_id=policy_id,
             update_policy_request=update_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2230,6 +2354,7 @@ class PolicyEngineApi:
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to update.")],
         update_policy_request: UpdatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -2252,6 +2377,8 @@ class PolicyEngineApi:
         :type policy_id: str
         :param update_policy_request: (required)
         :type update_policy_request: UpdatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2279,6 +2406,7 @@ class PolicyEngineApi:
         _param = self._update_policy_serialize(
             policy_id=policy_id,
             update_policy_request=update_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2312,6 +2440,7 @@ class PolicyEngineApi:
         self,
         policy_id: Annotated[str, Field(strict=True, description="The ID of the policy to update.")],
         update_policy_request: UpdatePolicyRequest,
+        group_type: Annotated[Optional[PolicyGroupType], Field(description="Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.")] = None,
         x_idempotency_key: Annotated[Optional[Annotated[str, Field(min_length=1, strict=True, max_length=128)]], Field(description="An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. ")] = None,
         _request_timeout: Union[
             None,
@@ -2334,6 +2463,8 @@ class PolicyEngineApi:
         :type policy_id: str
         :param update_policy_request: (required)
         :type update_policy_request: UpdatePolicyRequest
+        :param group_type: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+        :type group_type: PolicyGroupType
         :param x_idempotency_key: An optional string request header for making requests safely retryable. When included, duplicate requests with the same key will return identical responses. Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys. 
         :type x_idempotency_key: str
         :param _request_timeout: timeout setting for this request. If one
@@ -2361,6 +2492,7 @@ class PolicyEngineApi:
         _param = self._update_policy_serialize(
             policy_id=policy_id,
             update_policy_request=update_policy_request,
+            group_type=group_type,
             x_idempotency_key=x_idempotency_key,
             _request_auth=_request_auth,
             _content_type=_content_type,
@@ -2389,6 +2521,7 @@ class PolicyEngineApi:
         self,
         policy_id,
         update_policy_request,
+        group_type,
         x_idempotency_key,
         _request_auth,
         _content_type,
@@ -2414,6 +2547,10 @@ class PolicyEngineApi:
         if policy_id is not None:
             _path_params['policyId'] = policy_id
         # process the query parameters
+        if group_type is not None:
+            
+            _query_params.append(('groupType', group_type.value))
+            
         # process the header parameters
         if x_idempotency_key is not None:
             _header_params['X-Idempotency-Key'] = x_idempotency_key

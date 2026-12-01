@@ -2,6 +2,19 @@
 
 <!-- towncrier release notes start -->
 
+## [1.54.0] - 2026-12-01
+
+### Features
+
+- Added `get_account_policy`, `update_account_policy` and `delete_account_policy` to the generated `AccountsApi`, plus the `AccountPolicy` and `AppliedAccountPolicy` models.
+- Added an optional `group_type` (`"project"` or `"entity"`) argument to `cdp.policies.create_policy`, `update_policy`, `get_policy_by_id`, `delete_policy`, `pause_policy`, `resume_policy`, `list_policies`, and `simulate`. Omitting it sends no `groupType` query parameter. Also added the generated `groupType` parameter to `PolicyEngineApi`.
+- Synced the OpenAPI spec and regenerated the clients from cdp-api 2d5950f33.
+
+### Bugfixes
+
+- Fixed JWT generation emitting `"aud": null` when no audience was provided; the `aud` claim is now omitted.
+
+
 ## [1.53.0] - 2026-11-10
 
 ### Features

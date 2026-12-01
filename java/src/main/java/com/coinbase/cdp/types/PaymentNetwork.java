@@ -24,6 +24,8 @@ public final class PaymentNetwork {
 
   public static final PaymentNetwork AVACCHAIN = new PaymentNetwork(Value.AVACCHAIN, "avacchain");
 
+  public static final PaymentNetwork POLYGON = new PaymentNetwork(Value.POLYGON, "polygon");
+
   public static final PaymentNetwork SUI = new PaymentNetwork(Value.SUI, "sui");
 
   public static final PaymentNetwork OPTIMISM = new PaymentNetwork(Value.OPTIMISM, "optimism");
@@ -74,6 +76,8 @@ public final class PaymentNetwork {
         return visitor.visitTempo();
       case AVACCHAIN:
         return visitor.visitAvacchain();
+      case POLYGON:
+        return visitor.visitPolygon();
       case SUI:
         return visitor.visitSui();
       case OPTIMISM:
@@ -103,6 +107,8 @@ public final class PaymentNetwork {
         return TEMPO;
       case "avacchain":
         return AVACCHAIN;
+      case "polygon":
+        return POLYGON;
       case "sui":
         return SUI;
       case "optimism":
@@ -122,6 +128,8 @@ public final class PaymentNetwork {
     ARBITRUM,
 
     OPTIMISM,
+
+    POLYGON,
 
     MONAD,
 
@@ -144,6 +152,8 @@ public final class PaymentNetwork {
     T visitArbitrum();
 
     T visitOptimism();
+
+    T visitPolygon();
 
     T visitMonad();
 

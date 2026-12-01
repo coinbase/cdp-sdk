@@ -48,10 +48,38 @@ class TestWebhooksApi(unittest.IsolatedAsyncioTestCase):
         """
         pass
 
+    async def test_get_webhook_subscription_delivery(self) -> None:
+        """Test case for get_webhook_subscription_delivery
+
+        Get webhook subscription delivery
+        """
+        pass
+
+    async def test_get_webhook_subscription_match(self) -> None:
+        """Test case for get_webhook_subscription_match
+
+        Get webhook subscription matched event
+        """
+        pass
+
+    async def test_list_webhook_subscription_deliveries(self) -> None:
+        """Test case for list_webhook_subscription_deliveries
+
+        List webhook subscription deliveries
+        """
+        pass
+
     async def test_list_webhook_subscription_events(self) -> None:
         """Test case for list_webhook_subscription_events
 
         List webhook subscription events
+        """
+        pass
+
+    async def test_list_webhook_subscription_matches(self) -> None:
+        """Test case for list_webhook_subscription_matches
+
+        List webhook subscription matched events
         """
         pass
 
