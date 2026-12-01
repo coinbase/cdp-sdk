@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
 from pydantic import Field, StrictInt, StrictStr, field_validator
-from typing import Any, Optional
+from typing import Any, List, Optional
 from typing_extensions import Annotated
 from cdp.openapi_client.models.adjust_borrow_position_request import AdjustBorrowPositionRequest
 from cdp.openapi_client.models.borrow_product import BorrowProduct
@@ -29,10 +29,15 @@ from cdp.openapi_client.models.create_borrow_position_request import CreateBorro
 from cdp.openapi_client.models.create_delegation_for_end_user_account_request import CreateDelegationForEndUserAccountRequest
 from cdp.openapi_client.models.create_evm_eip7702_delegation_with_end_user_account201_response import CreateEvmEip7702DelegationWithEndUserAccount201Response
 from cdp.openapi_client.models.create_evm_eip7702_delegation_with_end_user_account_request import CreateEvmEip7702DelegationWithEndUserAccountRequest
+from cdp.openapi_client.models.eoa_vault_deposit_request import EoaVaultDepositRequest
+from cdp.openapi_client.models.eoa_vault_deposit_response import EoaVaultDepositResponse
+from cdp.openapi_client.models.eoa_vault_withdraw_request import EoaVaultWithdrawRequest
+from cdp.openapi_client.models.eoa_vault_withdraw_response import EoaVaultWithdrawResponse
 from cdp.openapi_client.models.evm_user_operation import EvmUserOperation
 from cdp.openapi_client.models.get_delegation_for_end_user200_response import GetDelegationForEndUser200Response
 from cdp.openapi_client.models.list_borrow_positions_with_end_user_account200_response import ListBorrowPositionsWithEndUserAccount200Response
 from cdp.openapi_client.models.list_evm_borrow_products200_response import ListEvmBorrowProducts200Response
+from cdp.openapi_client.models.list_lend_positions_with_end_user_account200_response import ListLendPositionsWithEndUserAccount200Response
 from cdp.openapi_client.models.revoke_delegation_request import RevokeDelegationRequest
 from cdp.openapi_client.models.send_evm_asset_with_end_user_account200_response import SendEvmAssetWithEndUserAccount200Response
 from cdp.openapi_client.models.send_evm_asset_with_end_user_account_request import SendEvmAssetWithEndUserAccountRequest
@@ -54,6 +59,10 @@ from cdp.openapi_client.models.sign_solana_transaction_with_end_user_account200_
 from cdp.openapi_client.models.sign_solana_transaction_with_end_user_account_request import SignSolanaTransactionWithEndUserAccountRequest
 from cdp.openapi_client.models.sign_solana_x402_payment_with_end_user_account200_response import SignSolanaX402PaymentWithEndUserAccount200Response
 from cdp.openapi_client.models.sign_solana_x402_payment_with_end_user_account_request import SignSolanaX402PaymentWithEndUserAccountRequest
+from cdp.openapi_client.models.smart_account_vault_deposit_request import SmartAccountVaultDepositRequest
+from cdp.openapi_client.models.smart_account_vault_deposit_response import SmartAccountVaultDepositResponse
+from cdp.openapi_client.models.smart_account_vault_withdraw_request import SmartAccountVaultWithdrawRequest
+from cdp.openapi_client.models.smart_account_vault_withdraw_response import SmartAccountVaultWithdrawResponse
 
 from cdp.openapi_client.api_client import ApiClient, RequestSerialized
 from cdp.openapi_client.api_response import ApiResponse
@@ -1907,6 +1916,732 @@ class EndUserAccountsApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/eip7702/delegation',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_account(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to deposit from.")],
+        eoa_vault_deposit_request: EoaVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> EoaVaultDepositResponse:
+        """Deposit into a vault
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction. The transaction hash is returned in the response. For deposits from EVM Smart Accounts, use `depositToVaultWithEndUserEvmSmartAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to deposit from. (required)
+        :type address: str
+        :param eoa_vault_deposit_request: (required)
+        :type eoa_vault_deposit_request: EoaVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_deposit_request=eoa_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_account_with_http_info(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to deposit from.")],
+        eoa_vault_deposit_request: EoaVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[EoaVaultDepositResponse]:
+        """Deposit into a vault
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction. The transaction hash is returned in the response. For deposits from EVM Smart Accounts, use `depositToVaultWithEndUserEvmSmartAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to deposit from. (required)
+        :type address: str
+        :param eoa_vault_deposit_request: (required)
+        :type eoa_vault_deposit_request: EoaVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_deposit_request=eoa_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_account_without_preload_content(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to deposit from.")],
+        eoa_vault_deposit_request: EoaVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Deposit into a vault
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction. The transaction hash is returned in the response. For deposits from EVM Smart Accounts, use `depositToVaultWithEndUserEvmSmartAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to deposit from. (required)
+        :type address: str
+        :param eoa_vault_deposit_request: (required)
+        :type eoa_vault_deposit_request: EoaVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_deposit_request=eoa_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _deposit_to_vault_with_end_user_account_serialize(
+        self,
+        user_id,
+        address,
+        eoa_vault_deposit_request,
+        x_wallet_auth,
+        project_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if user_id is not None:
+            _path_params['userId'] = user_id
+        if address is not None:
+            _path_params['address'] = address
+        # process the query parameters
+        if project_id is not None:
+            
+            _query_params.append(('projectID', project_id))
+            
+        # process the header parameters
+        if x_wallet_auth is not None:
+            _header_params['X-Wallet-Auth'] = x_wallet_auth
+        # process the form parameters
+        # process the body parameter
+        if eoa_vault_deposit_request is not None:
+            _body_params = eoa_vault_deposit_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'endUserAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/deposit',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_evm_smart_account(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to deposit from.")],
+        smart_account_vault_deposit_request: SmartAccountVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SmartAccountVaultDepositResponse:
+        """Deposit into a vault from a Smart Account
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in `userOpHash`. Because the approval and deposit execute atomically in a single user operation, no share-price guard is required. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For deposits from EOA accounts, use `depositToVaultWithEndUserAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to deposit from. (required)
+        :type address: str
+        :param smart_account_vault_deposit_request: (required)
+        :type smart_account_vault_deposit_request: SmartAccountVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_deposit_request=smart_account_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_evm_smart_account_with_http_info(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to deposit from.")],
+        smart_account_vault_deposit_request: SmartAccountVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SmartAccountVaultDepositResponse]:
+        """Deposit into a vault from a Smart Account
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in `userOpHash`. Because the approval and deposit execute atomically in a single user operation, no share-price guard is required. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For deposits from EOA accounts, use `depositToVaultWithEndUserAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to deposit from. (required)
+        :type address: str
+        :param smart_account_vault_deposit_request: (required)
+        :type smart_account_vault_deposit_request: SmartAccountVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_deposit_request=smart_account_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def deposit_to_vault_with_end_user_evm_smart_account_without_preload_content(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to deposit from.")],
+        smart_account_vault_deposit_request: SmartAccountVaultDepositRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Deposit into a vault from a Smart Account
+
+        Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in `userOpHash`. Because the approval and deposit execute atomically in a single user operation, no share-price guard is required. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For deposits from EOA accounts, use `depositToVaultWithEndUserAccount` instead. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to deposit from. (required)
+        :type address: str
+        :param smart_account_vault_deposit_request: (required)
+        :type smart_account_vault_deposit_request: SmartAccountVaultDepositRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._deposit_to_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_deposit_request=smart_account_vault_deposit_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultDepositResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _deposit_to_vault_with_end_user_evm_smart_account_serialize(
+        self,
+        user_id,
+        address,
+        smart_account_vault_deposit_request,
+        x_wallet_auth,
+        project_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if user_id is not None:
+            _path_params['userId'] = user_id
+        if address is not None:
+            _path_params['address'] = address
+        # process the query parameters
+        if project_id is not None:
+            
+            _query_params.append(('projectID', project_id))
+            
+        # process the header parameters
+        if x_wallet_auth is not None:
+            _header_params['X-Wallet-Auth'] = x_wallet_auth
+        # process the form parameters
+        # process the body parameter
+        if smart_account_vault_deposit_request is not None:
+            _body_params = smart_account_vault_deposit_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'endUserAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/deposit',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3823,6 +4558,375 @@ class EndUserAccountsApi:
         return self.api_client.param_serialize(
             method='GET',
             resource_path='/v2/embedded-wallet-api/evm/borrow-products',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def list_lend_positions_with_end_user_account(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[str, Field(strict=True, description="The EVM address whose lend positions are requested. Must belong to the end user.")],
+        vault_ids: Annotated[Optional[Annotated[List[Annotated[str, Field(strict=True)]], Field(min_length=1, max_length=100)]], Field(description="Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ListLendPositionsWithEndUserAccount200Response:
+        """List lend positions
+
+        Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned. When `vaultIds` is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply `vaultIds` to read specific project-owned vaults. Positions are ordered by vault ID. `pageSize` defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following `nextPageToken`. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The EVM address whose lend positions are requested. Must belong to the end user. (required)
+        :type address: str
+        :param vault_ids: Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+        :type vault_ids: List[str]
+        :param page_size: The number of resources to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_lend_positions_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            vault_ids=vault_ids,
+            page_size=page_size,
+            page_token=page_token,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListLendPositionsWithEndUserAccount200Response",
+            '400': "Error",
+            '401': "Error",
+            '403': "Error",
+            '404': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+            '504': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def list_lend_positions_with_end_user_account_with_http_info(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[str, Field(strict=True, description="The EVM address whose lend positions are requested. Must belong to the end user.")],
+        vault_ids: Annotated[Optional[Annotated[List[Annotated[str, Field(strict=True)]], Field(min_length=1, max_length=100)]], Field(description="Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[ListLendPositionsWithEndUserAccount200Response]:
+        """List lend positions
+
+        Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned. When `vaultIds` is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply `vaultIds` to read specific project-owned vaults. Positions are ordered by vault ID. `pageSize` defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following `nextPageToken`. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The EVM address whose lend positions are requested. Must belong to the end user. (required)
+        :type address: str
+        :param vault_ids: Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+        :type vault_ids: List[str]
+        :param page_size: The number of resources to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_lend_positions_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            vault_ids=vault_ids,
+            page_size=page_size,
+            page_token=page_token,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListLendPositionsWithEndUserAccount200Response",
+            '400': "Error",
+            '401': "Error",
+            '403': "Error",
+            '404': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+            '504': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def list_lend_positions_with_end_user_account_without_preload_content(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[str, Field(strict=True, description="The EVM address whose lend positions are requested. Must belong to the end user.")],
+        vault_ids: Annotated[Optional[Annotated[List[Annotated[str, Field(strict=True)]], Field(min_length=1, max_length=100)]], Field(description="Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.")] = None,
+        page_size: Annotated[Optional[StrictInt], Field(description="The number of resources to return per page.")] = None,
+        page_token: Annotated[Optional[StrictStr], Field(description="The token for the next page of resources, if any.")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """List lend positions
+
+        Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned. When `vaultIds` is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply `vaultIds` to read specific project-owned vaults. Positions are ordered by vault ID. `pageSize` defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following `nextPageToken`. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The EVM address whose lend positions are requested. Must belong to the end user. (required)
+        :type address: str
+        :param vault_ids: Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+        :type vault_ids: List[str]
+        :param page_size: The number of resources to return per page.
+        :type page_size: int
+        :param page_token: The token for the next page of resources, if any.
+        :type page_token: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._list_lend_positions_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            vault_ids=vault_ids,
+            page_size=page_size,
+            page_token=page_token,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "ListLendPositionsWithEndUserAccount200Response",
+            '400': "Error",
+            '401': "Error",
+            '403': "Error",
+            '404': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+            '504': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _list_lend_positions_with_end_user_account_serialize(
+        self,
+        user_id,
+        address,
+        vault_ids,
+        page_size,
+        page_token,
+        project_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+            'vaultIds': 'csv',
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if user_id is not None:
+            _path_params['userId'] = user_id
+        if address is not None:
+            _path_params['address'] = address
+        # process the query parameters
+        if vault_ids is not None:
+            
+            _query_params.append(('vaultIds', vault_ids))
+            
+        if page_size is not None:
+            
+            _query_params.append(('pageSize', page_size))
+            
+        if page_token is not None:
+            
+            _query_params.append(('pageToken', page_token))
+            
+        if project_id is not None:
+            
+            _query_params.append(('projectID', project_id))
+            
+        # process the header parameters
+        # process the form parameters
+        # process the body parameter
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'endUserAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='GET',
+            resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/positions',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -9586,6 +10690,732 @@ class EndUserAccountsApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/v2/embedded-wallet-api/end-users/{userId}/solana/sign/x402-payment',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_account(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to withdraw from.")],
+        eoa_vault_withdraw_request: EoaVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> EoaVaultWithdrawResponse:
+        """Withdraw from a vault
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction. The transaction hash is returned in the response. For withdrawals from EVM Smart Accounts, use `withdrawFromVaultWithEndUserEvmSmartAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to withdraw from. (required)
+        :type address: str
+        :param eoa_vault_withdraw_request: (required)
+        :type eoa_vault_withdraw_request: EoaVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_withdraw_request=eoa_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_account_with_http_info(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to withdraw from.")],
+        eoa_vault_withdraw_request: EoaVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[EoaVaultWithdrawResponse]:
+        """Withdraw from a vault
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction. The transaction hash is returned in the response. For withdrawals from EVM Smart Accounts, use `withdrawFromVaultWithEndUserEvmSmartAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to withdraw from. (required)
+        :type address: str
+        :param eoa_vault_withdraw_request: (required)
+        :type eoa_vault_withdraw_request: EoaVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_withdraw_request=eoa_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_account_without_preload_content(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM account to withdraw from.")],
+        eoa_vault_withdraw_request: EoaVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Withdraw from a vault
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction. The transaction hash is returned in the response. For withdrawals from EVM Smart Accounts, use `withdrawFromVaultWithEndUserEvmSmartAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM account to withdraw from. (required)
+        :type address: str
+        :param eoa_vault_withdraw_request: (required)
+        :type eoa_vault_withdraw_request: EoaVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_account_serialize(
+            user_id=user_id,
+            address=address,
+            eoa_vault_withdraw_request=eoa_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "EoaVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _withdraw_from_vault_with_end_user_account_serialize(
+        self,
+        user_id,
+        address,
+        eoa_vault_withdraw_request,
+        x_wallet_auth,
+        project_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if user_id is not None:
+            _path_params['userId'] = user_id
+        if address is not None:
+            _path_params['address'] = address
+        # process the query parameters
+        if project_id is not None:
+            
+            _query_params.append(('projectID', project_id))
+            
+        # process the header parameters
+        if x_wallet_auth is not None:
+            _header_params['X-Wallet-Auth'] = x_wallet_auth
+        # process the form parameters
+        # process the body parameter
+        if eoa_vault_withdraw_request is not None:
+            _body_params = eoa_vault_withdraw_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'endUserAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/withdraw',
+            path_params=_path_params,
+            query_params=_query_params,
+            header_params=_header_params,
+            body=_body_params,
+            post_params=_form_params,
+            files=_files,
+            auth_settings=_auth_settings,
+            collection_formats=_collection_formats,
+            _host=_host,
+            _request_auth=_request_auth
+        )
+
+
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_evm_smart_account(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to withdraw from.")],
+        smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> SmartAccountVaultWithdrawResponse:
+        """Withdraw from a vault from a Smart Account
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in `userOpHash`. The withdrawal reverts if the vault's share price moves beyond `maxSlippageBps` before the user operation is included onchain. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For withdrawals from EOA accounts, use `withdrawFromVaultWithEndUserAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to withdraw from. (required)
+        :type address: str
+        :param smart_account_vault_withdraw_request: (required)
+        :type smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_withdraw_request=smart_account_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        ).data
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_evm_smart_account_with_http_info(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to withdraw from.")],
+        smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> ApiResponse[SmartAccountVaultWithdrawResponse]:
+        """Withdraw from a vault from a Smart Account
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in `userOpHash`. The withdrawal reverts if the vault's share price moves beyond `maxSlippageBps` before the user operation is included onchain. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For withdrawals from EOA accounts, use `withdrawFromVaultWithEndUserAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to withdraw from. (required)
+        :type address: str
+        :param smart_account_vault_withdraw_request: (required)
+        :type smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_withdraw_request=smart_account_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        await response_data.read()
+        return self.api_client.response_deserialize(
+            response_data=response_data,
+            response_types_map=_response_types_map,
+        )
+
+
+    @validate_call
+    async def withdraw_from_vault_with_end_user_evm_smart_account_without_preload_content(
+        self,
+        user_id: Annotated[str, Field(strict=True, description="The ID of the end user.")],
+        address: Annotated[Any, Field(description="The 0x-prefixed address of the EVM Smart Account to withdraw from.")],
+        smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest,
+        x_wallet_auth: Annotated[Optional[StrictStr], Field(description="A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. ")] = None,
+        project_id: Annotated[Optional[Annotated[str, Field(strict=True)]], Field(description="The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).")] = None,
+        _request_timeout: Union[
+            None,
+            Annotated[StrictFloat, Field(gt=0)],
+            Tuple[
+                Annotated[StrictFloat, Field(gt=0)],
+                Annotated[StrictFloat, Field(gt=0)]
+            ]
+        ] = None,
+        _request_auth: Optional[Dict[StrictStr, Any]] = None,
+        _content_type: Optional[StrictStr] = None,
+        _headers: Optional[Dict[StrictStr, Any]] = None,
+        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
+    ) -> RESTResponseType:
+        """Withdraw from a vault from a Smart Account
+
+        Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in `userOpHash`. The withdrawal reverts if the vault's share price moves beyond `maxSlippageBps` before the user operation is included onchain. Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status. For withdrawals from EOA accounts, use `withdrawFromVaultWithEndUserAccount` instead. Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., \"1.5\", \"25.50\") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+        :param user_id: The ID of the end user. (required)
+        :type user_id: str
+        :param address: The 0x-prefixed address of the EVM Smart Account to withdraw from. (required)
+        :type address: str
+        :param smart_account_vault_withdraw_request: (required)
+        :type smart_account_vault_withdraw_request: SmartAccountVaultWithdrawRequest
+        :param x_wallet_auth: A JWT signed using your Wallet Secret, encoded in base64. Refer to the [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token) section of our Authentication docs for more details on how to generate your Wallet Token. 
+        :type x_wallet_auth: str
+        :param project_id: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+        :type project_id: str
+        :param _request_timeout: timeout setting for this request. If one
+                                 number provided, it will be total request
+                                 timeout. It can also be a pair (tuple) of
+                                 (connection, read) timeouts.
+        :type _request_timeout: int, tuple(int, int), optional
+        :param _request_auth: set to override the auth_settings for an a single
+                              request; this effectively ignores the
+                              authentication in the spec for a single request.
+        :type _request_auth: dict, optional
+        :param _content_type: force content-type for the request.
+        :type _content_type: str, Optional
+        :param _headers: set to override the headers for a single
+                         request; this effectively ignores the headers
+                         in the spec for a single request.
+        :type _headers: dict, optional
+        :param _host_index: set to override the host_index for a single
+                            request; this effectively ignores the host_index
+                            in the spec for a single request.
+        :type _host_index: int, optional
+        :return: Returns the result object.
+        """ # noqa: E501
+
+        _param = self._withdraw_from_vault_with_end_user_evm_smart_account_serialize(
+            user_id=user_id,
+            address=address,
+            smart_account_vault_withdraw_request=smart_account_vault_withdraw_request,
+            x_wallet_auth=x_wallet_auth,
+            project_id=project_id,
+            _request_auth=_request_auth,
+            _content_type=_content_type,
+            _headers=_headers,
+            _host_index=_host_index
+        )
+
+        _response_types_map: Dict[str, Optional[str]] = {
+            '200': "SmartAccountVaultWithdrawResponse",
+            '400': "Error",
+            '401': "Error",
+            '402': "Error",
+            '403': "Error",
+            '404': "Error",
+            '409': "Error",
+            '500': "Error",
+            '502': "Error",
+            '503': "Error",
+        }
+        response_data = await self.api_client.call_api(
+            *_param,
+            _request_timeout=_request_timeout
+        )
+        return response_data.response
+
+
+    def _withdraw_from_vault_with_end_user_evm_smart_account_serialize(
+        self,
+        user_id,
+        address,
+        smart_account_vault_withdraw_request,
+        x_wallet_auth,
+        project_id,
+        _request_auth,
+        _content_type,
+        _headers,
+        _host_index,
+    ) -> RequestSerialized:
+
+        _host = None
+
+        _collection_formats: Dict[str, str] = {
+        }
+
+        _path_params: Dict[str, str] = {}
+        _query_params: List[Tuple[str, str]] = []
+        _header_params: Dict[str, Optional[str]] = _headers or {}
+        _form_params: List[Tuple[str, str]] = []
+        _files: Dict[
+            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
+        ] = {}
+        _body_params: Optional[bytes] = None
+
+        # process the path parameters
+        if user_id is not None:
+            _path_params['userId'] = user_id
+        if address is not None:
+            _path_params['address'] = address
+        # process the query parameters
+        if project_id is not None:
+            
+            _query_params.append(('projectID', project_id))
+            
+        # process the header parameters
+        if x_wallet_auth is not None:
+            _header_params['X-Wallet-Auth'] = x_wallet_auth
+        # process the form parameters
+        # process the body parameter
+        if smart_account_vault_withdraw_request is not None:
+            _body_params = smart_account_vault_withdraw_request
+
+
+        # set the HTTP header `Accept`
+        if 'Accept' not in _header_params:
+            _header_params['Accept'] = self.api_client.select_header_accept(
+                [
+                    'application/json'
+                ]
+            )
+
+        # set the HTTP header `Content-Type`
+        if _content_type:
+            _header_params['Content-Type'] = _content_type
+        else:
+            _default_content_type = (
+                self.api_client.select_header_content_type(
+                    [
+                        'application/json'
+                    ]
+                )
+            )
+            if _default_content_type is not None:
+                _header_params['Content-Type'] = _default_content_type
+
+        # authentication setting
+        _auth_settings: List[str] = [
+            'endUserAuth'
+        ]
+
+        return self.api_client.param_serialize(
+            method='POST',
+            resource_path='/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/withdraw',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,

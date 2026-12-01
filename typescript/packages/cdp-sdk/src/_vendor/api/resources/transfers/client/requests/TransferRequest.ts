@@ -38,10 +38,12 @@ import type * as CoinbaseApi from "../../../../index.js";
  *                 postCode: "94105",
  *                 countryCode: "US"
  *             },
- *             financialInstitution: "PayPal, Inc.",
- *             virtualAssetServiceProvider: {
- *                 identifier: "5493001KJTIIGC8Y1R17",
+ *             financialServiceProvider: {
  *                 name: "Fidelity Digital Asset Services, LLC",
+ *                 identifier: {
+ *                     type: "lei",
+ *                     value: "5493001KJTIIGC8Y1R17"
+ *                 },
  *                 address: {
  *                     line1: "123 Market St",
  *                     line2: "Suite 400",
@@ -50,6 +52,70 @@ import type * as CoinbaseApi from "../../../../index.js";
  *                     postCode: "94105",
  *                     countryCode: "US"
  *                 }
+ *             },
+ *             accountNumber: "123456789",
+ *             personalId: "123-45-6789",
+ *             dateOfBirth: {
+ *                 day: "15",
+ *                 month: "08",
+ *                 year: "1990"
+ *             }
+ *         },
+ *         beneficiary: {
+ *             name: "Jane Smith",
+ *             address: {
+ *                 line1: "456 Oak Ave",
+ *                 city: "Paris",
+ *                 postCode: "75001",
+ *                 countryCode: "FR"
+ *             },
+ *             financialServiceProvider: {
+ *                 name: "Example Beneficiary VASP",
+ *                 identifier: {
+ *                     type: "registry_id",
+ *                     value: "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+ *                 }
+ *             },
+ *             walletType: "custodial"
+ *         }
+ *     }
+ * }
+ * ```
+ *
+ * @example
+ * ```ts
+ * {
+ *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+ *     source: {
+ *         accountId: "account_af2937b0-9846-4fe7-bfe9-ccc22d935114",
+ *         asset: "usd"
+ *     },
+ *     target: {
+ *         address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+ *         network: "base",
+ *         asset: "usdc"
+ *     },
+ *     amount: "100.00",
+ *     asset: "usd",
+ *     validateOnly: false,
+ *     execute: false,
+ *     metadata: {
+ *         "invoiceId": "12345",
+ *         "reference": "Payment for invoice #12345"
+ *     },
+ *     travelRule: {
+ *         isSelf: false,
+ *         isIntermediary: true,
+ *         attestVerifiedWalletOwnership: true,
+ *         originator: {
+ *             name: "John Doe",
+ *             address: {
+ *                 line1: "123 Main St",
+ *                 line2: "Unit 201",
+ *                 city: "San Francisco",
+ *                 state: "California",
+ *                 postCode: "94105",
+ *                 countryCode: "US"
  *             },
  *             personalId: "123-45-6789",
  *             dateOfBirth: {
@@ -83,7 +149,7 @@ export interface TransferRequest {
     target: CoinbaseApi.TransferTarget;
     /** The amount of the transfer, as a decimal string in standard unit denomination of the asset specified by `asset` (e.g., "100.00" for 100 USD, "0.05" for 0.05 ETH). */
     amount: CoinbaseApi.PositiveDecimal;
-    /** The symbol of the asset for the amount. This must be one of the assets of the source or target. */
+    /** The symbol of the asset for the amount. It must match the asset of the source when `amountType` is `source` (the default), or the asset of the target when `amountType` is `target`. */
     asset: CoinbaseApi.Asset;
     /**
      * Specifies whether the given amount is to be received by the target or taken from the source.

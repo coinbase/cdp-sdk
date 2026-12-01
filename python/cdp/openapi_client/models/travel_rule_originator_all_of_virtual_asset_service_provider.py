@@ -26,9 +26,9 @@ from typing_extensions import Self
 
 class TravelRuleOriginatorAllOfVirtualAssetServiceProvider(BaseModel):
     """
-    Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+    Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.  > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted > for backward compatibility; no removal date has been announced. Replacement: > `financialServiceProvider` with the same `name` and `address` and a typed > `identifier`. This party, the intermediary send originator, accepts > `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier` > string is passed through unchanged and is not converted into a typed > identifier. Do not send this field and `financialServiceProvider` for the > same party.
     """ # noqa: E501
-    identifier: Optional[StrictStr] = Field(default=None, description="The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).")
+    identifier: Optional[StrictStr] = Field(default=None, description="Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.")
     name: Optional[StrictStr] = Field(default=None, description="The name of the originating Virtual Asset Service Provider (VASP).")
     address: Optional[PhysicalAddress] = Field(default=None, description="The address of the originating Virtual Asset Service Provider (VASP).")
     __properties: ClassVar[List[str]] = ["identifier", "name", "address"]

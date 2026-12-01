@@ -523,7 +523,7 @@ conf = cdp.openapi_client.Configuration(
             auth['webhookSignature'] = {
                 'type': 'api_key',
                 'in': 'header',
-                'key': 'X-Hook0-Signature',
+                'key': 'X-Webhook-Signature',
                 'value': self.get_api_key_with_prefix(
                     'webhookSignature',
                 ),

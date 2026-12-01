@@ -38,13 +38,15 @@ class TestRefundSource(unittest.TestCase):
             return RefundSource(
                 account_id = 'account_af2937b0-9846-4fe7-bfe9-ccc22d935114',
                 asset = 'usd',
-                address = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e'
+                address = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
+                coinbase_user_id = 'coinbase_user_abc123'
             )
         else:
             return RefundSource(
                 account_id = 'account_af2937b0-9846-4fe7-bfe9-ccc22d935114',
                 asset = 'usd',
                 address = '0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
+                coinbase_user_id = 'coinbase_user_abc123',
         )
         """
 

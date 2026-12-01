@@ -34,6 +34,20 @@ class TestAccountsApi(unittest.IsolatedAsyncioTestCase):
         """
         pass
 
+    async def test_delete_account_policy(self) -> None:
+        """Test case for delete_account_policy
+
+        Delete account policy
+        """
+        pass
+
+    async def test_get_account_policy(self) -> None:
+        """Test case for get_account_policy
+
+        Get account policy
+        """
+        pass
+
     async def test_get_balance_by_asset(self) -> None:
         """Test case for get_balance_by_asset
 
@@ -59,6 +73,13 @@ class TestAccountsApi(unittest.IsolatedAsyncioTestCase):
         """Test case for list_foundation_accounts
 
         List accounts
+        """
+        pass
+
+    async def test_update_account_policy(self) -> None:
+        """Test case for update_account_policy
+
+        Update account policy
         """
         pass
 

@@ -36,7 +36,7 @@ class Refund(BaseModel):
     """ # noqa: E501
     refund_id: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The unique identifier of the refund.", alias="refundId")
     payment_session_id: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The ID of the payment session this refund belongs to.", alias="paymentSessionId")
-    source: Optional[RefundSource] = Field(default=None, description="The source from which the refund is funded. Can be a CDP account or an onchain address.")
+    source: Optional[RefundSource] = Field(default=None, description="The source from which the refund is funded. Can be a CDP account, an onchain address, or a Coinbase retail account.")
     status: Optional[PaymentActionStatus] = Field(default=None, description="The current status of the refund.")
     amount: Optional[StrictStr] = Field(default=None, description="A decimal representation of the refunded amount, denominated in the session's `asset`.")
     reason: Optional[StrictStr] = Field(default=None, description="The reason for the refund.")

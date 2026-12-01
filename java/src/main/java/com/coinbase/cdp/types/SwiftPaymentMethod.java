@@ -54,7 +54,7 @@ public final class SwiftPaymentMethod {
   }
 
   /**
-   * @return Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+   * @return Whether the payment method is active and can be used in transfers.
    */
   @JsonProperty("active")
   public boolean getActive() {
@@ -122,7 +122,7 @@ public final class SwiftPaymentMethod {
 
   public interface ActiveStage {
     /**
-     * <p>Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.</p>
+     * <p>Whether the payment method is active and can be used in transfers.</p>
      */
     CreatedAtStage active(boolean active);
   }
@@ -194,8 +194,8 @@ public final class SwiftPaymentMethod {
     }
 
     /**
-     * <p>Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.</p>
-     * <p>Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.</p>
+     * <p>Whether the payment method is active and can be used in transfers.</p>
+     * <p>Whether the payment method is active and can be used in transfers.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override

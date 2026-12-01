@@ -27,12 +27,13 @@ Editor- and agent-specific folders such as `.cursor/skills/` (currently just
 there ships to users. This directory is the opposite: it is published, so treat every line as
 public API surface.
 
-## These are not the Agentic Wallet skills
+## These are not the Wallet MCP setup instructions
 
-`coinbase/agentic-wallet-skills` (`pay-for-service`, `monetize-service`, ...) drive the `awal` CLI
-so an agent can transact without any code. The skills here write CDP SDK code into a developer's
-project. Both can be installed at once, so every skill in this directory states in its description
-which side of that line it sits on.
+To give an agent a wallet without writing code, use [Coinbase Wallet MCP](https://www.coinbase.com/skill.md).
+Choose its Wallet MCP section (Coinbase MCP is for account trading) and follow the
+[setup guide](https://docs.cdp.coinbase.com/coinbase-for-agents/wallet-mcp/skill.md). The skills
+here do the opposite: they write CDP SDK code into a developer's project and never configure Wallet
+MCP. One agent can use both.
 
 ## Maintaining
 

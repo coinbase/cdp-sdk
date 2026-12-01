@@ -62,6 +62,20 @@ class TestEndUserAccountsApi(unittest.IsolatedAsyncioTestCase):
         """
         pass
 
+    async def test_deposit_to_vault_with_end_user_account(self) -> None:
+        """Test case for deposit_to_vault_with_end_user_account
+
+        Deposit into a vault
+        """
+        pass
+
+    async def test_deposit_to_vault_with_end_user_evm_smart_account(self) -> None:
+        """Test case for deposit_to_vault_with_end_user_evm_smart_account
+
+        Deposit into a vault from a Smart Account
+        """
+        pass
+
     async def test_get_delegation_for_end_user(self) -> None:
         """Test case for get_delegation_for_end_user
 
@@ -101,6 +115,13 @@ class TestEndUserAccountsApi(unittest.IsolatedAsyncioTestCase):
         """Test case for list_evm_borrow_products
 
         List borrow products
+        """
+        pass
+
+    async def test_list_lend_positions_with_end_user_account(self) -> None:
+        """Test case for list_lend_positions_with_end_user_account
+
+        List lend positions
         """
         pass
 
@@ -206,6 +227,20 @@ class TestEndUserAccountsApi(unittest.IsolatedAsyncioTestCase):
         """Test case for sign_solana_x402_payment_with_end_user_account
 
         Sign x402 payment via end user Solana account
+        """
+        pass
+
+    async def test_withdraw_from_vault_with_end_user_account(self) -> None:
+        """Test case for withdraw_from_vault_with_end_user_account
+
+        Withdraw from a vault
+        """
+        pass
+
+    async def test_withdraw_from_vault_with_end_user_evm_smart_account(self) -> None:
+        """Test case for withdraw_from_vault_with_end_user_evm_smart_account
+
+        Withdraw from a vault from a Smart Account
         """
         pass
 

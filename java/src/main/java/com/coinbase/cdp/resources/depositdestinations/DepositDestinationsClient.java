@@ -78,9 +78,14 @@ public class DepositDestinationsClient {
    * eligibility; pass <code>fiat.paymentRail</code> to influence partner selection.
    * The returned <code>fiat</code> object contains the bank account details the
    * depositor needs to send funds. For Customer-owned accounts, the Customer
-   * must have the <code>custodyFiat</code> capability enabled. Requires account
-   * enablement — contact your Coinbase representative for access. Fields
-   * and behavior may change before general availability.</p>
+   * must have the <code>custodyFiat</code> capability enabled, plus target-specific
+   * capabilities: <code>custodyStablecoin</code> and <code>tradeStablecoin</code> for a stablecoin
+   * account target (plus <code>transferStablecoin</code> for a stablecoin onchain
+   * address target), or the <code>custodyCrypto</code>/<code>tradeCrypto</code>/<code>transferCrypto</code>
+   * equivalents for a crypto target. A fiat asset cannot be an onchain
+   * target. Requires account enablement — contact your Coinbase
+   * representative for access. Fields and behavior may change before general
+   * availability.</p>
    * </li>
    * </ul>
    * <p>For Customer-owned accounts not authorized for the required capabilities,
@@ -110,9 +115,14 @@ public class DepositDestinationsClient {
    * eligibility; pass <code>fiat.paymentRail</code> to influence partner selection.
    * The returned <code>fiat</code> object contains the bank account details the
    * depositor needs to send funds. For Customer-owned accounts, the Customer
-   * must have the <code>custodyFiat</code> capability enabled. Requires account
-   * enablement — contact your Coinbase representative for access. Fields
-   * and behavior may change before general availability.</p>
+   * must have the <code>custodyFiat</code> capability enabled, plus target-specific
+   * capabilities: <code>custodyStablecoin</code> and <code>tradeStablecoin</code> for a stablecoin
+   * account target (plus <code>transferStablecoin</code> for a stablecoin onchain
+   * address target), or the <code>custodyCrypto</code>/<code>tradeCrypto</code>/<code>transferCrypto</code>
+   * equivalents for a crypto target. A fiat asset cannot be an onchain
+   * target. Requires account enablement — contact your Coinbase
+   * representative for access. Fields and behavior may change before general
+   * availability.</p>
    * </li>
    * </ul>
    * <p>For Customer-owned accounts not authorized for the required capabilities,
@@ -143,9 +153,14 @@ public class DepositDestinationsClient {
    * eligibility; pass <code>fiat.paymentRail</code> to influence partner selection.
    * The returned <code>fiat</code> object contains the bank account details the
    * depositor needs to send funds. For Customer-owned accounts, the Customer
-   * must have the <code>custodyFiat</code> capability enabled. Requires account
-   * enablement — contact your Coinbase representative for access. Fields
-   * and behavior may change before general availability.</p>
+   * must have the <code>custodyFiat</code> capability enabled, plus target-specific
+   * capabilities: <code>custodyStablecoin</code> and <code>tradeStablecoin</code> for a stablecoin
+   * account target (plus <code>transferStablecoin</code> for a stablecoin onchain
+   * address target), or the <code>custodyCrypto</code>/<code>tradeCrypto</code>/<code>transferCrypto</code>
+   * equivalents for a crypto target. A fiat asset cannot be an onchain
+   * target. Requires account enablement — contact your Coinbase
+   * representative for access. Fields and behavior may change before general
+   * availability.</p>
    * </li>
    * </ul>
    * <p>For Customer-owned accounts not authorized for the required capabilities,
@@ -175,9 +190,14 @@ public class DepositDestinationsClient {
    * eligibility; pass <code>fiat.paymentRail</code> to influence partner selection.
    * The returned <code>fiat</code> object contains the bank account details the
    * depositor needs to send funds. For Customer-owned accounts, the Customer
-   * must have the <code>custodyFiat</code> capability enabled. Requires account
-   * enablement — contact your Coinbase representative for access. Fields
-   * and behavior may change before general availability.</p>
+   * must have the <code>custodyFiat</code> capability enabled, plus target-specific
+   * capabilities: <code>custodyStablecoin</code> and <code>tradeStablecoin</code> for a stablecoin
+   * account target (plus <code>transferStablecoin</code> for a stablecoin onchain
+   * address target), or the <code>custodyCrypto</code>/<code>tradeCrypto</code>/<code>transferCrypto</code>
+   * equivalents for a crypto target. A fiat asset cannot be an onchain
+   * target. Requires account enablement — contact your Coinbase
+   * representative for access. Fields and behavior may change before general
+   * availability.</p>
    * </li>
    * </ul>
    * <p>For Customer-owned accounts not authorized for the required capabilities,

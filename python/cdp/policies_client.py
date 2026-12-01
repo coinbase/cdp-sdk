@@ -7,6 +7,7 @@ from cdp.analytics import track_action, track_error
 from cdp.api_clients import ApiClients
 from cdp.openapi_client.models.create_policy_request import CreatePolicyRequest
 from cdp.openapi_client.models.pause_policy_request import PausePolicyRequest
+from cdp.openapi_client.models.policy_group_type import PolicyGroupType as OpenApiPolicyGroupType
 from cdp.openapi_client.models.policy_simulation_result import PolicySimulationResult
 from cdp.openapi_client.models.simulate_policies_request import SimulatePoliciesRequest
 from cdp.openapi_client.models.update_policy_request import UpdatePolicyRequest
@@ -16,9 +17,15 @@ from cdp.policies.types import (
     CreatePolicyOptions,
     ListPoliciesResult,
     Policy,
+    PolicyGroupType,
     PolicyScope,
     UpdatePolicyOptions,
 )
+
+
+def _to_openapi_group_type(group_type: PolicyGroupType | None) -> OpenApiPolicyGroupType | None:
+    """Convert an optional group type to the generated enum, or None to send no query parameter."""
+    return OpenApiPolicyGroupType(group_type) if group_type is not None else None
 
 
 def _parse_resume_at(resume_at: datetime | str) -> datetime:
@@ -54,12 +61,14 @@ class PoliciesClient:
         self,
         policy: CreatePolicyOptions,
         idempotency_key: str | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> Policy:
         """Create a policy that can be used to govern the behavior of projects and accounts.
 
         Args:
             policy (CreatePolicyOptions): The policy to create.
             idempotency_key (str | None, optional): The idempotency key. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             Policy: The created policy.
@@ -80,6 +89,7 @@ class PoliciesClient:
                     rules=map_request_rules_to_openapi_format(policy.rules),
                 ),
                 x_idempotency_key=idempotency_key,
+                group_type=_to_openapi_group_type(group_type),
             )
             return map_openapi_policy(openapi_policy)
         except Exception as error:
@@ -91,6 +101,7 @@ class PoliciesClient:
         id: str,
         policy: UpdatePolicyOptions,
         idempotency_key: str | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> Policy:
         """Update an existing policy by its unique identifier.
 
@@ -100,6 +111,7 @@ class PoliciesClient:
             id (str): The unique identifier of the policy to update.
             policy (UpdatePolicyOptions): The updated policy configuration.
             idempotency_key (str | None, optional): The idempotency key. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             Policy: The updated policy.
@@ -115,6 +127,7 @@ class PoliciesClient:
                     rules=map_request_rules_to_openapi_format(policy.rules),
                 ),
                 x_idempotency_key=idempotency_key,
+                group_type=_to_openapi_group_type(group_type),
             )
             return map_openapi_policy(openapi_policy)
         except Exception as error:
@@ -126,6 +139,7 @@ class PoliciesClient:
         id: str,
         resume_at: datetime | str | None = None,
         idempotency_key: str | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> Policy:
         """Pause a policy indefinitely or until a future time within the next 30 days.
 
@@ -136,6 +150,7 @@ class PoliciesClient:
             resume_at (datetime | str | None, optional): A timezone-aware datetime or ISO 8601
                 string with an offset for automatic resumption. Omit to pause indefinitely.
             idempotency_key (str | None, optional): The idempotency key. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             Policy: The paused policy.
@@ -156,6 +171,7 @@ class PoliciesClient:
                 policy_id=id,
                 pause_policy_request=pause_policy_request,
                 x_idempotency_key=idempotency_key,
+                group_type=_to_openapi_group_type(group_type),
             )
             return map_openapi_policy(openapi_policy)
         except Exception as error:
@@ -166,6 +182,7 @@ class PoliciesClient:
         self,
         id: str,
         idempotency_key: str | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> Policy:
         """Resume evaluation of a paused policy.
 
@@ -174,6 +191,7 @@ class PoliciesClient:
         Args:
             id (str): The unique identifier of the policy to resume.
             idempotency_key (str | None, optional): The idempotency key. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             Policy: The active policy.
@@ -185,6 +203,7 @@ class PoliciesClient:
             openapi_policy = await self.api_clients.policies.resume_policy(
                 policy_id=id,
                 x_idempotency_key=idempotency_key,
+                group_type=_to_openapi_group_type(group_type),
             )
             return map_openapi_policy(openapi_policy)
         except Exception as error:
@@ -195,6 +214,7 @@ class PoliciesClient:
         self,
         id: str,
         idempotency_key: str | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> None:
         """Delete a policy by its unique identifier.
 
@@ -203,6 +223,7 @@ class PoliciesClient:
         Args:
             id (str): The unique identifier of the policy to delete.
             idempotency_key (str | None, optional): The idempotency key. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         """
         track_action(action="delete_policy")
@@ -211,16 +232,18 @@ class PoliciesClient:
             return await self.api_clients.policies.delete_policy(
                 policy_id=id,
                 x_idempotency_key=idempotency_key,
+                group_type=_to_openapi_group_type(group_type),
             )
         except Exception as error:
             track_error(error, "delete_policy")
             raise
 
-    async def get_policy_by_id(self, id: str) -> Policy:
+    async def get_policy_by_id(self, id: str, group_type: PolicyGroupType | None = None) -> Policy:
         """Retrieve a policy by its unique identifier.
 
         Args:
             id (str): The unique identifier of the policy to retrieve.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             Policy: The requested policy.
@@ -231,6 +254,7 @@ class PoliciesClient:
         try:
             openapi_policy = await self.api_clients.policies.get_policy_by_id(
                 policy_id=id,
+                group_type=_to_openapi_group_type(group_type),
             )
             return map_openapi_policy(openapi_policy)
         except Exception as error:
@@ -238,13 +262,16 @@ class PoliciesClient:
             raise
 
     async def simulate(
-        self, request: SimulatePoliciesRequest | BaseModel
+        self,
+        request: SimulatePoliciesRequest | BaseModel,
+        group_type: PolicyGroupType | None = None,
     ) -> PolicySimulationResult:
         """Evaluate policies without signing or submitting the operation.
 
         Args:
             request (SimulatePoliciesRequest | BaseModel): A simulation request or one of
                 its generated concrete SimulationInput models.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             PolicySimulationResult: The policy decision, including normal reject results.
@@ -257,6 +284,7 @@ class PoliciesClient:
                 request = SimulatePoliciesRequest(actual_instance=request)
             return await self.api_clients.policies.simulate_policies(
                 simulate_policies_request=request,
+                group_type=_to_openapi_group_type(group_type),
             )
         except Exception as error:
             track_error(error, "simulate_policies")
@@ -267,6 +295,7 @@ class PoliciesClient:
         page_size: int | None = None,
         page_token: str | None = None,
         scope: PolicyScope | None = None,
+        group_type: PolicyGroupType | None = None,
     ) -> ListPoliciesResult:
         """List policies belonging to the developer's CDP Project.
 
@@ -276,6 +305,7 @@ class PoliciesClient:
             page_size (int | None, optional): The number of policies to return per page. Defaults to None.
             page_token (str | None, optional): The token for the next page of policies, if any. Defaults to None.
             scope (PolicyScope | None, optional): The scope of the policies to list. Defaults to None.
+            group_type (PolicyGroupType | None, optional): Use "entity" to target the entity's policy group instead of the project's. Omitting it sends no groupType and uses the project. Defaults to None.
 
         Returns:
             ListPoliciesResult: A paginated list of policies.
@@ -293,6 +323,7 @@ class PoliciesClient:
                 page_size=page_size,
                 page_token=page_token,
                 scope=scope,
+                group_type=_to_openapi_group_type(group_type),
             )
             return ListPoliciesResult(
                 policies=[

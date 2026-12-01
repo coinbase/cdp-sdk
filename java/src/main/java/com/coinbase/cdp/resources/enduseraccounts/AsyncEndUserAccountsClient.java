@@ -10,12 +10,15 @@ import com.coinbase.cdp.resources.enduseraccounts.requests.AdjustBorrowPositionR
 import com.coinbase.cdp.resources.enduseraccounts.requests.CloseBorrowPositionRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.CreateBorrowPositionRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.CreateEvmEip7702DelegationWithEndUserAccountRequest;
+import com.coinbase.cdp.resources.enduseraccounts.requests.EoaVaultDepositRequest;
+import com.coinbase.cdp.resources.enduseraccounts.requests.EoaVaultWithdrawRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.GetDelegationForEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.GetDelegationForEndUserRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.GetEvmBorrowProductRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.GetUserOperationWithEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.ListBorrowPositionsWithEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.ListEvmBorrowProductsRequest;
+import com.coinbase.cdp.resources.enduseraccounts.requests.ListLendPositionsWithEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.RevokeDelegationForEndUserAccountDeprecatedRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.RevokeDelegationForEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.RevokeDelegationForEndUserDeprecatedRequest;
@@ -31,11 +34,14 @@ import com.coinbase.cdp.resources.enduseraccounts.requests.SignEvmTypedDataWithE
 import com.coinbase.cdp.resources.enduseraccounts.requests.SignSolanaMessageWithEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.SignSolanaTransactionWithEndUserAccountRequest;
 import com.coinbase.cdp.resources.enduseraccounts.requests.SignSolanaX402PaymentWithEndUserAccountRequest;
+import com.coinbase.cdp.resources.enduseraccounts.requests.SmartAccountVaultDepositRequest;
+import com.coinbase.cdp.resources.enduseraccounts.requests.SmartAccountVaultWithdrawRequest;
 import com.coinbase.cdp.resources.enduseraccounts.types.CreateEvmEip7702DelegationWithEndUserAccountResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.GetDelegationForEndUserAccountResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.GetDelegationForEndUserResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.ListBorrowPositionsWithEndUserAccountResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.ListEvmBorrowProductsResponse;
+import com.coinbase.cdp.resources.enduseraccounts.types.ListLendPositionsWithEndUserAccountResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.SendEvmAssetWithEndUserAccountRequestAsset;
 import com.coinbase.cdp.resources.enduseraccounts.types.SendEvmAssetWithEndUserAccountResponse;
 import com.coinbase.cdp.resources.enduseraccounts.types.SendEvmTransactionWithEndUserAccountResponse;
@@ -51,8 +57,12 @@ import com.coinbase.cdp.resources.enduseraccounts.types.SignSolanaX402PaymentWit
 import com.coinbase.cdp.types.BlockchainAddress;
 import com.coinbase.cdp.types.BorrowProduct;
 import com.coinbase.cdp.types.BorrowProductId;
+import com.coinbase.cdp.types.EoaVaultDepositResponse;
+import com.coinbase.cdp.types.EoaVaultWithdrawResponse;
 import com.coinbase.cdp.types.EvmUserOperation;
 import com.coinbase.cdp.types.RevokeDelegationRequest;
+import com.coinbase.cdp.types.SmartAccountVaultDepositResponse;
+import com.coinbase.cdp.types.SmartAccountVaultWithdrawResponse;
 import java.lang.String;
 import java.lang.Void;
 import java.util.concurrent.CompletableFuture;
@@ -272,6 +282,114 @@ public class AsyncEndUserAccountsClient {
       String userId, BlockchainAddress address, SendEvmAssetWithEndUserAccountRequestAsset asset,
       SendEvmAssetWithEndUserAccountRequest request, RequestOptions requestOptions) {
     return this.rawClient.sendEvmAssetWithEndUserAccount(userId, address, asset, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+   * When <code>vaultIds</code> is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply <code>vaultIds</code> to read specific project-owned vaults.
+   * Positions are ordered by vault ID. <code>pageSize</code> defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following <code>nextPageToken</code>. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+   */
+  public CompletableFuture<ListLendPositionsWithEndUserAccountResponse> listLendPositionsWithEndUserAccount(
+      String userId, String address) {
+    return this.rawClient.listLendPositionsWithEndUserAccount(userId, address).thenApply(response -> response.body());
+  }
+
+  /**
+   * Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+   * When <code>vaultIds</code> is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply <code>vaultIds</code> to read specific project-owned vaults.
+   * Positions are ordered by vault ID. <code>pageSize</code> defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following <code>nextPageToken</code>. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+   */
+  public CompletableFuture<ListLendPositionsWithEndUserAccountResponse> listLendPositionsWithEndUserAccount(
+      String userId, String address, RequestOptions requestOptions) {
+    return this.rawClient.listLendPositionsWithEndUserAccount(userId, address, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+   * When <code>vaultIds</code> is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply <code>vaultIds</code> to read specific project-owned vaults.
+   * Positions are ordered by vault ID. <code>pageSize</code> defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following <code>nextPageToken</code>. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+   */
+  public CompletableFuture<ListLendPositionsWithEndUserAccountResponse> listLendPositionsWithEndUserAccount(
+      String userId, String address, ListLendPositionsWithEndUserAccountRequest request) {
+    return this.rawClient.listLendPositionsWithEndUserAccount(userId, address, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+   * When <code>vaultIds</code> is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply <code>vaultIds</code> to read specific project-owned vaults.
+   * Positions are ordered by vault ID. <code>pageSize</code> defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following <code>nextPageToken</code>. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+   */
+  public CompletableFuture<ListLendPositionsWithEndUserAccountResponse> listLendPositionsWithEndUserAccount(
+      String userId, String address, ListLendPositionsWithEndUserAccountRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.listLendPositionsWithEndUserAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For deposits from EVM Smart Accounts, use <code>depositToVaultWithEndUserEvmSmartAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<EoaVaultDepositResponse> depositToVaultWithEndUserAccount(String userId,
+      BlockchainAddress address) {
+    return this.rawClient.depositToVaultWithEndUserAccount(userId, address).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For deposits from EVM Smart Accounts, use <code>depositToVaultWithEndUserEvmSmartAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<EoaVaultDepositResponse> depositToVaultWithEndUserAccount(String userId,
+      BlockchainAddress address, RequestOptions requestOptions) {
+    return this.rawClient.depositToVaultWithEndUserAccount(userId, address, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For deposits from EVM Smart Accounts, use <code>depositToVaultWithEndUserEvmSmartAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<EoaVaultDepositResponse> depositToVaultWithEndUserAccount(String userId,
+      BlockchainAddress address, EoaVaultDepositRequest request) {
+    return this.rawClient.depositToVaultWithEndUserAccount(userId, address, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For deposits from EVM Smart Accounts, use <code>depositToVaultWithEndUserEvmSmartAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<EoaVaultDepositResponse> depositToVaultWithEndUserAccount(String userId,
+      BlockchainAddress address, EoaVaultDepositRequest request, RequestOptions requestOptions) {
+    return this.rawClient.depositToVaultWithEndUserAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For withdrawals from EVM Smart Accounts, use <code>withdrawFromVaultWithEndUserEvmSmartAccount</code> instead.
+   * Provide either <code>amount</code> or <code>withdrawAll: true</code>. The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset. Set <code>withdrawAll</code> to <code>true</code> to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+   */
+  public CompletableFuture<EoaVaultWithdrawResponse> withdrawFromVaultWithEndUserAccount(
+      String userId, BlockchainAddress address, EoaVaultWithdrawRequest request) {
+    return this.rawClient.withdrawFromVaultWithEndUserAccount(userId, address, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
+   * The transaction hash is returned in the response.
+   * For withdrawals from EVM Smart Accounts, use <code>withdrawFromVaultWithEndUserEvmSmartAccount</code> instead.
+   * Provide either <code>amount</code> or <code>withdrawAll: true</code>. The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset. Set <code>withdrawAll</code> to <code>true</code> to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+   */
+  public CompletableFuture<EoaVaultWithdrawResponse> withdrawFromVaultWithEndUserAccount(
+      String userId, BlockchainAddress address, EoaVaultWithdrawRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.withdrawFromVaultWithEndUserAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
   }
 
   /**
@@ -764,6 +882,80 @@ public class AsyncEndUserAccountsClient {
   public CompletableFuture<EvmUserOperation> closeBorrowPositionWithEndUserAccount(String userId,
       String address, CloseBorrowPositionRequest request, RequestOptions requestOptions) {
     return this.rawClient.closeBorrowPositionWithEndUserAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For deposits from EOA accounts, use <code>depositToVaultWithEndUserAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<SmartAccountVaultDepositResponse> depositToVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address) {
+    return this.rawClient.depositToVaultWithEndUserEvmSmartAccount(userId, address).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For deposits from EOA accounts, use <code>depositToVaultWithEndUserAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<SmartAccountVaultDepositResponse> depositToVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address, RequestOptions requestOptions) {
+    return this.rawClient.depositToVaultWithEndUserEvmSmartAccount(userId, address, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For deposits from EOA accounts, use <code>depositToVaultWithEndUserAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<SmartAccountVaultDepositResponse> depositToVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address, SmartAccountVaultDepositRequest request) {
+    return this.rawClient.depositToVaultWithEndUserEvmSmartAccount(userId, address, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For deposits from EOA accounts, use <code>depositToVaultWithEndUserAccount</code> instead.
+   * The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset.
+   */
+  public CompletableFuture<SmartAccountVaultDepositResponse> depositToVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address, SmartAccountVaultDepositRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.depositToVaultWithEndUserEvmSmartAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
+  }
+
+  /**
+   * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * The withdrawal reverts if the vault's share price moves beyond <code>maxSlippageBps</code> before the user operation is included onchain.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For withdrawals from EOA accounts, use <code>withdrawFromVaultWithEndUserAccount</code> instead.
+   * Provide either <code>amount</code> or <code>withdrawAll: true</code>. The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset. Set <code>withdrawAll</code> to <code>true</code> to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+   */
+  public CompletableFuture<SmartAccountVaultWithdrawResponse> withdrawFromVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address, SmartAccountVaultWithdrawRequest request) {
+    return this.rawClient.withdrawFromVaultWithEndUserEvmSmartAccount(userId, address, request).thenApply(response -> response.body());
+  }
+
+  /**
+   * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in <code>userOpHash</code>.
+   * The withdrawal reverts if the vault's share price moves beyond <code>maxSlippageBps</code> before the user operation is included onchain.
+   * Poll <code>getUserOperationWithEndUserAccount</code> until the user operation reaches a terminal status.
+   * For withdrawals from EOA accounts, use <code>withdrawFromVaultWithEndUserAccount</code> instead.
+   * Provide either <code>amount</code> or <code>withdrawAll: true</code>. The <code>amount</code> field accepts human-readable amounts as decimal strings (e.g., &quot;1.5&quot;, &quot;25.50&quot;) in the standard unit denomination of the vault's underlying asset. Set <code>withdrawAll</code> to <code>true</code> to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+   */
+  public CompletableFuture<SmartAccountVaultWithdrawResponse> withdrawFromVaultWithEndUserEvmSmartAccount(
+      String userId, BlockchainAddress address, SmartAccountVaultWithdrawRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.withdrawFromVaultWithEndUserEvmSmartAccount(userId, address, request, requestOptions).thenApply(response -> response.body());
   }
 
   /**

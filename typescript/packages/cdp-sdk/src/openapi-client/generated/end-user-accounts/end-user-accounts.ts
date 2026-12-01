@@ -21,6 +21,12 @@ import type {
   CreateEvmEip7702DelegationWithEndUserAccount201,
   CreateEvmEip7702DelegationWithEndUserAccountBody,
   CreateEvmEip7702DelegationWithEndUserAccountParams,
+  DepositToVaultWithEndUserAccountParams,
+  DepositToVaultWithEndUserEvmSmartAccountParams,
+  EoaVaultDepositRequest,
+  EoaVaultDepositResponse,
+  EoaVaultWithdrawRequest,
+  EoaVaultWithdrawResponse,
   EvmUserOperation,
   GetDelegationForEndUser200,
   GetDelegationForEndUserAccount200,
@@ -32,6 +38,8 @@ import type {
   ListBorrowPositionsWithEndUserAccountParams,
   ListEvmBorrowProducts200,
   ListEvmBorrowProductsParams,
+  ListLendPositionsWithEndUserAccount200,
+  ListLendPositionsWithEndUserAccountParams,
   RevokeDelegationForEndUserAccountDeprecatedParams,
   RevokeDelegationForEndUserAccountParams,
   RevokeDelegationForEndUserDeprecatedParams,
@@ -69,6 +77,12 @@ import type {
   SignSolanaX402PaymentWithEndUserAccount200,
   SignSolanaX402PaymentWithEndUserAccountBody,
   SignSolanaX402PaymentWithEndUserAccountParams,
+  SmartAccountVaultDepositRequest,
+  SmartAccountVaultDepositResponse,
+  SmartAccountVaultWithdrawRequest,
+  SmartAccountVaultWithdrawResponse,
+  WithdrawFromVaultWithEndUserAccountParams,
+  WithdrawFromVaultWithEndUserEvmSmartAccountParams,
 } from "../coinbaseDeveloperPlatformAPIs.schemas.js";
 
 import { cdpApiClient } from "../../cdpApiClient.js";
@@ -197,6 +211,77 @@ export const sendEvmAssetWithEndUserAccount = (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       data: sendEvmAssetWithEndUserAccountBody,
+      params,
+    },
+    options,
+  );
+};
+/**
+ * Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+When `vaultIds` is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply `vaultIds` to read specific project-owned vaults.
+Positions are ordered by vault ID. `pageSize` defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following `nextPageToken`. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+ * @summary List lend positions
+ */
+export const listLendPositionsWithEndUserAccount = (
+  userId: string,
+  address: string,
+  params?: ListLendPositionsWithEndUserAccountParams,
+  options?: SecondParameter<typeof cdpApiClient<ListLendPositionsWithEndUserAccount200>>,
+) => {
+  return cdpApiClient<ListLendPositionsWithEndUserAccount200>(
+    {
+      url: `/v2/embedded-wallet-api/end-users/${userId}/evm/${address}/lend/positions`,
+      method: "GET",
+      params,
+    },
+    options,
+  );
+};
+/**
+ * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+The transaction hash is returned in the response.
+For deposits from EVM Smart Accounts, use `depositToVaultWithEndUserEvmSmartAccount` instead.
+The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset.
+ * @summary Deposit into a vault
+ */
+export const depositToVaultWithEndUserAccount = (
+  userId: string,
+  address: BlockchainAddress,
+  eoaVaultDepositRequest: EoaVaultDepositRequest,
+  params?: DepositToVaultWithEndUserAccountParams,
+  options?: SecondParameter<typeof cdpApiClient<EoaVaultDepositResponse>>,
+) => {
+  return cdpApiClient<EoaVaultDepositResponse>(
+    {
+      url: `/v2/embedded-wallet-api/end-users/${userId}/evm/${address}/lend/deposit`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: eoaVaultDepositRequest,
+      params,
+    },
+    options,
+  );
+};
+/**
+ * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
+The transaction hash is returned in the response.
+For withdrawals from EVM Smart Accounts, use `withdrawFromVaultWithEndUserEvmSmartAccount` instead.
+Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+ * @summary Withdraw from a vault
+ */
+export const withdrawFromVaultWithEndUserAccount = (
+  userId: string,
+  address: BlockchainAddress,
+  eoaVaultWithdrawRequest: EoaVaultWithdrawRequest,
+  params?: WithdrawFromVaultWithEndUserAccountParams,
+  options?: SecondParameter<typeof cdpApiClient<EoaVaultWithdrawResponse>>,
+) => {
+  return cdpApiClient<EoaVaultWithdrawResponse>(
+    {
+      url: `/v2/embedded-wallet-api/end-users/${userId}/evm/${address}/lend/withdraw`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: eoaVaultWithdrawRequest,
       params,
     },
     options,
@@ -575,6 +660,58 @@ export const closeBorrowPositionWithEndUserAccount = (
   );
 };
 /**
+ * Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in `userOpHash`.
+Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status.
+For deposits from EOA accounts, use `depositToVaultWithEndUserAccount` instead.
+The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset.
+ * @summary Deposit into a vault from a Smart Account
+ */
+export const depositToVaultWithEndUserEvmSmartAccount = (
+  userId: string,
+  address: BlockchainAddress,
+  smartAccountVaultDepositRequest: SmartAccountVaultDepositRequest,
+  params?: DepositToVaultWithEndUserEvmSmartAccountParams,
+  options?: SecondParameter<typeof cdpApiClient<SmartAccountVaultDepositResponse>>,
+) => {
+  return cdpApiClient<SmartAccountVaultDepositResponse>(
+    {
+      url: `/v2/embedded-wallet-api/end-users/${userId}/evm/smart-accounts/${address}/lend/deposit`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: smartAccountVaultDepositRequest,
+      params,
+    },
+    options,
+  );
+};
+/**
+ * Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in `userOpHash`.
+The withdrawal reverts if the vault's share price moves beyond `maxSlippageBps` before the user operation is included onchain.
+Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status.
+For withdrawals from EOA accounts, use `withdrawFromVaultWithEndUserAccount` instead.
+Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+ * @summary Withdraw from a vault from a Smart Account
+ */
+export const withdrawFromVaultWithEndUserEvmSmartAccount = (
+  userId: string,
+  address: BlockchainAddress,
+  smartAccountVaultWithdrawRequest: SmartAccountVaultWithdrawRequest,
+  params?: WithdrawFromVaultWithEndUserEvmSmartAccountParams,
+  options?: SecondParameter<typeof cdpApiClient<SmartAccountVaultWithdrawResponse>>,
+) => {
+  return cdpApiClient<SmartAccountVaultWithdrawResponse>(
+    {
+      url: `/v2/embedded-wallet-api/end-users/${userId}/evm/smart-accounts/${address}/lend/withdraw`,
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      data: smartAccountVaultWithdrawRequest,
+      params,
+    },
+    options,
+  );
+};
+/**
  * Signs an arbitrary Base64 encoded message with the given Solana account.
  **WARNING:**  Never sign a message that you didn't generate as it may put your funds at risk.
  * @summary Sign Base64-encoded message
@@ -721,6 +858,15 @@ export type SendEvmTransactionWithEndUserAccountResult = NonNullable<
 export type SendEvmAssetWithEndUserAccountResult = NonNullable<
   Awaited<ReturnType<typeof sendEvmAssetWithEndUserAccount>>
 >;
+export type ListLendPositionsWithEndUserAccountResult = NonNullable<
+  Awaited<ReturnType<typeof listLendPositionsWithEndUserAccount>>
+>;
+export type DepositToVaultWithEndUserAccountResult = NonNullable<
+  Awaited<ReturnType<typeof depositToVaultWithEndUserAccount>>
+>;
+export type WithdrawFromVaultWithEndUserAccountResult = NonNullable<
+  Awaited<ReturnType<typeof withdrawFromVaultWithEndUserAccount>>
+>;
 export type SignEvmMessageWithEndUserAccountResult = NonNullable<
   Awaited<ReturnType<typeof signEvmMessageWithEndUserAccount>>
 >;
@@ -768,6 +914,12 @@ export type AdjustBorrowPositionWithEndUserAccountResult = NonNullable<
 >;
 export type CloseBorrowPositionWithEndUserAccountResult = NonNullable<
   Awaited<ReturnType<typeof closeBorrowPositionWithEndUserAccount>>
+>;
+export type DepositToVaultWithEndUserEvmSmartAccountResult = NonNullable<
+  Awaited<ReturnType<typeof depositToVaultWithEndUserEvmSmartAccount>>
+>;
+export type WithdrawFromVaultWithEndUserEvmSmartAccountResult = NonNullable<
+  Awaited<ReturnType<typeof withdrawFromVaultWithEndUserEvmSmartAccount>>
 >;
 export type SignSolanaMessageWithEndUserAccountResult = NonNullable<
   Awaited<ReturnType<typeof signSolanaMessageWithEndUserAccount>>

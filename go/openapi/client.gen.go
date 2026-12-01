@@ -280,6 +280,7 @@ const (
 	ErrorTypePaymentSessionAlreadyCanceled           ErrorType = "payment_session_already_canceled"
 	ErrorTypePhoneNumberVerificationExpired          ErrorType = "phone_number_verification_expired"
 	ErrorTypePolicyInUse                             ErrorType = "policy_in_use"
+	ErrorTypePolicyNotApplicable                     ErrorType = "policy_not_applicable"
 	ErrorTypePolicyViolation                         ErrorType = "policy_violation"
 	ErrorTypeRateLimitExceeded                       ErrorType = "rate_limit_exceeded"
 	ErrorTypeRecipientAllowlistPending               ErrorType = "recipient_allowlist_pending"
@@ -369,6 +370,9 @@ const (
 	OnrampTransactionFailed                        EventType = "onramp.transaction.failed"
 	OnrampTransactionSuccess                       EventType = "onramp.transaction.success"
 	OnrampTransactionUpdated                       EventType = "onramp.transaction.updated"
+	PaymentsDepositDestinationsActivated           EventType = "payments.deposit_destinations.activated"
+	PaymentsDepositDestinationsDeactivated         EventType = "payments.deposit_destinations.deactivated"
+	PaymentsDepositDestinationsInitiated           EventType = "payments.deposit_destinations.initiated"
 	PaymentsTransfersCompleted                     EventType = "payments.transfers.completed"
 	PaymentsTransfersExpired                       EventType = "payments.transfers.expired"
 	PaymentsTransfersFailed                        EventType = "payments.transfers.failed"
@@ -534,6 +538,12 @@ const (
 	FiatDepositDestinationTypeFiat FiatDepositDestinationType = "fiat"
 )
 
+// Defines values for FinancialServiceProviderIdentifierType.
+const (
+	Lei        FinancialServiceProviderIdentifierType = "lei"
+	RegistryId FinancialServiceProviderIdentifierType = "registry_id"
+)
+
 // Defines values for IndividualInputEmploymentStatus.
 const (
 	CryptoMiner                         IndividualInputEmploymentStatus = "crypto_miner"
@@ -654,6 +664,7 @@ const (
 // Defines values for IneligibleWalletAuthorizationAddressCode.
 const (
 	IneligibleWalletAuthorizationAddressCodeInsufficientFunds           IneligibleWalletAuthorizationAddressCode = "insufficient_funds"
+	IneligibleWalletAuthorizationAddressCodeOptionUnavailable           IneligibleWalletAuthorizationAddressCode = "option_unavailable"
 	IneligibleWalletAuthorizationAddressCodeSupersededByPreferredOption IneligibleWalletAuthorizationAddressCode = "superseded_by_preferred_option"
 )
 
@@ -869,6 +880,7 @@ const (
 	CARD         OnrampQuotePaymentMethodTypeId = "CARD"
 	CRYPTOWALLET OnrampQuotePaymentMethodTypeId = "CRYPTO_WALLET"
 	FIATWALLET   OnrampQuotePaymentMethodTypeId = "FIAT_WALLET"
+	GOOGLEPAY    OnrampQuotePaymentMethodTypeId = "GOOGLE_PAY"
 	PAYPAL       OnrampQuotePaymentMethodTypeId = "PAYPAL"
 )
 
@@ -892,6 +904,7 @@ const (
 	PaymentNetworkEthereum  PaymentNetwork = "ethereum"
 	PaymentNetworkMonad     PaymentNetwork = "monad"
 	PaymentNetworkOptimism  PaymentNetwork = "optimism"
+	PaymentNetworkPolygon   PaymentNetwork = "polygon"
 	PaymentNetworkSolana    PaymentNetwork = "solana"
 	PaymentNetworkSui       PaymentNetwork = "sui"
 	PaymentNetworkTempo     PaymentNetwork = "tempo"
@@ -958,6 +971,12 @@ const (
 const (
 	PolicyStatusActive PolicyStatus = "active"
 	PolicyStatusPaused PolicyStatus = "paused"
+)
+
+// Defines values for PolicyGroupType.
+const (
+	PolicyGroupTypeEntity  PolicyGroupType = "entity"
+	PolicyGroupTypeProject PolicyGroupType = "project"
 )
 
 // Defines values for PolicySimulationResultReason.
@@ -1460,6 +1479,40 @@ const (
 	TopUpLinkAssetUsdc TopUpLinkAsset = "usdc"
 )
 
+// Defines values for TransferAmountCriterionCurrency.
+const (
+	TransferAmountCriterionCurrencyEur TransferAmountCriterionCurrency = "eur"
+	TransferAmountCriterionCurrencyUsd TransferAmountCriterionCurrency = "usd"
+)
+
+// Defines values for TransferAmountCriterionOperator.
+const (
+	TransferAmountCriterionOperatorEqualEqual       TransferAmountCriterionOperator = "=="
+	TransferAmountCriterionOperatorGreaterThan      TransferAmountCriterionOperator = ">"
+	TransferAmountCriterionOperatorGreaterThanEqual TransferAmountCriterionOperator = ">="
+	TransferAmountCriterionOperatorLessThan         TransferAmountCriterionOperator = "<"
+	TransferAmountCriterionOperatorLessThanEqual    TransferAmountCriterionOperator = "<="
+)
+
+// Defines values for TransferAmountCriterionType.
+const (
+	TransferAmountCriterionTypeTransferAmount TransferAmountCriterionType = "transferAmount"
+)
+
+// Defines values for TransferFailureCode.
+const (
+	TransferFailureCodeCapabilityRejected    TransferFailureCode = "capability_rejected"
+	TransferFailureCodeGenericFailure        TransferFailureCode = "generic_failure"
+	TransferFailureCodeInsufficientBalance   TransferFailureCode = "insufficient_balance"
+	TransferFailureCodeInternalError         TransferFailureCode = "internal_error"
+	TransferFailureCodeProviderError         TransferFailureCode = "provider_error"
+	TransferFailureCodeQuoteValidationFailed TransferFailureCode = "quote_validation_failed"
+	TransferFailureCodeReversed              TransferFailureCode = "reversed"
+	TransferFailureCodeRiskReviewRejected    TransferFailureCode = "risk_review_rejected"
+	TransferFailureCodeTimeout               TransferFailureCode = "timeout"
+	TransferFailureCodeValidationFailed      TransferFailureCode = "validation_failed"
+)
+
 // Defines values for TransferFeeType.
 const (
 	BankFee       TransferFeeType = "bank"
@@ -1472,6 +1525,17 @@ const (
 const (
 	Source TransferRequestAmountType = "source"
 	Target TransferRequestAmountType = "target"
+)
+
+// Defines values for TransferRuleAction.
+const (
+	TransferRuleActionAccept TransferRuleAction = "accept"
+	TransferRuleActionReject TransferRuleAction = "reject"
+)
+
+// Defines values for TransferRuleOperation.
+const (
+	TransferRuleOperationTransfer TransferRuleOperation = "transfer"
 )
 
 // Defines values for TransferStatus.
@@ -1506,6 +1570,13 @@ const (
 	VaultStatusPending VaultStatus = "pending"
 )
 
+// Defines values for WebhookDeliveryAttemptResult.
+const (
+	PermanentFailure WebhookDeliveryAttemptResult = "permanent_failure"
+	RetryableFailure WebhookDeliveryAttemptResult = "retryable_failure"
+	Success          WebhookDeliveryAttemptResult = "success"
+)
+
 // Defines values for WebhookEventResponseStatus.
 const (
 	WebhookEventResponseStatusFailed     WebhookEventResponseStatus = "failed"
@@ -1513,6 +1584,14 @@ const (
 	WebhookEventResponseStatusProcessing WebhookEventResponseStatus = "processing"
 	WebhookEventResponseStatusRetrying   WebhookEventResponseStatus = "retrying"
 	WebhookEventResponseStatusSucceeded  WebhookEventResponseStatus = "succeeded"
+)
+
+// Defines values for WebhookMatchStatus.
+const (
+	Abandoned WebhookMatchStatus = "abandoned"
+	Failed    WebhookMatchStatus = "failed"
+	Retrying  WebhookMatchStatus = "retrying"
+	Succeeded WebhookMatchStatus = "succeeded"
 )
 
 // Defines values for X402V1Network.
@@ -2326,6 +2405,18 @@ type AccountId = string
 // AccountName An optional name for the account. Must be 1-64 characters and can only contain alphanumeric characters, hyphens, and spaces.
 type AccountName = string
 
+// AccountPolicy The policy applied to an account.
+type AccountPolicy struct {
+	// AccountId The ID of the Account, which is a UUID prefixed by the string `account_`.
+	AccountId AccountId `json:"accountId"`
+
+	// AccountPolicyId The ID of an account-scoped policy.
+	AccountPolicyId AccountPolicyId `json:"accountPolicyId"`
+}
+
+// AccountPolicyId The ID of an account-scoped policy.
+type AccountPolicyId = string
+
 // AccountTokenAddressesResponse Response containing token addresses that an account has received.
 type AccountTokenAddressesResponse struct {
 	// AccountAddress The account address that was queried.
@@ -2405,8 +2496,17 @@ type AmountDetail struct {
 
 // AndroidIntegrityPayload Android Play Integrity Standard API payload for verifying a signed challenge.
 type AndroidIntegrityPayload struct {
-	// IntegrityToken Play Integrity token (JWT) obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. The token must have been requested with `requestHash = base64url(SHA256(challenge))`, where `challenge` is the opaque token issued by the [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge) endpoint.
+	// IntegrityToken Play Integrity token obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. Request the token with `requestHash` set to the challenge string returned by [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge). Pass that string through unchanged. Do not hash it.
 	IntegrityToken string `json:"integrityToken"`
+}
+
+// AppliedAccountPolicy The policy applied to an account, if any. `accountPolicyId` is omitted when no policy is applied.
+type AppliedAccountPolicy struct {
+	// AccountId The ID of the Account, which is a UUID prefixed by the string `account_`.
+	AccountId AccountId `json:"accountId"`
+
+	// AccountPolicyId The ID of an account-scoped policy.
+	AccountPolicyId *AccountPolicyId `json:"accountPolicyId,omitempty"`
 }
 
 // Approval An attempt to attach a funding source to a mandate and make it usable. A successful approval sets the mandate's `source` and moves the mandate to `approval_succeeded`; a failed one moves the mandate to `approval_failed` and can be retried by submitting a new approval. A mandate holds at most one active source, so at most one approval ever succeeds. The network transactions that grant the spending allowance are on `onchainTransactions`.
@@ -2474,7 +2574,7 @@ type ApprovalStatus string
 
 // ApyMetrics The trailing 30-day net APY of a lend resource, along with the timestamp of observation.
 type ApyMetrics struct {
-	// ApyBps The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.
+	// ApyBps The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.
 	ApyBps *int `json:"apyBps,omitempty"`
 
 	// ApyUpdatedAt The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present.
@@ -3434,7 +3534,7 @@ type CreateRefundRequest struct {
 	// Reason The reason for the refund.
 	Reason *string `json:"reason,omitempty"`
 
-	// Source The source from which to fund the refund. Can be a CDP account or an onchain address.
+	// Source The source from which to fund the refund. Can be a CDP account, an onchain address, or a Coinbase retail account.
 	Source RefundSource `json:"source"`
 }
 
@@ -3647,6 +3747,33 @@ type Customer struct {
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 }
 
+// CustomerAddress defines model for CustomerAddress.
+type CustomerAddress struct {
+	// City City or locality. At most 40 characters.
+	City *interface{} `json:"city,omitempty"`
+
+	// CountryCode ISO 3166-1 alpha-2 country code. Only US addresses
+	// are currently supported.
+	CountryCode *interface{} `json:"countryCode,omitempty"`
+
+	// Line1 Number and street. At most 35 characters. Abbreviate a long
+	// street with a postal suffix (`St`, `Ave`, `Blvd`, `Rd`) and
+	// drop periods so the unit number still fits.
+	Line1 *interface{} `json:"line1,omitempty"`
+
+	// Line2 Apartment, suite, or other secondary line. At most 35
+	// characters. Abbreviate the same way as `line1`. Omit this
+	// field when there is no second line.
+	Line2 *interface{} `json:"line2,omitempty"`
+
+	// PostCode Postal or ZIP code. At most 16 characters.
+	PostCode *interface{} `json:"postCode,omitempty"`
+
+	// State Two-letter US state or territory code (`CA`, `DC`, `PR`),
+	// without a country prefix.
+	State *interface{} `json:"state,omitempty"`
+}
+
 // CustomerDisplay Merchant-provided display data shown to the payer during checkout. All fields are informational only — stored and returned as-is, with no effect on payment processing, settlement, or validation.
 type CustomerDisplay struct {
 	// DisplayAmount The amount to present to the payer, which may differ from the authoritative settlement amount and asset. Commonly used when the payer's local currency differs from the settlement currency (e.g., charging in USD but displaying the equivalent in CAD). Stored and returned as-is — no cross-validation is performed against the authoritative `amount` and `asset`. Both `amount` and `currency` must be provided together.
@@ -3831,7 +3958,7 @@ type DepositToVaultBaseRequest struct {
 // DepositToVaultWithEvmAccountRequest defines model for DepositToVaultWithEvmAccountRequest.
 type DepositToVaultWithEvmAccountRequest struct {
 	// Amount The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
-	Amount VaultDepositAmount `json:"amount"`
+	Amount *VaultDepositAmount `json:"amount,omitempty"`
 
 	// MaxSlippageBps The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. The deposit reverts if the vault's share price moves beyond this bound. A guard of 100 bps (i.e. 1%) is applied when omitted.
 	MaxSlippageBps *VaultDepositMaxSlippageBps `json:"maxSlippageBps,omitempty"`
@@ -3840,13 +3967,13 @@ type DepositToVaultWithEvmAccountRequest struct {
 	Receiver *VaultDepositReceiver `json:"receiver,omitempty"`
 
 	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
-	VaultId VaultId `json:"vaultId"`
+	VaultId *VaultId `json:"vaultId,omitempty"`
 }
 
 // DepositToVaultWithEvmSmartAccountRequest defines model for DepositToVaultWithEvmSmartAccountRequest.
 type DepositToVaultWithEvmSmartAccountRequest struct {
 	// Amount The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
-	Amount VaultDepositAmount `json:"amount"`
+	Amount *VaultDepositAmount `json:"amount,omitempty"`
 
 	// PaymasterContext The ERC-7677 `context` object forwarded to the paymaster service as part of the `paymasterService` capability. The fields in this object are defined by the paymaster service provider; CDP forwards them to the paymaster unchanged. This field is only valid when a paymaster is configured for the request. Providing `paymasterContext` without a paymaster configured results in an `invalid_request` error.
 	PaymasterContext *PaymasterContext `json:"paymasterContext,omitempty"`
@@ -3861,7 +3988,7 @@ type DepositToVaultWithEvmSmartAccountRequest struct {
 	UseCdpPaymaster *VaultDepositUseCdpPaymaster `json:"useCdpPaymaster,omitempty"`
 
 	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
-	VaultId VaultId `json:"vaultId"`
+	VaultId *VaultId `json:"vaultId,omitempty"`
 }
 
 // DepositTravelRuleBeneficiary Beneficiary information for a deposit travel rule submission.
@@ -3872,6 +3999,9 @@ type DepositTravelRuleBeneficiary struct {
 
 // DepositTravelRuleOriginator Originator information for a deposit travel rule submission.
 type DepositTravelRuleOriginator struct {
+	// AccountNumber The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+	AccountNumber *string `json:"accountNumber,omitempty"`
+
 	// Address A physical address with standard address components including street, city, state/province, postal code, and country.
 	Address *PhysicalAddress `json:"address,omitempty"`
 
@@ -3879,7 +4009,16 @@ type DepositTravelRuleOriginator struct {
 	DateOfBirth *DateOfBirth `json:"dateOfBirth,omitempty"`
 
 	// FinancialInstitution Name of the financial institution.
+	//
+	// > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+	// > for backward compatibility; no removal date has been announced. Replacement:
+	// > `financialServiceProvider.name` with `identifier.type: registry_id`. Do not
+	// > send both fields for the same party.
+	// Deprecated:
 	FinancialInstitution *string `json:"financialInstitution,omitempty"`
+
+	// FinancialServiceProvider Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions.
+	FinancialServiceProvider *FinancialServiceProvider `json:"financialServiceProvider,omitempty"`
 
 	// Name Full name of the originator.
 	Name *string `json:"name,omitempty"`
@@ -3887,7 +4026,17 @@ type DepositTravelRuleOriginator struct {
 	// PersonalId Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier).
 	PersonalId *string `json:"personalId,omitempty"`
 
-	// VirtualAssetServiceProvider Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.
+	// VirtualAssetServiceProvider Information about the Virtual Asset Service Provider (VASP) for a deposit
+	// travel rule submission.
+	//
+	// > **Deprecation Notice:** Superseded by
+	// > `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward
+	// > compatibility; no removal date has been announced. The deposit originator
+	// > accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The
+	// > legacy `identifier` string is passed through unchanged and is not a substitute
+	// > for a registry ID. Do not send this field and `financialServiceProvider` for the
+	// > same party.
+	// Deprecated:
 	VirtualAssetServiceProvider *DepositTravelRuleVasp `json:"virtualAssetServiceProvider,omitempty"`
 
 	// WalletType The type of the originator's wallet.
@@ -3922,7 +4071,8 @@ type DepositTravelRuleRequest struct {
 	// When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
 	// - The originator's (i.e. your end customer's) name
 	// - The originator's address
-	// - Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+	// - The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+	// - The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
 	//
 	// In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
 	IsIntermediary *IsIntermediary `json:"isIntermediary,omitempty"`
@@ -3946,9 +4096,18 @@ type DepositTravelRuleResponse struct {
 	Status TravelRuleStatus `json:"status"`
 }
 
-// DepositTravelRuleVasp Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.
+// DepositTravelRuleVasp Information about the Virtual Asset Service Provider (VASP) for a deposit
+// travel rule submission.
+//
+// > **Deprecation Notice:** Superseded by
+// > `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward
+// > compatibility; no removal date has been announced. The deposit originator
+// > accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The
+// > legacy `identifier` string is passed through unchanged and is not a substitute
+// > for a registry ID. Do not send this field and `financialServiceProvider` for the
+// > same party.
 type DepositTravelRuleVasp struct {
-	// Identifier The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).
+	// Identifier Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.
 	Identifier *string `json:"identifier,omitempty"`
 
 	// Name The name of the Virtual Asset Service Provider (VASP).
@@ -3957,6 +4116,17 @@ type DepositTravelRuleVasp struct {
 
 // Description A human-readable description.
 type Description = string
+
+// DestinationTag The destination tag of the onchain address. Destination tags are used by certain networks
+// (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
+// The tag ensures funds are credited to the correct account within the shared address.
+//
+// Examples by network:
+// - XRP/Ripple: Numeric values like "1234567890" or "123456"
+// - Stellar (XLM): Memos which can be text, ID, or hash format
+//
+// Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+type DestinationTag = string
 
 // DeveloperJWTAuthentication Information about an end user who authenticates using a JWT issued by the developer.
 type DeveloperJWTAuthentication struct {
@@ -4239,6 +4409,24 @@ type EndUserSolanaAccount struct {
 	ExportedAt *time.Time `json:"exportedAt"`
 }
 
+// EoaVaultDepositRequest defines model for EoaVaultDepositRequest.
+type EoaVaultDepositRequest struct {
+	// Amount The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
+	Amount *VaultDepositAmount `json:"amount,omitempty"`
+
+	// MaxSlippageBps The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. The deposit reverts if the vault's share price moves beyond this bound. A guard of 100 bps (i.e. 1%) is applied when omitted.
+	MaxSlippageBps *VaultDepositMaxSlippageBps `json:"maxSlippageBps,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the minted vault shares. Defaults to the depositing account given in the path.
+	Receiver *VaultDepositReceiver `json:"receiver,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId *VaultId `json:"vaultId,omitempty"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+}
+
 // EoaVaultDepositResponse The result of a vault deposit from an EOA after broadcast.
 type EoaVaultDepositResponse struct {
 	// TransactionHash The hash of the broadcast deposit transaction, as a 0x-prefixed hex string.
@@ -4258,6 +4446,27 @@ type EoaVaultRedeemFeesRequest struct {
 type EoaVaultRedeemFeesResponse struct {
 	// TransactionHash The hash of the broadcast fee redemption transaction, as a 0x-prefixed hex string.
 	TransactionHash string `json:"transactionHash"`
+}
+
+// EoaVaultWithdrawRequest defines model for EoaVaultWithdrawRequest.
+type EoaVaultWithdrawRequest struct {
+	// Amount The amount of the vault's underlying asset to withdraw, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC). Cannot be used when `withdrawAll` is `true`.
+	Amount *VaultWithdrawAmount `json:"amount,omitempty"`
+
+	// MaxSlippageBps The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
+	MaxSlippageBps *VaultWithdrawMaxSlippageBps `json:"maxSlippageBps,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the withdrawn underlying asset. Defaults to the withdrawing account given in the path.
+	Receiver *VaultWithdrawReceiver `json:"receiver,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId VaultId `json:"vaultId"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+
+	// WithdrawAll Whether to withdraw the account's entire position in the vault. When true, every vault share held by the account is redeemed for the underlying asset (e.g. USDC). Cannot be `true` when `amount` is set.
+	WithdrawAll *VaultWithdrawAll `json:"withdrawAll,omitempty"`
 }
 
 // EoaVaultWithdrawResponse The result of a vault withdrawal from an EOA after broadcast.
@@ -4731,21 +4940,21 @@ type EvmUserOperationNetwork string
 // ExternalReferenceId A merchant-provided internal identifier for a resource from the merchant's own system—not visible to the payer. It must not contain personally identifiable information (PII) or payment credentials.
 type ExternalReferenceId = string
 
-// FedwireDepositSource The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.
+// FedwireDepositSource The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.
 type FedwireDepositSource struct {
-	// AccountNumber The originator's bank account number. Masked on webhook payloads.
+	// AccountNumber The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
 	AccountNumber string `json:"accountNumber"`
 
 	// Currency The fiat currency of the Fedwire deposit (e.g., `usd`).
 	Currency Asset `json:"currency"`
 
-	// Omad The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.
+	// Omad The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.
 	Omad string `json:"omad"`
 
-	// OriginatorName The name of the originator. Masked on webhook payloads.
+	// OriginatorName The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
 	OriginatorName string `json:"originatorName"`
 
-	// OriginatorToBeneficiary The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.
+	// OriginatorToBeneficiary The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.
 	OriginatorToBeneficiary *[]string `json:"originatorToBeneficiary,omitempty"`
 }
 
@@ -4766,7 +4975,7 @@ type FedwireDetails struct {
 
 // FedwirePaymentMethod defines model for FedwirePaymentMethod.
 type FedwirePaymentMethod struct {
-	// Active Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+	// Active Whether the payment method is active and can be used in transfers.
 	Active bool `json:"active"`
 
 	// CreatedAt The timestamp when the payment method was created.
@@ -4823,6 +5032,30 @@ type FiatDepositDestination struct {
 
 // FiatDepositDestinationType The type of deposit destination.
 type FiatDepositDestinationType string
+
+// FinancialServiceProvider A financial service provider associated with a travel rule party: the institution that holds the party's account and moves funds on their behalf. Use this instead of the deprecated `financialInstitution` and `virtualAssetServiceProvider` inputs.
+type FinancialServiceProvider struct {
+	// Address A physical address with standard address components including street, city, state/province, postal code, and country.
+	Address *PhysicalAddress `json:"address,omitempty"`
+
+	// Identifier Identifier for a financial service provider. The scheme in `type` determines how `value` is interpreted and validated.
+	Identifier *FinancialServiceProviderIdentifier `json:"identifier,omitempty"`
+
+	// Name Display name of the financial service provider.
+	Name *string `json:"name,omitempty"`
+}
+
+// FinancialServiceProviderIdentifier Identifier for a financial service provider. The scheme in `type` determines how `value` is interpreted and validated.
+type FinancialServiceProviderIdentifier struct {
+	// Type The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.
+	Type FinancialServiceProviderIdentifierType `json:"type"`
+
+	// Value The identifier value, in the scheme declared by `type`: a UUID for `registry_id`, or a 20-character ISO 17442 LEI for `lei`.
+	Value string `json:"value"`
+}
+
+// FinancialServiceProviderIdentifierType The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.
+type FinancialServiceProviderIdentifierType string
 
 // GetSwapPriceResponse defines model for GetSwapPriceResponse.
 type GetSwapPriceResponse struct {
@@ -4958,27 +5191,10 @@ type Individual struct {
 type IndividualInput struct {
 	// Address Primary residential address. Only US addresses are currently
 	// supported. Non-US `countryCode` values are rejected with a 400.
-	Address *struct {
-		// City City or locality.
-		City *string `json:"city,omitempty"`
-
-		// CountryCode ISO 3166-1 alpha-2 country code. Only US addresses
-		// are currently supported.
-		CountryCode *interface{} `json:"countryCode,omitempty"`
-
-		// Line1 Primary street address.
-		Line1 *string `json:"line1,omitempty"`
-
-		// Line2 Secondary address information.
-		Line2 *string `json:"line2,omitempty"`
-
-		// PostCode Postal or ZIP code.
-		PostCode *string `json:"postCode,omitempty"`
-
-		// State Two-letter US state or territory code (`CA`, `DC`, `PR`),
-		// without a country prefix.
-		State *string `json:"state,omitempty"`
-	} `json:"address,omitempty"`
+	// `line1` and `line2` are each at most 35 characters, `city` at
+	// most 40, and `postCode` at most 16. Abbreviate a long street
+	// as described on `CustomerAddress`.
+	Address *CustomerAddress `json:"address,omitempty"`
 
 	// Citizenship ISO 3166-1 alpha-2 country code representing the customer's citizenship.
 	Citizenship *CountryCode `json:"citizenship,omitempty"`
@@ -5004,13 +5220,13 @@ type IndividualInput struct {
 	// - `1_5m_plus`: $1.5M+
 	ExpectedVolume *IndividualInputExpectedVolume `json:"expectedVolume,omitempty"`
 
-	// FirstName First name (given name).
+	// FirstName First name (given name). At most 60 characters.
 	FirstName *string `json:"firstName,omitempty"`
 
 	// FullSsn Full Social Security Number (US only).
 	FullSsn *string `json:"fullSsn,omitempty"`
 
-	// LastName Last name (family name/surname).
+	// LastName Last name (family name/surname). At most 60 characters.
 	LastName *string `json:"lastName,omitempty"`
 
 	// Occupation Industry or occupation.
@@ -5062,7 +5278,7 @@ type IneligibleWalletAuthorizationAddress struct {
 	// Code A machine-readable code indicating why this address has no eligible authorization option. The enum is closed — any value the server returns must be listed below. Adding a new code is a deliberate, coordinated API change; clients receiving an undocumented value should treat it as a server violating the spec.
 	Code IneligibleWalletAuthorizationAddressCode `json:"code"`
 
-	// FundsRequired The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array.
+	// FundsRequired The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. Absent for every other `code`. For `option_unavailable` the address already holds enough funds. For `superseded_by_preferred_option` another option was preferred.
 	FundsRequired *[]WalletAuthorizationFundsRequirement `json:"fundsRequired,omitempty"`
 
 	// Message A human-readable, English-language description of why this address has no eligible authorization option. Suitable for surfacing in product UIs — does not contain personally identifiable information or internal infrastructure details. Clients that need localized strings should dispatch on `code` and provide their own translations.
@@ -5182,7 +5398,8 @@ type IosBundleId = string
 // When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
 // - The originator's (i.e. your end customer's) name
 // - The originator's address
-// - Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+// - The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+// - The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
 //
 // In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
 type IsIntermediary = bool
@@ -5624,7 +5841,9 @@ type OnchainAddress struct {
 	// - XRP address: rhccc5p23aKiCGFcEqqnjEfLRZ6xEvfy3s
 	Address BlockchainAddress `json:"address"`
 
-	// Asset Asset symbol of the payment received by the recipient. Supported values are `usdc` and `eurc`.
+	// Asset Asset symbol of the payment received by the recipient.
+	//
+	// - Supported: `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`.
 	Asset Asset `json:"asset"`
 
 	// DestinationTag The destination tag of the onchain address. Destination tags are used by certain networks
@@ -5636,7 +5855,7 @@ type OnchainAddress struct {
 	// - Stellar (XLM): Memos which can be text, ID, or hash format
 	//
 	// Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
-	DestinationTag *string `json:"destinationTag,omitempty"`
+	DestinationTag *DestinationTag `json:"destinationTag,omitempty"`
 
 	// Network The blockchain network for crypto payments, transfers, and deposit destinations.
 	Network PaymentNetwork `json:"network"`
@@ -5860,7 +6079,7 @@ type OnrampMobileChallenge struct {
 	//
 	// **iOS**: pass this value directly to `DCAppAttestService.generateAssertion(keyId, clientDataHash: SHA256(challenge))`.
 	//
-	// **Android**: compute `requestHash = base64url(SHA256(challenge))` and pass it to `StandardIntegrityManager.requestToken(requestHash)`.
+	// **Android**: pass this value unchanged as `requestHash` to `StandardIntegrityManager.requestToken(requestHash)`. Do not hash it.
 	Challenge OnrampMobileChallengeToken `json:"challenge"`
 
 	// ExpiresAt The time at which the challenge expires. Challenges are short-lived; submit the attestation to [Create Onramp Mobile Session](#operation/createOnrampMobileSession) before this time or request a new challenge.
@@ -6160,7 +6379,7 @@ type PaymentMethod struct {
 
 // PaymentMethodBase Common properties shared by all payment method types.
 type PaymentMethodBase struct {
-	// Active Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+	// Active Whether the payment method is active and can be used in transfers.
 	Active bool `json:"active"`
 
 	// CreatedAt The timestamp when the payment method was created.
@@ -6451,6 +6670,9 @@ type PolicyCriterionObservation struct {
 	union json.RawMessage
 }
 
+// PolicyGroupType Whether policy operations use the entity ID or the project ID from the caller's credential.
+type PolicyGroupType string
+
 // PolicyRules A list of rules that comprise the policy. Each policy is limited to 100 rules and a total serialized size of 8 MiB.
 type PolicyRules = []Rule
 
@@ -6643,7 +6865,7 @@ type Refund struct {
 	// RefundId The unique identifier of the refund.
 	RefundId *RefundId `json:"refundId,omitempty"`
 
-	// Source The source from which the refund is funded. Can be a CDP account or an onchain address.
+	// Source The source from which the refund is funded. Can be a CDP account, an onchain address, or a Coinbase retail account.
 	Source *RefundSource `json:"source,omitempty"`
 
 	// Status The current status of the refund.
@@ -6653,10 +6875,19 @@ type Refund struct {
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
 }
 
+// RefundCoinbase The merchant's Coinbase retail account the refund is paid from, identified by `coinbaseUserId`.
+type RefundCoinbase struct {
+	// Asset The asset to refund. Currently only `usdc` is supported.
+	Asset Asset `json:"asset"`
+
+	// CoinbaseUserId The unique identifier of the Coinbase retail account.
+	CoinbaseUserId string `json:"coinbaseUserId"`
+}
+
 // RefundId The ID of the refund, a UUID prefixed by `refund_`.
 type RefundId = string
 
-// RefundSource The source from which a refund is funded.
+// RefundSource The source from which a refund is funded: a CDP account (`accountId`), an onchain address (`address`), or a Coinbase retail account (`coinbaseUserId`).
 type RefundSource struct {
 	union json.RawMessage
 }
@@ -6702,6 +6933,14 @@ type Requirement struct {
 	// Submit each `form` back via `taxAttestations[].form` on
 	// `Update Customer` (or `Create Customer`) together with the other
 	// fields required for that form to clear the requirement.
+	//
+	// A recorded form stays valid while the name and taxpayer identification
+	// number it certified stay the same. Changing `firstName`, `lastName`,
+	// or `fullSsn` afterwards voids it: this requirement returns as `due`
+	// with the form listed again and the capabilities in `impact[]` move
+	// back to `pending` until a new attestation for that form is recorded.
+	// Sending the new attestation in the same update as the change keeps
+	// the capabilities active.
 	TaxForms *[]TaxForm `json:"taxForms,omitempty"`
 
 	// TosVersions Required Terms of Service versions the Customer has not yet
@@ -7251,7 +7490,7 @@ type SepaDetails struct {
 
 // SepaPaymentMethod defines model for SepaPaymentMethod.
 type SepaPaymentMethod struct {
-	// Active Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+	// Active Whether the payment method is active and can be used in transfers.
 	Active bool `json:"active"`
 
 	// CreatedAt The timestamp when the payment method was created.
@@ -7817,6 +8056,30 @@ type SiweAuthentication struct {
 // SiweAuthenticationType The type of authentication information.
 type SiweAuthenticationType string
 
+// SmartAccountVaultDepositRequest defines model for SmartAccountVaultDepositRequest.
+type SmartAccountVaultDepositRequest struct {
+	// Amount The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
+	Amount *VaultDepositAmount `json:"amount,omitempty"`
+
+	// PaymasterContext The ERC-7677 `context` object forwarded to the paymaster service as part of the `paymasterService` capability. The fields in this object are defined by the paymaster service provider; CDP forwards them to the paymaster unchanged. This field is only valid when a paymaster is configured for the request. Providing `paymasterContext` without a paymaster configured results in an `invalid_request` error.
+	PaymasterContext *PaymasterContext `json:"paymasterContext,omitempty"`
+
+	// PaymasterUrl Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
+	PaymasterUrl *VaultDepositPaymasterUrl `json:"paymasterUrl,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the minted vault shares. Defaults to the depositing account given in the path.
+	Receiver *VaultDepositReceiver `json:"receiver,omitempty"`
+
+	// UseCdpPaymaster Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to deposit without holding native gas tokens. Cannot be used together with `paymasterUrl`.
+	UseCdpPaymaster *VaultDepositUseCdpPaymaster `json:"useCdpPaymaster,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId *VaultId `json:"vaultId,omitempty"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+}
+
 // SmartAccountVaultDepositResponse The result of a vault deposit from an EVM Smart Account after broadcast.
 type SmartAccountVaultDepositResponse struct {
 	// UserOpHash The hash of the user operation executing the deposit, as a 0x-prefixed hex string.
@@ -7845,6 +8108,36 @@ type SmartAccountVaultRedeemFeesRequest struct {
 type SmartAccountVaultRedeemFeesResponse struct {
 	// UserOpHash The hash of the user operation executing the fee redemption, as a 0x-prefixed hex string. Poll `getUserOperation` for the operation's status.
 	UserOpHash string `json:"userOpHash"`
+}
+
+// SmartAccountVaultWithdrawRequest defines model for SmartAccountVaultWithdrawRequest.
+type SmartAccountVaultWithdrawRequest struct {
+	// Amount The amount of the vault's underlying asset to withdraw, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC). Cannot be used when `withdrawAll` is `true`.
+	Amount *VaultWithdrawAmount `json:"amount,omitempty"`
+
+	// MaxSlippageBps The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
+	MaxSlippageBps *VaultWithdrawMaxSlippageBps `json:"maxSlippageBps,omitempty"`
+
+	// PaymasterContext The ERC-7677 `context` object forwarded to the paymaster service as part of the `paymasterService` capability. The fields in this object are defined by the paymaster service provider; CDP forwards them to the paymaster unchanged. This field is only valid when a paymaster is configured for the request. Providing `paymasterContext` without a paymaster configured results in an `invalid_request` error.
+	PaymasterContext *PaymasterContext `json:"paymasterContext,omitempty"`
+
+	// PaymasterUrl Optional custom Paymaster URL to use for gas sponsorship. This allows you to use your own Paymaster service instead of CDP's Paymaster. Cannot be used together with `useCdpPaymaster`.
+	PaymasterUrl *VaultWithdrawPaymasterUrl `json:"paymasterUrl,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the withdrawn underlying asset. Defaults to the withdrawing account given in the path.
+	Receiver *VaultWithdrawReceiver `json:"receiver,omitempty"`
+
+	// UseCdpPaymaster Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to withdraw without holding native gas tokens. Cannot be used together with `paymasterUrl`.
+	UseCdpPaymaster *VaultWithdrawUseCdpPaymaster `json:"useCdpPaymaster,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId VaultId `json:"vaultId"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+
+	// WithdrawAll Whether to withdraw the account's entire position in the vault. When true, every vault share held by the account is redeemed for the underlying asset (e.g. USDC). Cannot be `true` when `amount` is set.
+	WithdrawAll *VaultWithdrawAll `json:"withdrawAll,omitempty"`
 }
 
 // SmartAccountVaultWithdrawResponse The result of a vault withdrawal from an EVM Smart Account after broadcast.
@@ -8296,7 +8589,7 @@ type SwiftDetails struct {
 
 // SwiftPaymentMethod defines model for SwiftPaymentMethod.
 type SwiftPaymentMethod struct {
-	// Active Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+	// Active Whether the payment method is active and can be used in transfers.
 	Active bool `json:"active"`
 
 	// CreatedAt The timestamp when the payment method was created.
@@ -8323,6 +8616,12 @@ type SwiftPaymentMethodPaymentRail string
 // (returned on `Get Customer`, `Create Customer`, and `Update Customer`
 // whenever a `taxAttestation` requirement is unsatisfied). The `form` field
 // selects the variant and determines which additional fields are required.
+//
+// An attestation certifies the customer's name and taxpayer identification
+// number as they are at submission. If `firstName`, `lastName`, or `fullSsn`
+// changes later, the attestation is voided and the `taxAttestation`
+// requirement returns until a new one for the same `form` is submitted;
+// include it in the same update as the change to avoid an interruption.
 type TaxAttestation struct {
 	union json.RawMessage
 }
@@ -8571,6 +8870,9 @@ type Transfer struct {
 	// ExpiresAt The date and time when this transfer will expire if not executed. Only present for `quoted` status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false.
 	ExpiresAt *time.Time `json:"expiresAt,omitempty"`
 
+	// FailureDetails Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling.
+	FailureDetails *TransferFailureDetails `json:"failureDetails,omitempty"`
+
 	// FailureReason The reason for failure, if the transfer failed. Only present when status is `failed`.
 	FailureReason *string `json:"failureReason,omitempty"`
 
@@ -8614,6 +8916,38 @@ type Transfer struct {
 
 	// UpdatedAt The date and time the transfer was last updated. Required when validateOnly is false.
 	UpdatedAt *time.Time `json:"updatedAt,omitempty"`
+}
+
+// TransferAmountCriterion A schema for specifying a criterion for the amount of a custodial transfer in a given currency. The criterion compares the larger of the transfer's quoted legs whose asset belongs to the specified currency, so fees and spread cannot shrink the compared amount. `usd` covers `usd` and `usdc`. `eur` covers `eur` and `eurc`. A custom stablecoin needs no criterion of its own. Its amount counts toward the currency that backs it, so a criterion with `currency: usd` also applies to a custom stablecoin backed by USD. Each covered asset counts 1:1 toward its currency. Legs in other currencies are never converted at an exchange rate. A transfer with no leg in the specified currency does not match.
+type TransferAmountCriterion struct {
+	// Amount The amount, as a decimal string in standard units of `currency` (e.g., "10000.00" for 10,000 USD), that the transfer's eligible leg should be compared to.
+	Amount NonNegativeDecimal `json:"amount"`
+
+	// Currency The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.
+	Currency TransferAmountCriterionCurrency `json:"currency"`
+
+	// Operator The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.
+	Operator TransferAmountCriterionOperator `json:"operator"`
+
+	// Type The type of criterion to use. This should be `transferAmount`.
+	Type TransferAmountCriterionType `json:"type"`
+}
+
+// TransferAmountCriterionCurrency The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.
+type TransferAmountCriterionCurrency string
+
+// TransferAmountCriterionOperator The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.
+type TransferAmountCriterionOperator string
+
+// TransferAmountCriterionType The type of criterion to use. This should be `transferAmount`.
+type TransferAmountCriterionType string
+
+// TransferCriteria A set of criteria that must all match for the transfer rule to apply. The `evmAddress`, `evmNetwork`, `solAddress`, and `solNetwork` criteria apply only to onchain transfer targets. The `transferAmount` criterion applies to every transfer target.
+type TransferCriteria = []TransferCriteria_Item
+
+// TransferCriteria_Item defines model for TransferCriteria.Item.
+type TransferCriteria_Item struct {
+	union json.RawMessage
 }
 
 // TransferDetails Additional details about the transfer. For example, if the transfer was sent to a deposit destination, the information about that destination will be included in this field.
@@ -8682,6 +9016,21 @@ type TransferExchangeRate struct {
 	TargetAsset Asset `json:"targetAsset"`
 }
 
+// TransferFailureCode A stable, machine-readable code indicating why the transfer reached the terminal `failed` state. New values may be added over time, so clients should tolerate an unrecognized value by falling back to `failureMessage`. See the [failures reference](https://docs.cdp.coinbase.com/api-reference/v2/failures#transfers) for per-code detail, including retry guidance.
+type TransferFailureCode string
+
+// TransferFailureDetails Structured, machine-readable information about why a transfer failed. Always present when `status` is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise.
+type TransferFailureDetails struct {
+	// FailureCode A stable, machine-readable code indicating why the transfer reached the terminal `failed` state. New values may be added over time, so clients should tolerate an unrecognized value by falling back to `failureMessage`. See the [failures reference](https://docs.cdp.coinbase.com/api-reference/v2/failures#transfers) for per-code detail, including retry guidance.
+	FailureCode TransferFailureCode `json:"failureCode"`
+
+	// FailureLink A link to documentation with detail on this `failureCode`, including cause, resolution steps, and retry guidance.
+	FailureLink Url `json:"failureLink"`
+
+	// FailureMessage A human-readable description of why the transfer failed.
+	FailureMessage string `json:"failureMessage"`
+}
+
 // TransferFee A single fee for a transfer.
 type TransferFee struct {
 	// Amount The amount of the fee in units of the asset specified by `asset`.
@@ -8719,7 +9068,7 @@ type TransferRequest struct {
 	// - `source`: The transfer `target` receives the value specified in `amount`, minus any fees.
 	AmountType *TransferRequestAmountType `json:"amountType,omitempty"`
 
-	// Asset The symbol of the asset for the amount. This must be one of the assets of the source or target.
+	// Asset The symbol of the asset for the amount. It must match the asset of the source when `amountType` is `source` (the default), or the asset of the target when `amountType` is `target`.
 	Asset Asset `json:"asset"`
 
 	// Execute Whether to immediately execute the transfer. If false, the transfer will be created in quoted status and must be executed manually via the /execute endpoint.
@@ -8746,6 +9095,24 @@ type TransferRequest struct {
 // - `target`: The transfer `target` receives the exact value specified in `amount`. Fees are added to the amount taken from the transfer `source`.
 // - `source`: The transfer `target` receives the value specified in `amount`, minus any fees.
 type TransferRequestAmountType string
+
+// TransferRule defines model for TransferRule.
+type TransferRule struct {
+	// Action Whether matching the rule rejects or accepts the transfer.
+	Action TransferRuleAction `json:"action"`
+
+	// Criteria A set of criteria that must all match for the transfer rule to apply. The `evmAddress`, `evmNetwork`, `solAddress`, and `solNetwork` criteria apply only to onchain transfer targets. The `transferAmount` criterion applies to every transfer target.
+	Criteria TransferCriteria `json:"criteria"`
+
+	// Operation The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.
+	Operation TransferRuleOperation `json:"operation"`
+}
+
+// TransferRuleAction Whether matching the rule rejects or accepts the transfer.
+type TransferRuleAction string
+
+// TransferRuleOperation The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.
+type TransferRuleOperation string
 
 // TransferSource The source of the transfer.
 type TransferSource struct {
@@ -8785,7 +9152,8 @@ type TravelRule struct {
 	// When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
 	// - The originator's (i.e. your end customer's) name
 	// - The originator's address
-	// - Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+	// - The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+	// - The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
 	//
 	// In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
 	IsIntermediary *IsIntermediary `json:"isIntermediary,omitempty"`
@@ -8803,7 +9171,17 @@ type TravelRuleBeneficiary struct {
 	Address *PhysicalAddress `json:"address,omitempty"`
 
 	// FinancialInstitution Name of the financial institution.
+	//
+	// > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+	// > for backward compatibility; no removal date has been announced. Replacement:
+	// > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+	// > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+	// > Do not send both fields for the same party.
+	// Deprecated:
 	FinancialInstitution *string `json:"financialInstitution,omitempty"`
+
+	// FinancialServiceProvider Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+	FinancialServiceProvider *FinancialServiceProvider `json:"financialServiceProvider,omitempty"`
 
 	// Name Full name of the party.
 	Name *string `json:"name,omitempty"`
@@ -8817,6 +9195,9 @@ type TravelRuleBeneficiaryWalletType string
 
 // TravelRuleOriginator defines model for TravelRuleOriginator.
 type TravelRuleOriginator struct {
+	// AccountNumber The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+	AccountNumber *string `json:"accountNumber,omitempty"`
+
 	// Address A physical address with standard address components including street, city, state/province, postal code, and country.
 	Address *PhysicalAddress `json:"address,omitempty"`
 
@@ -8824,7 +9205,17 @@ type TravelRuleOriginator struct {
 	DateOfBirth *DateOfBirth `json:"dateOfBirth,omitempty"`
 
 	// FinancialInstitution Name of the financial institution.
+	//
+	// > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+	// > for backward compatibility; no removal date has been announced. Replacement:
+	// > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+	// > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+	// > Do not send both fields for the same party.
+	// Deprecated:
 	FinancialInstitution *string `json:"financialInstitution,omitempty"`
+
+	// FinancialServiceProvider Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+	FinancialServiceProvider *FinancialServiceProvider `json:"financialServiceProvider,omitempty"`
 
 	// Name Full name of the party.
 	Name *string `json:"name,omitempty"`
@@ -8832,12 +9223,23 @@ type TravelRuleOriginator struct {
 	// PersonalId Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier).
 	PersonalId *string `json:"personalId,omitempty"`
 
-	// VirtualAssetServiceProvider Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+	// VirtualAssetServiceProvider Information about the originating Virtual Asset Service Provider (VASP) that
+	// handles cryptocurrency or other virtual assets on behalf of customers.
+	//
+	// > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+	// > for backward compatibility; no removal date has been announced. Replacement:
+	// > `financialServiceProvider` with the same `name` and `address` and a typed
+	// > `identifier`. This party, the intermediary send originator, accepts
+	// > `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+	// > string is passed through unchanged and is not converted into a typed
+	// > identifier. Do not send this field and `financialServiceProvider` for the
+	// > same party.
+	// Deprecated:
 	VirtualAssetServiceProvider *struct {
 		// Address A physical address with standard address components including street, city, state/province, postal code, and country.
 		Address *PhysicalAddress `json:"address,omitempty"`
 
-		// Identifier The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).
+		// Identifier Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.
 		Identifier *string `json:"identifier,omitempty"`
 
 		// Name The name of the originating Virtual Asset Service Provider (VASP).
@@ -8851,7 +9253,17 @@ type TravelRuleParty struct {
 	Address *PhysicalAddress `json:"address,omitempty"`
 
 	// FinancialInstitution Name of the financial institution.
+	//
+	// > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+	// > for backward compatibility; no removal date has been announced. Replacement:
+	// > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+	// > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+	// > Do not send both fields for the same party.
+	// Deprecated:
 	FinancialInstitution *string `json:"financialInstitution,omitempty"`
+
+	// FinancialServiceProvider Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+	FinancialServiceProvider *FinancialServiceProvider `json:"financialServiceProvider,omitempty"`
 
 	// Name Full name of the party.
 	Name *string `json:"name,omitempty"`
@@ -8877,6 +9289,12 @@ type UnmatchedPolicyRule struct {
 
 	// RuleIndex Zero-based index into the policy's `rules`.
 	RuleIndex int `json:"ruleIndex"`
+}
+
+// UpdateAccountPolicyRequest The request body to apply a policy to an account.
+type UpdateAccountPolicyRequest struct {
+	// AccountPolicyId The ID of an account-scoped policy.
+	AccountPolicyId AccountPolicyId `json:"accountPolicyId"`
 }
 
 // UpdateCustomerRequest Fields accepted on customer create and update requests. Shared by
@@ -8965,7 +9383,7 @@ type Vault struct {
 	// Network The network on which the lend resource (catalog vault or vault) is deployed.
 	Network LendNetwork `json:"network"`
 
-	// PerformanceFeeBps Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee.
+	// PerformanceFeeBps Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards.
 	PerformanceFeeBps int `json:"performanceFeeBps"`
 
 	// Status The lifecycle status of the vault. A vault is `pending` from creation until its deployment user operation succeeds onchain, then `active`. If the deployment user operation fails onchain, then the status is `failed`.
@@ -8990,6 +9408,21 @@ type VaultDepositPaymasterUrl = Url
 // VaultDepositReceiver A blockchain address. Format varies by network (e.g., 0x-prefixed for EVM, base58 for Solana).
 type VaultDepositReceiver = BlockchainAddress
 
+// VaultDepositRequest Fields shared by vault deposit requests. Composed into `EoaVaultDepositRequest` and `SmartAccountVaultDepositRequest`,  which add their account-specific fields on top.
+type VaultDepositRequest struct {
+	// Amount The amount of the vault's underlying asset to deposit, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC).
+	Amount *VaultDepositAmount `json:"amount,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the minted vault shares. Defaults to the depositing account given in the path.
+	Receiver *VaultDepositReceiver `json:"receiver,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId *VaultId `json:"vaultId,omitempty"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+}
+
 // VaultDepositUseCdpPaymaster Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to deposit without holding native gas tokens. Cannot be used together with `paymasterUrl`.
 type VaultDepositUseCdpPaymaster = bool
 
@@ -8998,7 +9431,7 @@ type VaultId = string
 
 // VaultMetrics defines model for VaultMetrics.
 type VaultMetrics struct {
-	// ApyBps The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.
+	// ApyBps The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.
 	ApyBps *int `json:"apyBps,omitempty"`
 
 	// ApyUpdatedAt The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present.
@@ -9037,6 +9470,28 @@ type VaultWithdrawPaymasterUrl = Url
 
 // VaultWithdrawReceiver A blockchain address. Format varies by network (e.g., 0x-prefixed for EVM, base58 for Solana).
 type VaultWithdrawReceiver = BlockchainAddress
+
+// VaultWithdrawRequest Fields shared by vault withdrawal requests. Composed into `EoaVaultWithdrawRequest` and `SmartAccountVaultWithdrawRequest`, which add their account-specific fields on top.
+// Provide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.
+type VaultWithdrawRequest struct {
+	// Amount The amount of the vault's underlying asset to withdraw, as a decimal string in standard unit denomination of the asset (i.e. "25.50" for 25.50 USDC). Cannot be used when `withdrawAll` is `true`.
+	Amount *VaultWithdrawAmount `json:"amount,omitempty"`
+
+	// MaxSlippageBps The maximum share-price movement tolerated between calldata construction and onchain execution, in basis points. Defaults to 100 bps (1%) when omitted.
+	MaxSlippageBps *VaultWithdrawMaxSlippageBps `json:"maxSlippageBps,omitempty"`
+
+	// Receiver The 0x-prefixed address that receives the withdrawn underlying asset. Defaults to the withdrawing account given in the path.
+	Receiver *VaultWithdrawReceiver `json:"receiver,omitempty"`
+
+	// VaultId The globally unique ID of the vault, which is a UUID prefixed with the string `vault_`.
+	VaultId VaultId `json:"vaultId"`
+
+	// WalletSecretId The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+	WalletSecretId *string `json:"walletSecretId,omitempty"`
+
+	// WithdrawAll Whether to withdraw the account's entire position in the vault. When true, every vault share held by the account is redeemed for the underlying asset (e.g. USDC). Cannot be `true` when `amount` is set.
+	WithdrawAll *VaultWithdrawAll `json:"withdrawAll,omitempty"`
+}
 
 // VaultWithdrawUseCdpPaymaster Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to withdraw without holding native gas tokens. Cannot be used together with `paymasterUrl`.
 type VaultWithdrawUseCdpPaymaster = bool
@@ -9224,6 +9679,84 @@ type WalletRevocationRequest struct {
 	SignedPayloads []OnchainSignedPayload `json:"signedPayloads"`
 }
 
+// WebhookDeliveryAttempt Outcome and timing of a single webhook delivery attempt.
+type WebhookDeliveryAttempt struct {
+	// AttemptNumber Monotonically increasing attempt number for this matched event. The initial attempt is 1.
+	//
+	// A replayed match will have the same `eventId`, a new `matchId`, and a reset `attemptNumber` to 1.
+	AttemptNumber int32 `json:"attemptNumber"`
+
+	// AttemptedAt Timestamp when this delivery was attempted.
+	AttemptedAt time.Time `json:"attemptedAt"`
+
+	// ErrorMessage Error message describing the failure, when available.
+	ErrorMessage *string `json:"errorMessage,omitempty"`
+
+	// RequestHeaders Redacted list of headers sent in the request to the `target` URL.
+	//
+	// This list contains both:
+	//   * The list of headers supplied by the user in the subscription's `headers` field (redacted).
+	//   * The headers added by the system, such as `Content-Type`, `X-Webhook-Auth`, etc.
+	RequestHeaders *[]struct {
+		// Name Name of the header.
+		Name string `json:"name"`
+
+		// Value Header value. User-supplied headers are always redacted. System-supplied headers are redacted only when sensitive.
+		Value string `json:"value"`
+	} `json:"requestHeaders,omitempty"`
+
+	// Result Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+	//
+	// - `success`: The delivery succeeded.
+	// - `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+	// - `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+	Result WebhookDeliveryAttemptResult `json:"result"`
+
+	// StatusCode HTTP status code returned by the webhook target. This is helpful for debugging delivery attempt errors.
+	//
+	// This value is only supplied if there was a completed outgoing request to the `target` URL and a valid HTTP response was received.
+	//
+	// If the delivery attempt experienced a network error, subscription configuration error, or other error that prevented a status code from being received, this field is omitted.
+	StatusCode *int32 `json:"statusCode,omitempty"`
+
+	// TargetUrl URL of the webhook target.
+	TargetUrl *string `json:"targetUrl,omitempty"`
+}
+
+// WebhookDeliveryAttemptResult Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+//
+// - `success`: The delivery succeeded.
+// - `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+// - `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+type WebhookDeliveryAttemptResult string
+
+// WebhookDeliveryListResponse defines model for WebhookDeliveryListResponse.
+type WebhookDeliveryListResponse struct {
+	// Deliveries The webhook delivery attempts, ordered by attemptedAt in descending order (most recent first).
+	Deliveries []WebhookDeliveryResponse `json:"deliveries"`
+
+	// NextPageToken The token for the next page of items, if any.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+}
+
+// WebhookDeliveryResponse Details of a single webhook delivery attempt for an event and subscription.
+type WebhookDeliveryResponse struct {
+	// Attempt Outcome and timing of a single webhook delivery attempt.
+	Attempt WebhookDeliveryAttempt `json:"attempt"`
+
+	// DeliveryId Unique identifier for this delivery attempt.
+	DeliveryId string `json:"deliveryId"`
+
+	// EventId Unique identifier for the matched webhook event.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// MatchId Unique identifier for the webhook match.
+	MatchId openapi_types.UUID `json:"matchId"`
+
+	// SubscriptionId Unique identifier for the webhook subscription.
+	SubscriptionId openapi_types.UUID `json:"subscriptionId"`
+}
+
 // WebhookDescription A human-readable description of the webhook subscription.
 // Must be at most 100 characters.
 type WebhookDescription = string
@@ -9275,6 +9808,77 @@ type WebhookEventResponseDetail struct {
 	// HttpCode HTTP status code returned by the webhook target.
 	HttpCode *int `json:"httpCode,omitempty"`
 }
+
+// WebhookMatchListResponse defines model for WebhookMatchListResponse.
+type WebhookMatchListResponse struct {
+	// Matches The list of webhook events that match the `subscriptionId` specified.
+	//
+	// Events are sorted by `createdAt` in descending order (most recent first).
+	Matches []WebhookMatchResponse `json:"matches"`
+
+	// NextPageToken The token for the next page of items, if any.
+	NextPageToken *string `json:"nextPageToken,omitempty"`
+}
+
+// WebhookMatchResponse Details of an event that matched a webhook subscription.
+type WebhookMatchResponse struct {
+	// AttemptCount Number of delivery attempts so far.
+	//
+	// Includes the initial attempt and all retry attempts.
+	AttemptCount int `json:"attemptCount"`
+
+	// CreatedAt Timestamp when the underlying event was processed by the webhook system.
+	//
+	// If an event is replayed, a new `createdAt` will be recorded at the time of replay.
+	CreatedAt time.Time `json:"createdAt"`
+
+	// EventId Unique identifier for the webhook event.
+	EventId openapi_types.UUID `json:"eventId"`
+
+	// EventType The type of event that was delivered (e.g., "onchain.activity.detected").
+	EventType string `json:"eventType"`
+
+	// LatestAttempt Outcome and timing of a single webhook delivery attempt.
+	LatestAttempt *WebhookDeliveryAttempt `json:"latestAttempt,omitempty"`
+
+	// MatchId Unique identifier for the webhook match.
+	MatchId openapi_types.UUID `json:"matchId"`
+
+	// NextAttemptAt Timestamp when the matched event will be retried. Only supplied if the matched event's `status` is `retrying`.
+	NextAttemptAt *time.Time `json:"nextAttemptAt,omitempty"`
+
+	// OccurredAt Timestamp when the underlying event actually occurred.
+	//
+	// This is different from `createdAt`, which is the timestamp the event reached the webhook system and matched the subscription.
+	//
+	// If an event is replayed, the `occurredAt` timestamp will remain the same.
+	OccurredAt time.Time `json:"occurredAt"`
+
+	// Payload The payload of the event.
+	Payload *map[string]interface{} `json:"payload,omitempty"`
+
+	// Status Current state of the matched event.
+	//
+	// - `retrying`: The event is currently being retried. For when the next attempt will occur, see `nextAttemptAt`.
+	// - `abandoned`: The event was abandoned. This means the subscription was disabled during the retry lifecycle.
+	// - `succeeded`: The event was successfully delivered to the `target` URL.
+	// - `failed`: The event delivery failed due to reaching the maximum number of retry attempts or other non-retryable failure such as a subscription misconfiguration.
+	Status WebhookMatchStatus `json:"status"`
+
+	// SubscriptionId Unique identifier for the webhook subscription.
+	SubscriptionId openapi_types.UUID `json:"subscriptionId"`
+
+	// SucceededAt Timestamp when the matched event was successfully delivered to the `target` URL. Only present if `status` is `succeeded`.
+	SucceededAt *time.Time `json:"succeededAt,omitempty"`
+}
+
+// WebhookMatchStatus Current state of the matched event.
+//
+// - `retrying`: The event is currently being retried. For when the next attempt will occur, see `nextAttemptAt`.
+// - `abandoned`: The event was abandoned. This means the subscription was disabled during the retry lifecycle.
+// - `succeeded`: The event was successfully delivered to the `target` URL.
+// - `failed`: The event delivery failed due to reaching the maximum number of retry attempts or other non-retryable failure such as a subscription misconfiguration.
+type WebhookMatchStatus string
 
 // WebhookMetadata Optional subscription metadata. Up to 10 key/value pairs may be provided. Keys and values must each contain between 1 and 50 characters.
 type WebhookMetadata map[string]string
@@ -9560,7 +10164,7 @@ type TransfersAccount struct {
 	// AccountId The ID of the Account.
 	AccountId AccountId `json:"accountId"`
 
-	// Asset The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`.
+	// Asset The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`.
 	Asset Asset `json:"asset"`
 }
 
@@ -10143,15 +10747,19 @@ type X402SettlePaymentRejection struct {
 type X402SupportedPaymentKind struct {
 	// Extra The optional additional scheme-specific payment info.
 	// Common scheme-specific fields:
-	//   - `exact` on Solana: `feePayer` — the base58-encoded Solana address that pays transaction fees.
-	//   - `upto` on EVM: `name`, `version`, and `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
-	//   - `batch-settlement` on EVM: `name`, `version`, `receiverAuthorizer` (the EVM address authorized to sign claim batches), `withdrawDelay` (channel non-cooperative withdraw delay in seconds, 900–2,592,000), and optionally `assetTransferMethod` (e.g., `"eip3009"`).
+	//   - `exact` on Solana: `feePayer` (the base58-encoded Solana address that pays transaction fees) and `transactionVersions` (the Solana transaction message versions the facilitator settles, as JSON numbers; currently `[0]`, version 0).
+	//   - `upto` on EVM: `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
+	//   - `batch-settlement` on EVM: `receiverAuthorizer` (the EVM address authorized to sign claim batches) and `delegatedRefund` (`true` when cooperative refunds are bound to the authenticated caller).
 	Extra *map[string]interface{} `json:"extra,omitempty"`
 
 	// Network The network of the blockchain. The format corresponds to the `x402Version` of the enclosing `x402SupportedPaymentKind`: v1 uses human-readable names (see `X402V1Network`); v2 uses CAIP-2 chain IDs (see `X402V2Network`).
 	Network X402SupportedPaymentKindNetwork `json:"network"`
 
 	// Scheme The scheme of the payment protocol.
+	//
+	// - `exact`: pays exactly the amount the payment requirements ask for.
+	// - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+	// - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
 	Scheme X402SupportedPaymentKindScheme `json:"scheme"`
 
 	// X402Version The version of the x402 protocol.
@@ -10162,6 +10770,10 @@ type X402SupportedPaymentKind struct {
 type X402SupportedPaymentKindNetwork string
 
 // X402SupportedPaymentKindScheme The scheme of the payment protocol.
+//
+// - `exact`: pays exactly the amount the payment requirements ask for.
+// - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+// - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
 type X402SupportedPaymentKindScheme string
 
 // X402UptoEvmPermit2Payload The x402 protocol upto scheme payload for EVM networks using Permit2. The `upto` scheme authorizes a maximum amount and lets the facilitator settle for the actual amount used. Structurally identical to `x402ExactEvmPermit2Payload` except `permit2Authorization.witness` carries an additional `facilitator` address that binds the authorization to a specific facilitator (the one announced via `extra.facilitatorAddress` in the payment requirements). For more details, see [EVM Upto Scheme Details](https://github.com/x402-foundation/x402/blob/main/specs/schemes/upto/scheme_upto_evm.md).
@@ -10327,11 +10939,19 @@ type X402V2PaymentRequirements struct {
 	// For Solana-based networks, payTo will be a base58-encoded Solana address.
 	PayTo BlockchainAddress `json:"payTo"`
 
-	// Scheme The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.
+	// Scheme The scheme of the payment protocol to use.
+	//
+	// - `exact`: pays exactly the amount the payment requirements ask for.
+	// - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+	// - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
 	Scheme X402V2PaymentRequirementsScheme `json:"scheme"`
 }
 
-// X402V2PaymentRequirementsScheme The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.
+// X402V2PaymentRequirementsScheme The scheme of the payment protocol to use.
+//
+// - `exact`: pays exactly the amount the payment requirements ask for.
+// - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+// - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.
 type X402V2PaymentRequirementsScheme string
 
 // X402ValidateCheck The result of a single preflight check performed against the x402 endpoint.
@@ -10591,6 +11211,14 @@ type X402VerifyResponse struct {
 	Payer BlockchainAddress `json:"payer"`
 }
 
+// CreateTopUpLinkParams defines parameters for CreateTopUpLink.
+type CreateTopUpLinkParams struct {
+	// XIdempotencyKey An optional string request header for making requests safely retryable.
+	// When included, duplicate requests with the same key will return identical responses.
+	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
+}
+
 // ListFoundationAccountsParams defines parameters for ListFoundationAccounts.
 type ListFoundationAccountsParams struct {
 	// PageSize The number of resources to return per page.
@@ -10635,6 +11263,22 @@ type ListBalancesParams struct {
 
 	// PageToken The token for the next page of resources, if any.
 	PageToken *PageToken `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+}
+
+// DeleteAccountPolicyParams defines parameters for DeleteAccountPolicy.
+type DeleteAccountPolicyParams struct {
+	// XIdempotencyKey An optional string request header for making requests safely retryable.
+	// When included, duplicate requests with the same key will return identical responses.
+	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
+}
+
+// UpdateAccountPolicyParams defines parameters for UpdateAccountPolicy.
+type UpdateAccountPolicyParams struct {
+	// XIdempotencyKey An optional string request header for making requests safely retryable.
+	// When included, duplicate requests with the same key will return identical responses.
+	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
 }
 
 // ListCustomersParams defines parameters for ListCustomers.
@@ -10723,6 +11367,18 @@ type ListWebhookSubscriptionsParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
+// ListWebhookSubscriptionDeliveriesParams defines parameters for ListWebhookSubscriptionDeliveries.
+type ListWebhookSubscriptionDeliveriesParams struct {
+	// PageSize The number of deliveries to return per page.
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken The token for the next page of resources, if any.
+	PageToken *PageToken `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// MatchId Filter delivery attempts by a specific matched event ID.
+	MatchId *openapi_types.UUID `form:"matchId,omitempty" json:"matchId,omitempty"`
+}
+
 // ListWebhookSubscriptionEventsParams defines parameters for ListWebhookSubscriptionEvents.
 type ListWebhookSubscriptionEventsParams struct {
 	// EventId Filter by a specific event ID.
@@ -10736,6 +11392,30 @@ type ListWebhookSubscriptionEventsParams struct {
 
 	// EventTypeNames Filter by event type names (comma-separated).
 	EventTypeNames *string `form:"eventTypeNames,omitempty" json:"eventTypeNames,omitempty"`
+}
+
+// ListWebhookSubscriptionMatchesParams defines parameters for ListWebhookSubscriptionMatches.
+type ListWebhookSubscriptionMatchesParams struct {
+	// PageSize The number of matches to return per page.
+	PageSize *int `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken The token for the next page of resources, if any.
+	PageToken *PageToken `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// EventId Filter by a specific event ID.
+	EventId *openapi_types.UUID `form:"eventId,omitempty" json:"eventId,omitempty"`
+
+	// MinCreatedAt Filter matched events created at or after this timestamp (RFC 3339 format).
+	MinCreatedAt *time.Time `form:"minCreatedAt,omitempty" json:"minCreatedAt,omitempty"`
+
+	// MaxCreatedAt Filter matched events created at or before this timestamp (RFC 3339 format).
+	MaxCreatedAt *time.Time `form:"maxCreatedAt,omitempty" json:"maxCreatedAt,omitempty"`
+
+	// EventTypes Filter by event type names (comma-separated).
+	EventTypes *string `form:"eventTypes,omitempty" json:"eventTypes,omitempty"`
+
+	// Status Filter matched events by status.
+	Status *WebhookMatchStatus `form:"status,omitempty" json:"status,omitempty"`
 }
 
 // ListDepositDestinationsParams defines parameters for ListDepositDestinations.
@@ -11136,6 +11816,28 @@ type CloseBorrowPositionWithEndUserAccountParams struct {
 	XWalletAuth *XWalletAuth `json:"X-Wallet-Auth,omitempty"`
 }
 
+// DepositToVaultWithEndUserEvmSmartAccountParams defines parameters for DepositToVaultWithEndUserEvmSmartAccount.
+type DepositToVaultWithEndUserEvmSmartAccountParams struct {
+	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+
+	// XWalletAuth A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+	// [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+	// section of our Authentication docs for more details on how to generate your Wallet Token.
+	XWalletAuth *XWalletAuth `json:"X-Wallet-Auth,omitempty"`
+}
+
+// WithdrawFromVaultWithEndUserEvmSmartAccountParams defines parameters for WithdrawFromVaultWithEndUserEvmSmartAccount.
+type WithdrawFromVaultWithEndUserEvmSmartAccountParams struct {
+	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+
+	// XWalletAuth A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+	// [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+	// section of our Authentication docs for more details on how to generate your Wallet Token.
+	XWalletAuth *XWalletAuth `json:"X-Wallet-Auth,omitempty"`
+}
+
 // SendUserOperationWithEndUserAccountJSONBody defines parameters for SendUserOperationWithEndUserAccount.
 type SendUserOperationWithEndUserAccountJSONBody struct {
 	// Calls The list of calls to make from the Smart Account.
@@ -11185,6 +11887,43 @@ type SendUserOperationWithEndUserAccountParams struct {
 type GetUserOperationWithEndUserAccountParams struct {
 	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
 	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+}
+
+// DepositToVaultWithEndUserAccountParams defines parameters for DepositToVaultWithEndUserAccount.
+type DepositToVaultWithEndUserAccountParams struct {
+	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+
+	// XWalletAuth A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+	// [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+	// section of our Authentication docs for more details on how to generate your Wallet Token.
+	XWalletAuth *XWalletAuth `json:"X-Wallet-Auth,omitempty"`
+}
+
+// ListLendPositionsWithEndUserAccountParams defines parameters for ListLendPositionsWithEndUserAccount.
+type ListLendPositionsWithEndUserAccountParams struct {
+	// VaultIds Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+	VaultIds *[]VaultId `form:"vaultIds,omitempty" json:"vaultIds,omitempty"`
+
+	// PageSize The number of resources to return per page.
+	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
+
+	// PageToken The token for the next page of resources, if any.
+	PageToken *PageToken `form:"pageToken,omitempty" json:"pageToken,omitempty"`
+
+	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+}
+
+// WithdrawFromVaultWithEndUserAccountParams defines parameters for WithdrawFromVaultWithEndUserAccount.
+type WithdrawFromVaultWithEndUserAccountParams struct {
+	// ProjectID The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+	ProjectID *ProjectIDOptional `form:"projectID,omitempty" json:"projectID,omitempty"`
+
+	// XWalletAuth A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+	// [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+	// section of our Authentication docs for more details on how to generate your Wallet Token.
+	XWalletAuth *XWalletAuth `json:"X-Wallet-Auth,omitempty"`
 }
 
 // SendEvmAssetWithEndUserAccountJSONBody defines parameters for SendEvmAssetWithEndUserAccount.
@@ -12535,13 +13274,16 @@ type VoidPaymentSessionParams struct {
 
 // ListPoliciesParams defines parameters for ListPolicies.
 type ListPoliciesParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// PageSize The number of resources to return per page.
 	PageSize *PageSize `form:"pageSize,omitempty" json:"pageSize,omitempty"`
 
 	// PageToken The token for the next page of resources, if any.
 	PageToken *PageToken `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 
-	// Scope The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+	// Scope The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
 	Scope *ListPoliciesParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 }
 
@@ -12563,6 +13305,9 @@ type CreatePolicyJSONBody struct {
 
 // CreatePolicyParams defines parameters for CreatePolicy.
 type CreatePolicyParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// XIdempotencyKey An optional string request header for making requests safely retryable.
 	// When included, duplicate requests with the same key will return identical responses.
 	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -12574,10 +13319,19 @@ type CreatePolicyJSONBodyScope string
 
 // DeletePolicyParams defines parameters for DeletePolicy.
 type DeletePolicyParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// XIdempotencyKey An optional string request header for making requests safely retryable.
 	// When included, duplicate requests with the same key will return identical responses.
 	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
 	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
+}
+
+// GetPolicyByIdParams defines parameters for GetPolicyById.
+type GetPolicyByIdParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
 }
 
 // UpdatePolicyJSONBody defines parameters for UpdatePolicy.
@@ -12592,6 +13346,9 @@ type UpdatePolicyJSONBody struct {
 
 // UpdatePolicyParams defines parameters for UpdatePolicy.
 type UpdatePolicyParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// XIdempotencyKey An optional string request header for making requests safely retryable.
 	// When included, duplicate requests with the same key will return identical responses.
 	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -12600,6 +13357,9 @@ type UpdatePolicyParams struct {
 
 // PausePolicyParams defines parameters for PausePolicy.
 type PausePolicyParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// XIdempotencyKey An optional string request header for making requests safely retryable.
 	// When included, duplicate requests with the same key will return identical responses.
 	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -12608,10 +13368,19 @@ type PausePolicyParams struct {
 
 // ResumePolicyParams defines parameters for ResumePolicy.
 type ResumePolicyParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
+
 	// XIdempotencyKey An optional string request header for making requests safely retryable.
 	// When included, duplicate requests with the same key will return identical responses.
 	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
 	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
+}
+
+// SimulatePoliciesParams defines parameters for SimulatePolicies.
+type SimulatePoliciesParams struct {
+	// GroupType Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+	GroupType *PolicyGroupType `form:"groupType,omitempty" json:"groupType,omitempty"`
 }
 
 // ListSolanaAccountsParams defines parameters for ListSolanaAccounts.
@@ -12826,14 +13595,6 @@ type ListSolanaTokenBalancesParams struct {
 	PageToken *string `form:"pageToken,omitempty" json:"pageToken,omitempty"`
 }
 
-// CreateTopUpLinkParams defines parameters for CreateTopUpLink.
-type CreateTopUpLinkParams struct {
-	// XIdempotencyKey An optional string request header for making requests safely retryable.
-	// When included, duplicate requests with the same key will return identical responses.
-	// Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
-	XIdempotencyKey *IdempotencyKey `json:"X-Idempotency-Key,omitempty"`
-}
-
 // ListTransfersParams defines parameters for ListTransfers.
 type ListTransfersParams struct {
 	// Status Filter transfers by status. Useful for building dashboards, monitoring active transfers, or finding transfers needing action.
@@ -13007,8 +13768,14 @@ type VerifyX402PaymentJSONBody struct {
 	X402Version X402Version `json:"x402Version"`
 }
 
+// CreateTopUpLinkJSONRequestBody defines body for CreateTopUpLink for application/json ContentType.
+type CreateTopUpLinkJSONRequestBody = CreateTopUpLinkRequest
+
 // CreateFoundationAccountJSONRequestBody defines body for CreateFoundationAccount for application/json ContentType.
 type CreateFoundationAccountJSONRequestBody = CreateAccountRequest
+
+// UpdateAccountPolicyJSONRequestBody defines body for UpdateAccountPolicy for application/json ContentType.
+type UpdateAccountPolicyJSONRequestBody = UpdateAccountPolicyRequest
 
 // CreateCustomerJSONRequestBody defines body for CreateCustomer for application/json ContentType.
 type CreateCustomerJSONRequestBody = CreateCustomerRequest
@@ -13070,8 +13837,20 @@ type AdjustBorrowPositionWithEndUserAccountJSONRequestBody = AdjustBorrowPositio
 // CloseBorrowPositionWithEndUserAccountJSONRequestBody defines body for CloseBorrowPositionWithEndUserAccount for application/json ContentType.
 type CloseBorrowPositionWithEndUserAccountJSONRequestBody = CloseBorrowPositionRequest
 
+// DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody defines body for DepositToVaultWithEndUserEvmSmartAccount for application/json ContentType.
+type DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody = SmartAccountVaultDepositRequest
+
+// WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody defines body for WithdrawFromVaultWithEndUserEvmSmartAccount for application/json ContentType.
+type WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody = SmartAccountVaultWithdrawRequest
+
 // SendUserOperationWithEndUserAccountJSONRequestBody defines body for SendUserOperationWithEndUserAccount for application/json ContentType.
 type SendUserOperationWithEndUserAccountJSONRequestBody SendUserOperationWithEndUserAccountJSONBody
+
+// DepositToVaultWithEndUserAccountJSONRequestBody defines body for DepositToVaultWithEndUserAccount for application/json ContentType.
+type DepositToVaultWithEndUserAccountJSONRequestBody = EoaVaultDepositRequest
+
+// WithdrawFromVaultWithEndUserAccountJSONRequestBody defines body for WithdrawFromVaultWithEndUserAccount for application/json ContentType.
+type WithdrawFromVaultWithEndUserAccountJSONRequestBody = EoaVaultWithdrawRequest
 
 // SendEvmAssetWithEndUserAccountJSONRequestBody defines body for SendEvmAssetWithEndUserAccount for application/json ContentType.
 type SendEvmAssetWithEndUserAccountJSONRequestBody SendEvmAssetWithEndUserAccountJSONBody
@@ -13288,9 +14067,6 @@ type SignSolanaTransactionJSONRequestBody SignSolanaTransactionJSONBody
 
 // RequestSolanaFaucetJSONRequestBody defines body for RequestSolanaFaucet for application/json ContentType.
 type RequestSolanaFaucetJSONRequestBody RequestSolanaFaucetJSONBody
-
-// CreateTopUpLinkJSONRequestBody defines body for CreateTopUpLink for application/json ContentType.
-type CreateTopUpLinkJSONRequestBody = CreateTopUpLinkRequest
 
 // CreateTransferJSONRequestBody defines body for CreateTransfer for application/json ContentType.
 type CreateTransferJSONRequestBody = TransferRequest
@@ -16489,6 +17265,32 @@ func (t *RefundSource) MergeRefundWallet(v RefundWallet) error {
 	return err
 }
 
+// AsRefundCoinbase returns the union data inside the RefundSource as a RefundCoinbase
+func (t RefundSource) AsRefundCoinbase() (RefundCoinbase, error) {
+	var body RefundCoinbase
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromRefundCoinbase overwrites any union data inside the RefundSource as the provided RefundCoinbase
+func (t *RefundSource) FromRefundCoinbase(v RefundCoinbase) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeRefundCoinbase performs a merge with any union data inside the RefundSource, using the provided RefundCoinbase
+func (t *RefundSource) MergeRefundCoinbase(v RefundCoinbase) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
 func (t RefundSource) MarshalJSON() ([]byte, error) {
 	b, err := t.union.MarshalJSON()
 	return b, err
@@ -16657,6 +17459,7 @@ func (t Rule) AsSignEvmTransactionRule() (SignEvmTransactionRule, error) {
 
 // FromSignEvmTransactionRule overwrites any union data inside the Rule as the provided SignEvmTransactionRule
 func (t *Rule) FromSignEvmTransactionRule(v SignEvmTransactionRule) error {
+	v.Operation = "signEvmTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16664,6 +17467,7 @@ func (t *Rule) FromSignEvmTransactionRule(v SignEvmTransactionRule) error {
 
 // MergeSignEvmTransactionRule performs a merge with any union data inside the Rule, using the provided SignEvmTransactionRule
 func (t *Rule) MergeSignEvmTransactionRule(v SignEvmTransactionRule) error {
+	v.Operation = "signEvmTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16683,6 +17487,7 @@ func (t Rule) AsSendEvmTransactionRule() (SendEvmTransactionRule, error) {
 
 // FromSendEvmTransactionRule overwrites any union data inside the Rule as the provided SendEvmTransactionRule
 func (t *Rule) FromSendEvmTransactionRule(v SendEvmTransactionRule) error {
+	v.Operation = "sendEvmTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16690,6 +17495,7 @@ func (t *Rule) FromSendEvmTransactionRule(v SendEvmTransactionRule) error {
 
 // MergeSendEvmTransactionRule performs a merge with any union data inside the Rule, using the provided SendEvmTransactionRule
 func (t *Rule) MergeSendEvmTransactionRule(v SendEvmTransactionRule) error {
+	v.Operation = "sendEvmTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16709,6 +17515,7 @@ func (t Rule) AsSignEvmMessageRule() (SignEvmMessageRule, error) {
 
 // FromSignEvmMessageRule overwrites any union data inside the Rule as the provided SignEvmMessageRule
 func (t *Rule) FromSignEvmMessageRule(v SignEvmMessageRule) error {
+	v.Operation = "signEvmMessage"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16716,6 +17523,7 @@ func (t *Rule) FromSignEvmMessageRule(v SignEvmMessageRule) error {
 
 // MergeSignEvmMessageRule performs a merge with any union data inside the Rule, using the provided SignEvmMessageRule
 func (t *Rule) MergeSignEvmMessageRule(v SignEvmMessageRule) error {
+	v.Operation = "signEvmMessage"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16735,6 +17543,7 @@ func (t Rule) AsSignEvmTypedDataRule() (SignEvmTypedDataRule, error) {
 
 // FromSignEvmTypedDataRule overwrites any union data inside the Rule as the provided SignEvmTypedDataRule
 func (t *Rule) FromSignEvmTypedDataRule(v SignEvmTypedDataRule) error {
+	v.Operation = "signEvmTypedData"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16742,6 +17551,7 @@ func (t *Rule) FromSignEvmTypedDataRule(v SignEvmTypedDataRule) error {
 
 // MergeSignEvmTypedDataRule performs a merge with any union data inside the Rule, using the provided SignEvmTypedDataRule
 func (t *Rule) MergeSignEvmTypedDataRule(v SignEvmTypedDataRule) error {
+	v.Operation = "signEvmTypedData"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16761,6 +17571,7 @@ func (t Rule) AsSignSolTransactionRule() (SignSolTransactionRule, error) {
 
 // FromSignSolTransactionRule overwrites any union data inside the Rule as the provided SignSolTransactionRule
 func (t *Rule) FromSignSolTransactionRule(v SignSolTransactionRule) error {
+	v.Operation = "signSolTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16768,6 +17579,7 @@ func (t *Rule) FromSignSolTransactionRule(v SignSolTransactionRule) error {
 
 // MergeSignSolTransactionRule performs a merge with any union data inside the Rule, using the provided SignSolTransactionRule
 func (t *Rule) MergeSignSolTransactionRule(v SignSolTransactionRule) error {
+	v.Operation = "signSolTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16787,6 +17599,7 @@ func (t Rule) AsSendSolTransactionRule() (SendSolTransactionRule, error) {
 
 // FromSendSolTransactionRule overwrites any union data inside the Rule as the provided SendSolTransactionRule
 func (t *Rule) FromSendSolTransactionRule(v SendSolTransactionRule) error {
+	v.Operation = "sendSolTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16794,6 +17607,7 @@ func (t *Rule) FromSendSolTransactionRule(v SendSolTransactionRule) error {
 
 // MergeSendSolTransactionRule performs a merge with any union data inside the Rule, using the provided SendSolTransactionRule
 func (t *Rule) MergeSendSolTransactionRule(v SendSolTransactionRule) error {
+	v.Operation = "sendSolTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16813,6 +17627,7 @@ func (t Rule) AsSignSolMessageRule() (SignSolMessageRule, error) {
 
 // FromSignSolMessageRule overwrites any union data inside the Rule as the provided SignSolMessageRule
 func (t *Rule) FromSignSolMessageRule(v SignSolMessageRule) error {
+	v.Operation = "signSolMessage"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16820,6 +17635,7 @@ func (t *Rule) FromSignSolMessageRule(v SignSolMessageRule) error {
 
 // MergeSignSolMessageRule performs a merge with any union data inside the Rule, using the provided SignSolMessageRule
 func (t *Rule) MergeSignSolMessageRule(v SignSolMessageRule) error {
+	v.Operation = "signSolMessage"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16839,6 +17655,7 @@ func (t Rule) AsSignEvmHashRule() (SignEvmHashRule, error) {
 
 // FromSignEvmHashRule overwrites any union data inside the Rule as the provided SignEvmHashRule
 func (t *Rule) FromSignEvmHashRule(v SignEvmHashRule) error {
+	v.Operation = "signEvmHash"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16846,6 +17663,7 @@ func (t *Rule) FromSignEvmHashRule(v SignEvmHashRule) error {
 
 // MergeSignEvmHashRule performs a merge with any union data inside the Rule, using the provided SignEvmHashRule
 func (t *Rule) MergeSignEvmHashRule(v SignEvmHashRule) error {
+	v.Operation = "signEvmHash"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16865,6 +17683,7 @@ func (t Rule) AsPrepareUserOperationRule() (PrepareUserOperationRule, error) {
 
 // FromPrepareUserOperationRule overwrites any union data inside the Rule as the provided PrepareUserOperationRule
 func (t *Rule) FromPrepareUserOperationRule(v PrepareUserOperationRule) error {
+	v.Operation = "prepareUserOperation"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16872,6 +17691,7 @@ func (t *Rule) FromPrepareUserOperationRule(v PrepareUserOperationRule) error {
 
 // MergePrepareUserOperationRule performs a merge with any union data inside the Rule, using the provided PrepareUserOperationRule
 func (t *Rule) MergePrepareUserOperationRule(v PrepareUserOperationRule) error {
+	v.Operation = "prepareUserOperation"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16891,6 +17711,7 @@ func (t Rule) AsSendUserOperationRule() (SendUserOperationRule, error) {
 
 // FromSendUserOperationRule overwrites any union data inside the Rule as the provided SendUserOperationRule
 func (t *Rule) FromSendUserOperationRule(v SendUserOperationRule) error {
+	v.Operation = "sendUserOperation"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16898,6 +17719,7 @@ func (t *Rule) FromSendUserOperationRule(v SendUserOperationRule) error {
 
 // MergeSendUserOperationRule performs a merge with any union data inside the Rule, using the provided SendUserOperationRule
 func (t *Rule) MergeSendUserOperationRule(v SendUserOperationRule) error {
+	v.Operation = "sendUserOperation"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16917,6 +17739,7 @@ func (t Rule) AsSignEndUserEvmTransactionRule() (SignEndUserEvmTransactionRule, 
 
 // FromSignEndUserEvmTransactionRule overwrites any union data inside the Rule as the provided SignEndUserEvmTransactionRule
 func (t *Rule) FromSignEndUserEvmTransactionRule(v SignEndUserEvmTransactionRule) error {
+	v.Operation = "signEndUserEvmTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16924,6 +17747,7 @@ func (t *Rule) FromSignEndUserEvmTransactionRule(v SignEndUserEvmTransactionRule
 
 // MergeSignEndUserEvmTransactionRule performs a merge with any union data inside the Rule, using the provided SignEndUserEvmTransactionRule
 func (t *Rule) MergeSignEndUserEvmTransactionRule(v SignEndUserEvmTransactionRule) error {
+	v.Operation = "signEndUserEvmTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16943,6 +17767,7 @@ func (t Rule) AsSendEndUserEvmTransactionRule() (SendEndUserEvmTransactionRule, 
 
 // FromSendEndUserEvmTransactionRule overwrites any union data inside the Rule as the provided SendEndUserEvmTransactionRule
 func (t *Rule) FromSendEndUserEvmTransactionRule(v SendEndUserEvmTransactionRule) error {
+	v.Operation = "sendEndUserEvmTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16950,6 +17775,7 @@ func (t *Rule) FromSendEndUserEvmTransactionRule(v SendEndUserEvmTransactionRule
 
 // MergeSendEndUserEvmTransactionRule performs a merge with any union data inside the Rule, using the provided SendEndUserEvmTransactionRule
 func (t *Rule) MergeSendEndUserEvmTransactionRule(v SendEndUserEvmTransactionRule) error {
+	v.Operation = "sendEndUserEvmTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16969,6 +17795,7 @@ func (t Rule) AsSignEndUserEvmMessageRule() (SignEndUserEvmMessageRule, error) {
 
 // FromSignEndUserEvmMessageRule overwrites any union data inside the Rule as the provided SignEndUserEvmMessageRule
 func (t *Rule) FromSignEndUserEvmMessageRule(v SignEndUserEvmMessageRule) error {
+	v.Operation = "signEndUserEvmMessage"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -16976,6 +17803,7 @@ func (t *Rule) FromSignEndUserEvmMessageRule(v SignEndUserEvmMessageRule) error 
 
 // MergeSignEndUserEvmMessageRule performs a merge with any union data inside the Rule, using the provided SignEndUserEvmMessageRule
 func (t *Rule) MergeSignEndUserEvmMessageRule(v SignEndUserEvmMessageRule) error {
+	v.Operation = "signEndUserEvmMessage"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -16995,6 +17823,7 @@ func (t Rule) AsSignEndUserEvmTypedDataRule() (SignEndUserEvmTypedDataRule, erro
 
 // FromSignEndUserEvmTypedDataRule overwrites any union data inside the Rule as the provided SignEndUserEvmTypedDataRule
 func (t *Rule) FromSignEndUserEvmTypedDataRule(v SignEndUserEvmTypedDataRule) error {
+	v.Operation = "signEndUserEvmTypedData"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17002,6 +17831,7 @@ func (t *Rule) FromSignEndUserEvmTypedDataRule(v SignEndUserEvmTypedDataRule) er
 
 // MergeSignEndUserEvmTypedDataRule performs a merge with any union data inside the Rule, using the provided SignEndUserEvmTypedDataRule
 func (t *Rule) MergeSignEndUserEvmTypedDataRule(v SignEndUserEvmTypedDataRule) error {
+	v.Operation = "signEndUserEvmTypedData"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17021,6 +17851,7 @@ func (t Rule) AsSignEndUserEvmHashRule() (SignEndUserEvmHashRule, error) {
 
 // FromSignEndUserEvmHashRule overwrites any union data inside the Rule as the provided SignEndUserEvmHashRule
 func (t *Rule) FromSignEndUserEvmHashRule(v SignEndUserEvmHashRule) error {
+	v.Operation = "signEndUserEvmHash"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17028,6 +17859,7 @@ func (t *Rule) FromSignEndUserEvmHashRule(v SignEndUserEvmHashRule) error {
 
 // MergeSignEndUserEvmHashRule performs a merge with any union data inside the Rule, using the provided SignEndUserEvmHashRule
 func (t *Rule) MergeSignEndUserEvmHashRule(v SignEndUserEvmHashRule) error {
+	v.Operation = "signEndUserEvmHash"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17047,6 +17879,7 @@ func (t Rule) AsSignEndUserSolTransactionRule() (SignEndUserSolTransactionRule, 
 
 // FromSignEndUserSolTransactionRule overwrites any union data inside the Rule as the provided SignEndUserSolTransactionRule
 func (t *Rule) FromSignEndUserSolTransactionRule(v SignEndUserSolTransactionRule) error {
+	v.Operation = "signEndUserSolTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17054,6 +17887,7 @@ func (t *Rule) FromSignEndUserSolTransactionRule(v SignEndUserSolTransactionRule
 
 // MergeSignEndUserSolTransactionRule performs a merge with any union data inside the Rule, using the provided SignEndUserSolTransactionRule
 func (t *Rule) MergeSignEndUserSolTransactionRule(v SignEndUserSolTransactionRule) error {
+	v.Operation = "signEndUserSolTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17073,6 +17907,7 @@ func (t Rule) AsSendEndUserSolTransactionRule() (SendEndUserSolTransactionRule, 
 
 // FromSendEndUserSolTransactionRule overwrites any union data inside the Rule as the provided SendEndUserSolTransactionRule
 func (t *Rule) FromSendEndUserSolTransactionRule(v SendEndUserSolTransactionRule) error {
+	v.Operation = "sendEndUserSolTransaction"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17080,6 +17915,7 @@ func (t *Rule) FromSendEndUserSolTransactionRule(v SendEndUserSolTransactionRule
 
 // MergeSendEndUserSolTransactionRule performs a merge with any union data inside the Rule, using the provided SendEndUserSolTransactionRule
 func (t *Rule) MergeSendEndUserSolTransactionRule(v SendEndUserSolTransactionRule) error {
+	v.Operation = "sendEndUserSolTransaction"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17099,6 +17935,7 @@ func (t Rule) AsSignEndUserSolMessageRule() (SignEndUserSolMessageRule, error) {
 
 // FromSignEndUserSolMessageRule overwrites any union data inside the Rule as the provided SignEndUserSolMessageRule
 func (t *Rule) FromSignEndUserSolMessageRule(v SignEndUserSolMessageRule) error {
+	v.Operation = "signEndUserSolMessage"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17106,6 +17943,7 @@ func (t *Rule) FromSignEndUserSolMessageRule(v SignEndUserSolMessageRule) error 
 
 // MergeSignEndUserSolMessageRule performs a merge with any union data inside the Rule, using the provided SignEndUserSolMessageRule
 func (t *Rule) MergeSignEndUserSolMessageRule(v SignEndUserSolMessageRule) error {
+	v.Operation = "signEndUserSolMessage"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17125,6 +17963,7 @@ func (t Rule) AsSendEndUserEvmAssetRule() (SendEndUserEvmAssetRule, error) {
 
 // FromSendEndUserEvmAssetRule overwrites any union data inside the Rule as the provided SendEndUserEvmAssetRule
 func (t *Rule) FromSendEndUserEvmAssetRule(v SendEndUserEvmAssetRule) error {
+	v.Operation = "sendEndUserEvmAsset"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17132,6 +17971,7 @@ func (t *Rule) FromSendEndUserEvmAssetRule(v SendEndUserEvmAssetRule) error {
 
 // MergeSendEndUserEvmAssetRule performs a merge with any union data inside the Rule, using the provided SendEndUserEvmAssetRule
 func (t *Rule) MergeSendEndUserEvmAssetRule(v SendEndUserEvmAssetRule) error {
+	v.Operation = "sendEndUserEvmAsset"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17151,6 +17991,7 @@ func (t Rule) AsSendEndUserSolAssetRule() (SendEndUserSolAssetRule, error) {
 
 // FromSendEndUserSolAssetRule overwrites any union data inside the Rule as the provided SendEndUserSolAssetRule
 func (t *Rule) FromSendEndUserSolAssetRule(v SendEndUserSolAssetRule) error {
+	v.Operation = "sendEndUserSolAsset"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17158,6 +17999,7 @@ func (t *Rule) FromSendEndUserSolAssetRule(v SendEndUserSolAssetRule) error {
 
 // MergeSendEndUserSolAssetRule performs a merge with any union data inside the Rule, using the provided SendEndUserSolAssetRule
 func (t *Rule) MergeSendEndUserSolAssetRule(v SendEndUserSolAssetRule) error {
+	v.Operation = "sendEndUserSolAsset"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17177,6 +18019,7 @@ func (t Rule) AsSendEndUserOperationRule() (SendEndUserOperationRule, error) {
 
 // FromSendEndUserOperationRule overwrites any union data inside the Rule as the provided SendEndUserOperationRule
 func (t *Rule) FromSendEndUserOperationRule(v SendEndUserOperationRule) error {
+	v.Operation = "sendEndUserOperation"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17184,6 +18027,7 @@ func (t *Rule) FromSendEndUserOperationRule(v SendEndUserOperationRule) error {
 
 // MergeSendEndUserOperationRule performs a merge with any union data inside the Rule, using the provided SendEndUserOperationRule
 func (t *Rule) MergeSendEndUserOperationRule(v SendEndUserOperationRule) error {
+	v.Operation = "sendEndUserOperation"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17203,6 +18047,7 @@ func (t Rule) AsCreateEndUserEvmSwapRule() (CreateEndUserEvmSwapRule, error) {
 
 // FromCreateEndUserEvmSwapRule overwrites any union data inside the Rule as the provided CreateEndUserEvmSwapRule
 func (t *Rule) FromCreateEndUserEvmSwapRule(v CreateEndUserEvmSwapRule) error {
+	v.Operation = "createEndUserEvmSwap"
 	b, err := json.Marshal(v)
 	t.union = b
 	return err
@@ -17210,6 +18055,7 @@ func (t *Rule) FromCreateEndUserEvmSwapRule(v CreateEndUserEvmSwapRule) error {
 
 // MergeCreateEndUserEvmSwapRule performs a merge with any union data inside the Rule, using the provided CreateEndUserEvmSwapRule
 func (t *Rule) MergeCreateEndUserEvmSwapRule(v CreateEndUserEvmSwapRule) error {
+	v.Operation = "createEndUserEvmSwap"
 	b, err := json.Marshal(v)
 	if err != nil {
 		return err
@@ -17218,6 +18064,99 @@ func (t *Rule) MergeCreateEndUserEvmSwapRule(v CreateEndUserEvmSwapRule) error {
 	merged, err := runtime.JsonMerge(t.union, b)
 	t.union = merged
 	return err
+}
+
+// AsTransferRule returns the union data inside the Rule as a TransferRule
+func (t Rule) AsTransferRule() (TransferRule, error) {
+	var body TransferRule
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTransferRule overwrites any union data inside the Rule as the provided TransferRule
+func (t *Rule) FromTransferRule(v TransferRule) error {
+	v.Operation = "transfer"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTransferRule performs a merge with any union data inside the Rule, using the provided TransferRule
+func (t *Rule) MergeTransferRule(v TransferRule) error {
+	v.Operation = "transfer"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t Rule) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"operation"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t Rule) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "createEndUserEvmSwap":
+		return t.AsCreateEndUserEvmSwapRule()
+	case "prepareUserOperation":
+		return t.AsPrepareUserOperationRule()
+	case "sendEndUserEvmAsset":
+		return t.AsSendEndUserEvmAssetRule()
+	case "sendEndUserEvmTransaction":
+		return t.AsSendEndUserEvmTransactionRule()
+	case "sendEndUserOperation":
+		return t.AsSendEndUserOperationRule()
+	case "sendEndUserSolAsset":
+		return t.AsSendEndUserSolAssetRule()
+	case "sendEndUserSolTransaction":
+		return t.AsSendEndUserSolTransactionRule()
+	case "sendEvmTransaction":
+		return t.AsSendEvmTransactionRule()
+	case "sendSolTransaction":
+		return t.AsSendSolTransactionRule()
+	case "sendUserOperation":
+		return t.AsSendUserOperationRule()
+	case "signEndUserEvmHash":
+		return t.AsSignEndUserEvmHashRule()
+	case "signEndUserEvmMessage":
+		return t.AsSignEndUserEvmMessageRule()
+	case "signEndUserEvmTransaction":
+		return t.AsSignEndUserEvmTransactionRule()
+	case "signEndUserEvmTypedData":
+		return t.AsSignEndUserEvmTypedDataRule()
+	case "signEndUserSolMessage":
+		return t.AsSignEndUserSolMessageRule()
+	case "signEndUserSolTransaction":
+		return t.AsSignEndUserSolTransactionRule()
+	case "signEvmHash":
+		return t.AsSignEvmHashRule()
+	case "signEvmMessage":
+		return t.AsSignEvmMessageRule()
+	case "signEvmTransaction":
+		return t.AsSignEvmTransactionRule()
+	case "signEvmTypedData":
+		return t.AsSignEvmTypedDataRule()
+	case "signSolMessage":
+		return t.AsSignSolMessageRule()
+	case "signSolTransaction":
+		return t.AsSignSolTransactionRule()
+	case "transfer":
+		return t.AsTransferRule()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
 }
 
 func (t Rule) MarshalJSON() ([]byte, error) {
@@ -20268,6 +21207,185 @@ func (t *TaxAttestation) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsEvmAddressCriterion returns the union data inside the TransferCriteria_Item as a EvmAddressCriterion
+func (t TransferCriteria_Item) AsEvmAddressCriterion() (EvmAddressCriterion, error) {
+	var body EvmAddressCriterion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEvmAddressCriterion overwrites any union data inside the TransferCriteria_Item as the provided EvmAddressCriterion
+func (t *TransferCriteria_Item) FromEvmAddressCriterion(v EvmAddressCriterion) error {
+	v.Type = "evmAddress"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEvmAddressCriterion performs a merge with any union data inside the TransferCriteria_Item, using the provided EvmAddressCriterion
+func (t *TransferCriteria_Item) MergeEvmAddressCriterion(v EvmAddressCriterion) error {
+	v.Type = "evmAddress"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsEvmNetworkCriterion returns the union data inside the TransferCriteria_Item as a EvmNetworkCriterion
+func (t TransferCriteria_Item) AsEvmNetworkCriterion() (EvmNetworkCriterion, error) {
+	var body EvmNetworkCriterion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromEvmNetworkCriterion overwrites any union data inside the TransferCriteria_Item as the provided EvmNetworkCriterion
+func (t *TransferCriteria_Item) FromEvmNetworkCriterion(v EvmNetworkCriterion) error {
+	v.Type = "evmNetwork"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeEvmNetworkCriterion performs a merge with any union data inside the TransferCriteria_Item, using the provided EvmNetworkCriterion
+func (t *TransferCriteria_Item) MergeEvmNetworkCriterion(v EvmNetworkCriterion) error {
+	v.Type = "evmNetwork"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSolAddressCriterion returns the union data inside the TransferCriteria_Item as a SolAddressCriterion
+func (t TransferCriteria_Item) AsSolAddressCriterion() (SolAddressCriterion, error) {
+	var body SolAddressCriterion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSolAddressCriterion overwrites any union data inside the TransferCriteria_Item as the provided SolAddressCriterion
+func (t *TransferCriteria_Item) FromSolAddressCriterion(v SolAddressCriterion) error {
+	v.Type = "solAddress"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSolAddressCriterion performs a merge with any union data inside the TransferCriteria_Item, using the provided SolAddressCriterion
+func (t *TransferCriteria_Item) MergeSolAddressCriterion(v SolAddressCriterion) error {
+	v.Type = "solAddress"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSolNetworkCriterion returns the union data inside the TransferCriteria_Item as a SolNetworkCriterion
+func (t TransferCriteria_Item) AsSolNetworkCriterion() (SolNetworkCriterion, error) {
+	var body SolNetworkCriterion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSolNetworkCriterion overwrites any union data inside the TransferCriteria_Item as the provided SolNetworkCriterion
+func (t *TransferCriteria_Item) FromSolNetworkCriterion(v SolNetworkCriterion) error {
+	v.Type = "solNetwork"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSolNetworkCriterion performs a merge with any union data inside the TransferCriteria_Item, using the provided SolNetworkCriterion
+func (t *TransferCriteria_Item) MergeSolNetworkCriterion(v SolNetworkCriterion) error {
+	v.Type = "solNetwork"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsTransferAmountCriterion returns the union data inside the TransferCriteria_Item as a TransferAmountCriterion
+func (t TransferCriteria_Item) AsTransferAmountCriterion() (TransferAmountCriterion, error) {
+	var body TransferAmountCriterion
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromTransferAmountCriterion overwrites any union data inside the TransferCriteria_Item as the provided TransferAmountCriterion
+func (t *TransferCriteria_Item) FromTransferAmountCriterion(v TransferAmountCriterion) error {
+	v.Type = "transferAmount"
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeTransferAmountCriterion performs a merge with any union data inside the TransferCriteria_Item, using the provided TransferAmountCriterion
+func (t *TransferCriteria_Item) MergeTransferAmountCriterion(v TransferAmountCriterion) error {
+	v.Type = "transferAmount"
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JsonMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t TransferCriteria_Item) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t TransferCriteria_Item) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "evmAddress":
+		return t.AsEvmAddressCriterion()
+	case "evmNetwork":
+		return t.AsEvmNetworkCriterion()
+	case "solAddress":
+		return t.AsSolAddressCriterion()
+	case "solNetwork":
+		return t.AsSolNetworkCriterion()
+	case "transferAmount":
+		return t.AsTransferAmountCriterion()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t TransferCriteria_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *TransferCriteria_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsTransfersAccount returns the union data inside the TransferSource as a TransfersAccount
 func (t TransferSource) AsTransfersAccount() (TransfersAccount, error) {
 	var body TransfersAccount
@@ -21369,6 +22487,11 @@ func WithRequestEditorFn(fn RequestEditorFn) ClientOption {
 
 // The interface specification for the client above.
 type ClientInterface interface {
+	// CreateTopUpLinkWithBody request with any body
+	CreateTopUpLinkWithBody(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	CreateTopUpLink(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListFoundationAccounts request
 	ListFoundationAccounts(ctx context.Context, params *ListFoundationAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -21385,6 +22508,17 @@ type ClientInterface interface {
 
 	// GetBalanceByAsset request
 	GetBalanceByAsset(ctx context.Context, accountId AccountId, asset Asset, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DeleteAccountPolicy request
+	DeleteAccountPolicy(ctx context.Context, accountId AccountId, params *DeleteAccountPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetAccountPolicy request
+	GetAccountPolicy(ctx context.Context, accountId AccountId, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// UpdateAccountPolicyWithBody request with any body
+	UpdateAccountPolicyWithBody(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	UpdateAccountPolicy(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, body UpdateAccountPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListCustomers request
 	ListCustomers(ctx context.Context, params *ListCustomersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -21444,8 +22578,20 @@ type ClientInterface interface {
 
 	UpdateWebhookSubscription(ctx context.Context, subscriptionId openapi_types.UUID, body UpdateWebhookSubscriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListWebhookSubscriptionDeliveries request
+	ListWebhookSubscriptionDeliveries(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetWebhookSubscriptionDelivery request
+	GetWebhookSubscriptionDelivery(ctx context.Context, subscriptionId openapi_types.UUID, deliveryId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListWebhookSubscriptionEvents request
 	ListWebhookSubscriptionEvents(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListWebhookSubscriptionMatches request
+	ListWebhookSubscriptionMatches(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionMatchesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetWebhookSubscriptionMatch request
+	GetWebhookSubscriptionMatch(ctx context.Context, subscriptionId openapi_types.UUID, matchId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListDepositDestinations request
 	ListDepositDestinations(ctx context.Context, params *ListDepositDestinationsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -21543,6 +22689,16 @@ type ClientInterface interface {
 
 	CloseBorrowPositionWithEndUserAccount(ctx context.Context, userId string, address string, params *CloseBorrowPositionWithEndUserAccountParams, body CloseBorrowPositionWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// DepositToVaultWithEndUserEvmSmartAccountWithBody request with any body
+	DepositToVaultWithEndUserEvmSmartAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DepositToVaultWithEndUserEvmSmartAccount(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, body DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WithdrawFromVaultWithEndUserEvmSmartAccountWithBody request with any body
+	WithdrawFromVaultWithEndUserEvmSmartAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	WithdrawFromVaultWithEndUserEvmSmartAccount(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, body WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// SendUserOperationWithEndUserAccountWithBody request with any body
 	SendUserOperationWithEndUserAccountWithBody(ctx context.Context, userId string, address string, params *SendUserOperationWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -21550,6 +22706,19 @@ type ClientInterface interface {
 
 	// GetUserOperationWithEndUserAccount request
 	GetUserOperationWithEndUserAccount(ctx context.Context, userId string, address string, userOpHash string, params *GetUserOperationWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// DepositToVaultWithEndUserAccountWithBody request with any body
+	DepositToVaultWithEndUserAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	DepositToVaultWithEndUserAccount(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, body DepositToVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListLendPositionsWithEndUserAccount request
+	ListLendPositionsWithEndUserAccount(ctx context.Context, userId string, address string, params *ListLendPositionsWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WithdrawFromVaultWithEndUserAccountWithBody request with any body
+	WithdrawFromVaultWithEndUserAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	WithdrawFromVaultWithEndUserAccount(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, body WithdrawFromVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SendEvmAssetWithEndUserAccountWithBody request with any body
 	SendEvmAssetWithEndUserAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, asset Asset, params *SendEvmAssetWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -21987,7 +23156,7 @@ type ClientInterface interface {
 	DeletePolicy(ctx context.Context, policyId string, params *DeletePolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetPolicyById request
-	GetPolicyById(ctx context.Context, policyId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GetPolicyById(ctx context.Context, policyId string, params *GetPolicyByIdParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UpdatePolicyWithBody request with any body
 	UpdatePolicyWithBody(ctx context.Context, policyId string, params *UpdatePolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -22003,9 +23172,9 @@ type ClientInterface interface {
 	ResumePolicy(ctx context.Context, policyId string, params *ResumePolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SimulatePoliciesWithBody request with any body
-	SimulatePoliciesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SimulatePoliciesWithBody(ctx context.Context, params *SimulatePoliciesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SimulatePolicies(ctx context.Context, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SimulatePolicies(ctx context.Context, params *SimulatePoliciesParams, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListSolanaAccounts request
 	ListSolanaAccounts(ctx context.Context, params *ListSolanaAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -22064,11 +23233,6 @@ type ClientInterface interface {
 	// ListSolanaTokenBalances request
 	ListSolanaTokenBalances(ctx context.Context, network ListSolanaTokenBalancesNetwork, address string, params *ListSolanaTokenBalancesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	// CreateTopUpLinkWithBody request with any body
-	CreateTopUpLinkWithBody(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
-
-	CreateTopUpLink(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
-
 	// ListTransfers request
 	ListTransfers(ctx context.Context, params *ListTransfersParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -22125,6 +23289,30 @@ type ClientInterface interface {
 	VerifyX402PaymentWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	VerifyX402Payment(ctx context.Context, body VerifyX402PaymentJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+}
+
+func (c *CDPClient) CreateTopUpLinkWithBody(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTopUpLinkRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) CreateTopUpLink(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCreateTopUpLinkRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
 }
 
 func (c *CDPClient) ListFoundationAccounts(ctx context.Context, params *ListFoundationAccountsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22189,6 +23377,54 @@ func (c *CDPClient) ListBalances(ctx context.Context, accountId AccountId, param
 
 func (c *CDPClient) GetBalanceByAsset(ctx context.Context, accountId AccountId, asset Asset, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetBalanceByAssetRequest(c.Server, accountId, asset)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) DeleteAccountPolicy(ctx context.Context, accountId AccountId, params *DeleteAccountPolicyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDeleteAccountPolicyRequest(c.Server, accountId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) GetAccountPolicy(ctx context.Context, accountId AccountId, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetAccountPolicyRequest(c.Server, accountId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) UpdateAccountPolicyWithBody(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAccountPolicyRequestWithBody(c.Server, accountId, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) UpdateAccountPolicy(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, body UpdateAccountPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUpdateAccountPolicyRequest(c.Server, accountId, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -22451,8 +23687,56 @@ func (c *CDPClient) UpdateWebhookSubscription(ctx context.Context, subscriptionI
 	return c.Client.Do(req)
 }
 
+func (c *CDPClient) ListWebhookSubscriptionDeliveries(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionDeliveriesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWebhookSubscriptionDeliveriesRequest(c.Server, subscriptionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) GetWebhookSubscriptionDelivery(ctx context.Context, subscriptionId openapi_types.UUID, deliveryId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWebhookSubscriptionDeliveryRequest(c.Server, subscriptionId, deliveryId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *CDPClient) ListWebhookSubscriptionEvents(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionEventsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListWebhookSubscriptionEventsRequest(c.Server, subscriptionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) ListWebhookSubscriptionMatches(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionMatchesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListWebhookSubscriptionMatchesRequest(c.Server, subscriptionId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) GetWebhookSubscriptionMatch(ctx context.Context, subscriptionId openapi_types.UUID, matchId openapi_types.UUID, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetWebhookSubscriptionMatchRequest(c.Server, subscriptionId, matchId)
 	if err != nil {
 		return nil, err
 	}
@@ -22907,6 +24191,54 @@ func (c *CDPClient) CloseBorrowPositionWithEndUserAccount(ctx context.Context, u
 	return c.Client.Do(req)
 }
 
+func (c *CDPClient) DepositToVaultWithEndUserEvmSmartAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDepositToVaultWithEndUserEvmSmartAccountRequestWithBody(c.Server, userId, address, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) DepositToVaultWithEndUserEvmSmartAccount(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, body DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDepositToVaultWithEndUserEvmSmartAccountRequest(c.Server, userId, address, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) WithdrawFromVaultWithEndUserEvmSmartAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWithdrawFromVaultWithEndUserEvmSmartAccountRequestWithBody(c.Server, userId, address, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) WithdrawFromVaultWithEndUserEvmSmartAccount(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, body WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWithdrawFromVaultWithEndUserEvmSmartAccountRequest(c.Server, userId, address, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *CDPClient) SendUserOperationWithEndUserAccountWithBody(ctx context.Context, userId string, address string, params *SendUserOperationWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSendUserOperationWithEndUserAccountRequestWithBody(c.Server, userId, address, params, contentType, body)
 	if err != nil {
@@ -22933,6 +24265,66 @@ func (c *CDPClient) SendUserOperationWithEndUserAccount(ctx context.Context, use
 
 func (c *CDPClient) GetUserOperationWithEndUserAccount(ctx context.Context, userId string, address string, userOpHash string, params *GetUserOperationWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetUserOperationWithEndUserAccountRequest(c.Server, userId, address, userOpHash, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) DepositToVaultWithEndUserAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDepositToVaultWithEndUserAccountRequestWithBody(c.Server, userId, address, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) DepositToVaultWithEndUserAccount(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, body DepositToVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewDepositToVaultWithEndUserAccountRequest(c.Server, userId, address, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) ListLendPositionsWithEndUserAccount(ctx context.Context, userId string, address string, params *ListLendPositionsWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListLendPositionsWithEndUserAccountRequest(c.Server, userId, address, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) WithdrawFromVaultWithEndUserAccountWithBody(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWithdrawFromVaultWithEndUserAccountRequestWithBody(c.Server, userId, address, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *CDPClient) WithdrawFromVaultWithEndUserAccount(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, body WithdrawFromVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWithdrawFromVaultWithEndUserAccountRequest(c.Server, userId, address, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -24923,8 +26315,8 @@ func (c *CDPClient) DeletePolicy(ctx context.Context, policyId string, params *D
 	return c.Client.Do(req)
 }
 
-func (c *CDPClient) GetPolicyById(ctx context.Context, policyId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGetPolicyByIdRequest(c.Server, policyId)
+func (c *CDPClient) GetPolicyById(ctx context.Context, policyId string, params *GetPolicyByIdParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetPolicyByIdRequest(c.Server, policyId, params)
 	if err != nil {
 		return nil, err
 	}
@@ -24995,8 +26387,8 @@ func (c *CDPClient) ResumePolicy(ctx context.Context, policyId string, params *R
 	return c.Client.Do(req)
 }
 
-func (c *CDPClient) SimulatePoliciesWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSimulatePoliciesRequestWithBody(c.Server, contentType, body)
+func (c *CDPClient) SimulatePoliciesWithBody(ctx context.Context, params *SimulatePoliciesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSimulatePoliciesRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -25007,8 +26399,8 @@ func (c *CDPClient) SimulatePoliciesWithBody(ctx context.Context, contentType st
 	return c.Client.Do(req)
 }
 
-func (c *CDPClient) SimulatePolicies(ctx context.Context, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSimulatePoliciesRequest(c.Server, body)
+func (c *CDPClient) SimulatePolicies(ctx context.Context, params *SimulatePoliciesParams, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSimulatePoliciesRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -25283,30 +26675,6 @@ func (c *CDPClient) ListSolanaTokenBalances(ctx context.Context, network ListSol
 	return c.Client.Do(req)
 }
 
-func (c *CDPClient) CreateTopUpLinkWithBody(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateTopUpLinkRequestWithBody(c.Server, params, contentType, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
-func (c *CDPClient) CreateTopUpLink(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCreateTopUpLinkRequest(c.Server, params, body)
-	if err != nil {
-		return nil, err
-	}
-	req = req.WithContext(ctx)
-	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
-		return nil, err
-	}
-	return c.Client.Do(req)
-}
-
 func (c *CDPClient) ListTransfers(ctx context.Context, params *ListTransfersParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewListTransfersRequest(c.Server, params)
 	if err != nil {
@@ -25557,6 +26925,61 @@ func (c *CDPClient) VerifyX402Payment(ctx context.Context, body VerifyX402Paymen
 		return nil, err
 	}
 	return c.Client.Do(req)
+}
+
+// NewCreateTopUpLinkRequest calls the generic CreateTopUpLink builder with application/json body
+func NewCreateTopUpLinkRequest(server string, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewCreateTopUpLinkRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewCreateTopUpLinkRequestWithBody generates requests for CreateTopUpLink with any type of body
+func NewCreateTopUpLinkRequestWithBody(server string, params *CreateTopUpLinkParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/acceptance/top-up-links")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XIdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Idempotency-Key", runtime.ParamLocationHeader, *params.XIdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Idempotency-Key", headerParam0)
+		}
+
+	}
+
+	return req, nil
 }
 
 // NewListFoundationAccountsRequest generates requests for ListFoundationAccounts
@@ -25853,6 +27276,151 @@ func NewGetBalanceByAssetRequest(server string, accountId AccountId, asset Asset
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDeleteAccountPolicyRequest generates requests for DeleteAccountPolicy
+func NewDeleteAccountPolicyRequest(server string, accountId AccountId, params *DeleteAccountPolicyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "accountId", runtime.ParamLocationPath, accountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/accounts/%s/policy", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.XIdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Idempotency-Key", runtime.ParamLocationHeader, *params.XIdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Idempotency-Key", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetAccountPolicyRequest generates requests for GetAccountPolicy
+func NewGetAccountPolicyRequest(server string, accountId AccountId) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "accountId", runtime.ParamLocationPath, accountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/accounts/%s/policy", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewUpdateAccountPolicyRequest calls the generic UpdateAccountPolicy builder with application/json body
+func NewUpdateAccountPolicyRequest(server string, accountId AccountId, params *UpdateAccountPolicyParams, body UpdateAccountPolicyJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewUpdateAccountPolicyRequestWithBody(server, accountId, params, "application/json", bodyReader)
+}
+
+// NewUpdateAccountPolicyRequestWithBody generates requests for UpdateAccountPolicy with any type of body
+func NewUpdateAccountPolicyRequestWithBody(server string, accountId AccountId, params *UpdateAccountPolicyParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "accountId", runtime.ParamLocationPath, accountId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/accounts/%s/policy", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XIdempotencyKey != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Idempotency-Key", runtime.ParamLocationHeader, *params.XIdempotencyKey)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Idempotency-Key", headerParam0)
+		}
+
 	}
 
 	return req, nil
@@ -26684,6 +28252,135 @@ func NewUpdateWebhookSubscriptionRequestWithBody(server string, subscriptionId o
 	return req, nil
 }
 
+// NewListWebhookSubscriptionDeliveriesRequest generates requests for ListWebhookSubscriptionDeliveries
+func NewListWebhookSubscriptionDeliveriesRequest(server string, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionDeliveriesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "subscriptionId", runtime.ParamLocationPath, subscriptionId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/data/webhooks/subscriptions/%s/deliveries", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageSize", runtime.ParamLocationQuery, *params.PageSize); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageToken", runtime.ParamLocationQuery, *params.PageToken); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.MatchId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "matchId", runtime.ParamLocationQuery, *params.MatchId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetWebhookSubscriptionDeliveryRequest generates requests for GetWebhookSubscriptionDelivery
+func NewGetWebhookSubscriptionDeliveryRequest(server string, subscriptionId openapi_types.UUID, deliveryId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "subscriptionId", runtime.ParamLocationPath, subscriptionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "deliveryId", runtime.ParamLocationPath, deliveryId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/data/webhooks/subscriptions/%s/deliveries/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListWebhookSubscriptionEventsRequest generates requests for ListWebhookSubscriptionEvents
 func NewListWebhookSubscriptionEventsRequest(server string, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionEventsParams) (*http.Request, error) {
 	var err error
@@ -26778,6 +28475,199 @@ func NewListWebhookSubscriptionEventsRequest(server string, subscriptionId opena
 		}
 
 		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListWebhookSubscriptionMatchesRequest generates requests for ListWebhookSubscriptionMatches
+func NewListWebhookSubscriptionMatchesRequest(server string, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionMatchesParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "subscriptionId", runtime.ParamLocationPath, subscriptionId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/data/webhooks/subscriptions/%s/matches", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageSize", runtime.ParamLocationQuery, *params.PageSize); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageToken", runtime.ParamLocationQuery, *params.PageToken); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.EventId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "eventId", runtime.ParamLocationQuery, *params.EventId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.MinCreatedAt != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "minCreatedAt", runtime.ParamLocationQuery, *params.MinCreatedAt); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.MaxCreatedAt != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "maxCreatedAt", runtime.ParamLocationQuery, *params.MaxCreatedAt); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.EventTypes != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "eventTypes", runtime.ParamLocationQuery, *params.EventTypes); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Status != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "status", runtime.ParamLocationQuery, *params.Status); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetWebhookSubscriptionMatchRequest generates requests for GetWebhookSubscriptionMatch
+func NewGetWebhookSubscriptionMatchRequest(server string, subscriptionId openapi_types.UUID, matchId openapi_types.UUID) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "subscriptionId", runtime.ParamLocationPath, subscriptionId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "matchId", runtime.ParamLocationPath, matchId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/data/webhooks/subscriptions/%s/matches/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -28781,6 +30671,188 @@ func NewCloseBorrowPositionWithEndUserAccountRequestWithBody(server string, user
 	return req, nil
 }
 
+// NewDepositToVaultWithEndUserEvmSmartAccountRequest calls the generic DepositToVaultWithEndUserEvmSmartAccount builder with application/json body
+func NewDepositToVaultWithEndUserEvmSmartAccountRequest(server string, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, body DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDepositToVaultWithEndUserEvmSmartAccountRequestWithBody(server, userId, address, params, "application/json", bodyReader)
+}
+
+// NewDepositToVaultWithEndUserEvmSmartAccountRequestWithBody generates requests for DepositToVaultWithEndUserEvmSmartAccount with any type of body
+func NewDepositToVaultWithEndUserEvmSmartAccountRequestWithBody(server string, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "userId", runtime.ParamLocationPath, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "address", runtime.ParamLocationPath, address)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/embedded-wallet-api/end-users/%s/evm/smart-accounts/%s/lend/deposit", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.ProjectID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "projectID", runtime.ParamLocationQuery, *params.ProjectID); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWalletAuth != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Wallet-Auth", runtime.ParamLocationHeader, *params.XWalletAuth)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Wallet-Auth", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewWithdrawFromVaultWithEndUserEvmSmartAccountRequest calls the generic WithdrawFromVaultWithEndUserEvmSmartAccount builder with application/json body
+func NewWithdrawFromVaultWithEndUserEvmSmartAccountRequest(server string, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, body WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewWithdrawFromVaultWithEndUserEvmSmartAccountRequestWithBody(server, userId, address, params, "application/json", bodyReader)
+}
+
+// NewWithdrawFromVaultWithEndUserEvmSmartAccountRequestWithBody generates requests for WithdrawFromVaultWithEndUserEvmSmartAccount with any type of body
+func NewWithdrawFromVaultWithEndUserEvmSmartAccountRequestWithBody(server string, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "userId", runtime.ParamLocationPath, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "address", runtime.ParamLocationPath, address)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/embedded-wallet-api/end-users/%s/evm/smart-accounts/%s/lend/withdraw", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.ProjectID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "projectID", runtime.ParamLocationQuery, *params.ProjectID); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWalletAuth != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Wallet-Auth", runtime.ParamLocationHeader, *params.XWalletAuth)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Wallet-Auth", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewSendUserOperationWithEndUserAccountRequest calls the generic SendUserOperationWithEndUserAccount builder with application/json body
 func NewSendUserOperationWithEndUserAccountRequest(server string, userId string, address string, params *SendUserOperationWithEndUserAccountParams, body SendUserOperationWithEndUserAccountJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
@@ -28959,6 +31031,299 @@ func NewGetUserOperationWithEndUserAccountRequest(server string, userId string, 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewDepositToVaultWithEndUserAccountRequest calls the generic DepositToVaultWithEndUserAccount builder with application/json body
+func NewDepositToVaultWithEndUserAccountRequest(server string, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, body DepositToVaultWithEndUserAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewDepositToVaultWithEndUserAccountRequestWithBody(server, userId, address, params, "application/json", bodyReader)
+}
+
+// NewDepositToVaultWithEndUserAccountRequestWithBody generates requests for DepositToVaultWithEndUserAccount with any type of body
+func NewDepositToVaultWithEndUserAccountRequestWithBody(server string, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "userId", runtime.ParamLocationPath, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "address", runtime.ParamLocationPath, address)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/embedded-wallet-api/end-users/%s/evm/%s/lend/deposit", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.ProjectID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "projectID", runtime.ParamLocationQuery, *params.ProjectID); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWalletAuth != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Wallet-Auth", runtime.ParamLocationHeader, *params.XWalletAuth)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Wallet-Auth", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewListLendPositionsWithEndUserAccountRequest generates requests for ListLendPositionsWithEndUserAccount
+func NewListLendPositionsWithEndUserAccountRequest(server string, userId string, address string, params *ListLendPositionsWithEndUserAccountParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "userId", runtime.ParamLocationPath, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "address", runtime.ParamLocationPath, address)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/embedded-wallet-api/end-users/%s/evm/%s/lend/positions", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.VaultIds != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", false, "vaultIds", runtime.ParamLocationQuery, *params.VaultIds); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PageSize != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageSize", runtime.ParamLocationQuery, *params.PageSize); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.PageToken != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageToken", runtime.ParamLocationQuery, *params.PageToken); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.ProjectID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "projectID", runtime.ParamLocationQuery, *params.ProjectID); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewWithdrawFromVaultWithEndUserAccountRequest calls the generic WithdrawFromVaultWithEndUserAccount builder with application/json body
+func NewWithdrawFromVaultWithEndUserAccountRequest(server string, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, body WithdrawFromVaultWithEndUserAccountJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewWithdrawFromVaultWithEndUserAccountRequestWithBody(server, userId, address, params, "application/json", bodyReader)
+}
+
+// NewWithdrawFromVaultWithEndUserAccountRequestWithBody generates requests for WithdrawFromVaultWithEndUserAccount with any type of body
+func NewWithdrawFromVaultWithEndUserAccountRequestWithBody(server string, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "userId", runtime.ParamLocationPath, userId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "address", runtime.ParamLocationPath, address)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v2/embedded-wallet-api/end-users/%s/evm/%s/lend/withdraw", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.ProjectID != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "projectID", runtime.ParamLocationQuery, *params.ProjectID); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.XWalletAuth != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Wallet-Auth", runtime.ParamLocationHeader, *params.XWalletAuth)
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-Wallet-Auth", headerParam0)
+		}
+
 	}
 
 	return req, nil
@@ -35530,6 +37895,22 @@ func NewListPoliciesRequest(server string, params *ListPoliciesParams) (*http.Re
 	if params != nil {
 		queryValues := queryURL.Query()
 
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
 		if params.PageSize != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "pageSize", runtime.ParamLocationQuery, *params.PageSize); err != nil {
@@ -35619,6 +38000,28 @@ func NewCreatePolicyRequestWithBody(server string, params *CreatePolicyParams, c
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("POST", queryURL.String(), body)
 	if err != nil {
 		return nil, err
@@ -35670,6 +38073,28 @@ func NewDeletePolicyRequest(server string, policyId string, params *DeletePolicy
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -35694,7 +38119,7 @@ func NewDeletePolicyRequest(server string, policyId string, params *DeletePolicy
 }
 
 // NewGetPolicyByIdRequest generates requests for GetPolicyById
-func NewGetPolicyByIdRequest(server string, policyId string) (*http.Request, error) {
+func NewGetPolicyByIdRequest(server string, policyId string, params *GetPolicyByIdParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -35717,6 +38142,28 @@ func NewGetPolicyByIdRequest(server string, policyId string) (*http.Request, err
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -35762,6 +38209,28 @@ func NewUpdatePolicyRequestWithBody(server string, policyId string, params *Upda
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -35826,6 +38295,28 @@ func NewPausePolicyRequestWithBody(server string, policyId string, params *Pause
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("POST", queryURL.String(), body)
 	if err != nil {
 		return nil, err
@@ -35877,6 +38368,28 @@ func NewResumePolicyRequest(server string, policyId string, params *ResumePolicy
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("POST", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -35901,18 +38414,18 @@ func NewResumePolicyRequest(server string, policyId string, params *ResumePolicy
 }
 
 // NewSimulatePoliciesRequest calls the generic SimulatePolicies builder with application/json body
-func NewSimulatePoliciesRequest(server string, body SimulatePoliciesJSONRequestBody) (*http.Request, error) {
+func NewSimulatePoliciesRequest(server string, params *SimulatePoliciesParams, body SimulatePoliciesJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewSimulatePoliciesRequestWithBody(server, "application/json", bodyReader)
+	return NewSimulatePoliciesRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewSimulatePoliciesRequestWithBody generates requests for SimulatePolicies with any type of body
-func NewSimulatePoliciesRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewSimulatePoliciesRequestWithBody(server string, params *SimulatePoliciesParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -35928,6 +38441,28 @@ func NewSimulatePoliciesRequestWithBody(server string, contentType string, body 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.GroupType != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "groupType", runtime.ParamLocationQuery, *params.GroupType); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -36739,61 +39274,6 @@ func NewListSolanaTokenBalancesRequest(server string, network ListSolanaTokenBal
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
-	}
-
-	return req, nil
-}
-
-// NewCreateTopUpLinkRequest calls the generic CreateTopUpLink builder with application/json body
-func NewCreateTopUpLinkRequest(server string, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody) (*http.Request, error) {
-	var bodyReader io.Reader
-	buf, err := json.Marshal(body)
-	if err != nil {
-		return nil, err
-	}
-	bodyReader = bytes.NewReader(buf)
-	return NewCreateTopUpLinkRequestWithBody(server, params, "application/json", bodyReader)
-}
-
-// NewCreateTopUpLinkRequestWithBody generates requests for CreateTopUpLink with any type of body
-func NewCreateTopUpLinkRequestWithBody(server string, params *CreateTopUpLinkParams, contentType string, body io.Reader) (*http.Request, error) {
-	var err error
-
-	serverURL, err := url.Parse(server)
-	if err != nil {
-		return nil, err
-	}
-
-	operationPath := fmt.Sprintf("/v2/top-up-links")
-	if operationPath[0] == '/' {
-		operationPath = "." + operationPath
-	}
-
-	queryURL, err := serverURL.Parse(operationPath)
-	if err != nil {
-		return nil, err
-	}
-
-	req, err := http.NewRequest("POST", queryURL.String(), body)
-	if err != nil {
-		return nil, err
-	}
-
-	req.Header.Add("Content-Type", contentType)
-
-	if params != nil {
-
-		if params.XIdempotencyKey != nil {
-			var headerParam0 string
-
-			headerParam0, err = runtime.StyleParamWithLocation("simple", false, "X-Idempotency-Key", runtime.ParamLocationHeader, *params.XIdempotencyKey)
-			if err != nil {
-				return nil, err
-			}
-
-			req.Header.Set("X-Idempotency-Key", headerParam0)
-		}
-
 	}
 
 	return req, nil
@@ -37962,6 +40442,11 @@ func WithBaseURL(baseURL string) ClientOption {
 
 // ClientWithResponsesInterface is the interface specification for the client with responses above.
 type ClientWithResponsesInterface interface {
+	// CreateTopUpLinkWithBodyWithResponse request with any body
+	CreateTopUpLinkWithBodyWithResponse(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error)
+
+	CreateTopUpLinkWithResponse(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error)
+
 	// ListFoundationAccountsWithResponse request
 	ListFoundationAccountsWithResponse(ctx context.Context, params *ListFoundationAccountsParams, reqEditors ...RequestEditorFn) (*ListFoundationAccountsResponse, error)
 
@@ -37978,6 +40463,17 @@ type ClientWithResponsesInterface interface {
 
 	// GetBalanceByAssetWithResponse request
 	GetBalanceByAssetWithResponse(ctx context.Context, accountId AccountId, asset Asset, reqEditors ...RequestEditorFn) (*GetBalanceByAssetResponse, error)
+
+	// DeleteAccountPolicyWithResponse request
+	DeleteAccountPolicyWithResponse(ctx context.Context, accountId AccountId, params *DeleteAccountPolicyParams, reqEditors ...RequestEditorFn) (*DeleteAccountPolicyResponse, error)
+
+	// GetAccountPolicyWithResponse request
+	GetAccountPolicyWithResponse(ctx context.Context, accountId AccountId, reqEditors ...RequestEditorFn) (*GetAccountPolicyResponse, error)
+
+	// UpdateAccountPolicyWithBodyWithResponse request with any body
+	UpdateAccountPolicyWithBodyWithResponse(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAccountPolicyResponse, error)
+
+	UpdateAccountPolicyWithResponse(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, body UpdateAccountPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountPolicyResponse, error)
 
 	// ListCustomersWithResponse request
 	ListCustomersWithResponse(ctx context.Context, params *ListCustomersParams, reqEditors ...RequestEditorFn) (*ListCustomersResponse, error)
@@ -38037,8 +40533,20 @@ type ClientWithResponsesInterface interface {
 
 	UpdateWebhookSubscriptionWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, body UpdateWebhookSubscriptionJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateWebhookSubscriptionResponse, error)
 
+	// ListWebhookSubscriptionDeliveriesWithResponse request
+	ListWebhookSubscriptionDeliveriesWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionDeliveriesParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionDeliveriesResponse, error)
+
+	// GetWebhookSubscriptionDeliveryWithResponse request
+	GetWebhookSubscriptionDeliveryWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, deliveryId string, reqEditors ...RequestEditorFn) (*GetWebhookSubscriptionDeliveryResponse, error)
+
 	// ListWebhookSubscriptionEventsWithResponse request
 	ListWebhookSubscriptionEventsWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionEventsParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionEventsResponse, error)
+
+	// ListWebhookSubscriptionMatchesWithResponse request
+	ListWebhookSubscriptionMatchesWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionMatchesParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionMatchesResponse, error)
+
+	// GetWebhookSubscriptionMatchWithResponse request
+	GetWebhookSubscriptionMatchWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, matchId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetWebhookSubscriptionMatchResponse, error)
 
 	// ListDepositDestinationsWithResponse request
 	ListDepositDestinationsWithResponse(ctx context.Context, params *ListDepositDestinationsParams, reqEditors ...RequestEditorFn) (*ListDepositDestinationsResponse, error)
@@ -38136,6 +40644,16 @@ type ClientWithResponsesInterface interface {
 
 	CloseBorrowPositionWithEndUserAccountWithResponse(ctx context.Context, userId string, address string, params *CloseBorrowPositionWithEndUserAccountParams, body CloseBorrowPositionWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*CloseBorrowPositionWithEndUserAccountResponse, error)
 
+	// DepositToVaultWithEndUserEvmSmartAccountWithBodyWithResponse request with any body
+	DepositToVaultWithEndUserEvmSmartAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserEvmSmartAccountResponse, error)
+
+	DepositToVaultWithEndUserEvmSmartAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, body DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserEvmSmartAccountResponse, error)
+
+	// WithdrawFromVaultWithEndUserEvmSmartAccountWithBodyWithResponse request with any body
+	WithdrawFromVaultWithEndUserEvmSmartAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserEvmSmartAccountResponse, error)
+
+	WithdrawFromVaultWithEndUserEvmSmartAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, body WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserEvmSmartAccountResponse, error)
+
 	// SendUserOperationWithEndUserAccountWithBodyWithResponse request with any body
 	SendUserOperationWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address string, params *SendUserOperationWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendUserOperationWithEndUserAccountResponse, error)
 
@@ -38143,6 +40661,19 @@ type ClientWithResponsesInterface interface {
 
 	// GetUserOperationWithEndUserAccountWithResponse request
 	GetUserOperationWithEndUserAccountWithResponse(ctx context.Context, userId string, address string, userOpHash string, params *GetUserOperationWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*GetUserOperationWithEndUserAccountResponse, error)
+
+	// DepositToVaultWithEndUserAccountWithBodyWithResponse request with any body
+	DepositToVaultWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserAccountResponse, error)
+
+	DepositToVaultWithEndUserAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, body DepositToVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserAccountResponse, error)
+
+	// ListLendPositionsWithEndUserAccountWithResponse request
+	ListLendPositionsWithEndUserAccountWithResponse(ctx context.Context, userId string, address string, params *ListLendPositionsWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*ListLendPositionsWithEndUserAccountResponse, error)
+
+	// WithdrawFromVaultWithEndUserAccountWithBodyWithResponse request with any body
+	WithdrawFromVaultWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserAccountResponse, error)
+
+	WithdrawFromVaultWithEndUserAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, body WithdrawFromVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserAccountResponse, error)
 
 	// SendEvmAssetWithEndUserAccountWithBodyWithResponse request with any body
 	SendEvmAssetWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, asset Asset, params *SendEvmAssetWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendEvmAssetWithEndUserAccountResponse, error)
@@ -38580,7 +41111,7 @@ type ClientWithResponsesInterface interface {
 	DeletePolicyWithResponse(ctx context.Context, policyId string, params *DeletePolicyParams, reqEditors ...RequestEditorFn) (*DeletePolicyResponse, error)
 
 	// GetPolicyByIdWithResponse request
-	GetPolicyByIdWithResponse(ctx context.Context, policyId string, reqEditors ...RequestEditorFn) (*GetPolicyByIdResponse, error)
+	GetPolicyByIdWithResponse(ctx context.Context, policyId string, params *GetPolicyByIdParams, reqEditors ...RequestEditorFn) (*GetPolicyByIdResponse, error)
 
 	// UpdatePolicyWithBodyWithResponse request with any body
 	UpdatePolicyWithBodyWithResponse(ctx context.Context, policyId string, params *UpdatePolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdatePolicyResponse, error)
@@ -38596,9 +41127,9 @@ type ClientWithResponsesInterface interface {
 	ResumePolicyWithResponse(ctx context.Context, policyId string, params *ResumePolicyParams, reqEditors ...RequestEditorFn) (*ResumePolicyResponse, error)
 
 	// SimulatePoliciesWithBodyWithResponse request with any body
-	SimulatePoliciesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error)
+	SimulatePoliciesWithBodyWithResponse(ctx context.Context, params *SimulatePoliciesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error)
 
-	SimulatePoliciesWithResponse(ctx context.Context, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error)
+	SimulatePoliciesWithResponse(ctx context.Context, params *SimulatePoliciesParams, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error)
 
 	// ListSolanaAccountsWithResponse request
 	ListSolanaAccountsWithResponse(ctx context.Context, params *ListSolanaAccountsParams, reqEditors ...RequestEditorFn) (*ListSolanaAccountsResponse, error)
@@ -38657,11 +41188,6 @@ type ClientWithResponsesInterface interface {
 	// ListSolanaTokenBalancesWithResponse request
 	ListSolanaTokenBalancesWithResponse(ctx context.Context, network ListSolanaTokenBalancesNetwork, address string, params *ListSolanaTokenBalancesParams, reqEditors ...RequestEditorFn) (*ListSolanaTokenBalancesResponse, error)
 
-	// CreateTopUpLinkWithBodyWithResponse request with any body
-	CreateTopUpLinkWithBodyWithResponse(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error)
-
-	CreateTopUpLinkWithResponse(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error)
-
 	// ListTransfersWithResponse request
 	ListTransfersWithResponse(ctx context.Context, params *ListTransfersParams, reqEditors ...RequestEditorFn) (*ListTransfersResponse, error)
 
@@ -38718,6 +41244,36 @@ type ClientWithResponsesInterface interface {
 	VerifyX402PaymentWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VerifyX402PaymentResponse, error)
 
 	VerifyX402PaymentWithResponse(ctx context.Context, body VerifyX402PaymentJSONRequestBody, reqEditors ...RequestEditorFn) (*VerifyX402PaymentResponse, error)
+}
+
+type CreateTopUpLinkResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *TopUpLink
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON403      *Error
+	JSON409      *AlreadyExistsError
+	JSON422      *IdempotencyError
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+	JSON503      *EndpointUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r CreateTopUpLinkResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CreateTopUpLinkResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
 }
 
 type ListFoundationAccountsResponse struct {
@@ -38854,6 +41410,99 @@ func (r GetBalanceByAssetResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetBalanceByAssetResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DeleteAccountPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON422      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *EndpointUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r DeleteAccountPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DeleteAccountPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetAccountPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AppliedAccountPolicy
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *EndpointUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetAccountPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetAccountPolicyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type UpdateAccountPolicyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AccountPolicy
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON422      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *EndpointUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r UpdateAccountPolicyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r UpdateAccountPolicyResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -39303,6 +41952,60 @@ func (r UpdateWebhookSubscriptionResponse) StatusCode() int {
 	return 0
 }
 
+type ListWebhookSubscriptionDeliveriesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebhookDeliveryListResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON404      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListWebhookSubscriptionDeliveriesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListWebhookSubscriptionDeliveriesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetWebhookSubscriptionDeliveryResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebhookDeliveryResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON404      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWebhookSubscriptionDeliveryResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWebhookSubscriptionDeliveryResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type ListWebhookSubscriptionEventsResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -39324,6 +42027,60 @@ func (r ListWebhookSubscriptionEventsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ListWebhookSubscriptionEventsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListWebhookSubscriptionMatchesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebhookMatchListResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON404      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListWebhookSubscriptionMatchesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListWebhookSubscriptionMatchesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type GetWebhookSubscriptionMatchResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebhookMatchResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON404      *Error
+	JSON429      *RateLimitExceeded
+	JSON500      *InternalServerError
+}
+
+// Status returns HTTPResponse.Status
+func (r GetWebhookSubscriptionMatchResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetWebhookSubscriptionMatchResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -40000,6 +42757,68 @@ func (r CloseBorrowPositionWithEndUserAccountResponse) StatusCode() int {
 	return 0
 }
 
+type DepositToVaultWithEndUserEvmSmartAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SmartAccountVaultDepositResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON402      *PaymentMethodRequiredError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *ServiceUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r DepositToVaultWithEndUserEvmSmartAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DepositToVaultWithEndUserEvmSmartAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WithdrawFromVaultWithEndUserEvmSmartAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *SmartAccountVaultWithdrawResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON402      *PaymentMethodRequiredError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *ServiceUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r WithdrawFromVaultWithEndUserEvmSmartAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WithdrawFromVaultWithEndUserEvmSmartAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type SendUserOperationWithEndUserAccountResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -40053,6 +42872,104 @@ func (r GetUserOperationWithEndUserAccountResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r GetUserOperationWithEndUserAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type DepositToVaultWithEndUserAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *EoaVaultDepositResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON402      *PaymentMethodRequiredError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *ServiceUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r DepositToVaultWithEndUserAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r DepositToVaultWithEndUserAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ListLendPositionsWithEndUserAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// LendPositions The lend positions on this page. Empty when no matching positions remain.
+		LendPositions []LendPosition `json:"lendPositions"`
+
+		// NextPageToken The token for the next page of items, if any.
+		NextPageToken *string `json:"nextPageToken,omitempty"`
+	}
+	JSON400 *Error
+	JSON401 *UnauthorizedError
+	JSON403 *ForbiddenError
+	JSON404 *Error
+	JSON500 *InternalServerError
+	JSON502 *BadGatewayError
+	JSON503 *ServiceUnavailableError
+	JSON504 *TimedOutError
+}
+
+// Status returns HTTPResponse.Status
+func (r ListLendPositionsWithEndUserAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListLendPositionsWithEndUserAccountResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WithdrawFromVaultWithEndUserAccountResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *EoaVaultWithdrawResponse
+	JSON400      *Error
+	JSON401      *UnauthorizedError
+	JSON402      *PaymentMethodRequiredError
+	JSON403      *ForbiddenError
+	JSON404      *Error
+	JSON409      *Error
+	JSON500      *InternalServerError
+	JSON502      *BadGatewayError
+	JSON503      *ServiceUnavailableError
+}
+
+// Status returns HTTPResponse.Status
+func (r WithdrawFromVaultWithEndUserAccountResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WithdrawFromVaultWithEndUserAccountResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -43753,36 +46670,6 @@ func (r ListSolanaTokenBalancesResponse) StatusCode() int {
 	return 0
 }
 
-type CreateTopUpLinkResponse struct {
-	Body         []byte
-	HTTPResponse *http.Response
-	JSON201      *TopUpLink
-	JSON400      *Error
-	JSON401      *UnauthorizedError
-	JSON403      *Error
-	JSON409      *AlreadyExistsError
-	JSON422      *IdempotencyError
-	JSON429      *RateLimitExceeded
-	JSON500      *InternalServerError
-	JSON503      *EndpointUnavailableError
-}
-
-// Status returns HTTPResponse.Status
-func (r CreateTopUpLinkResponse) Status() string {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.Status
-	}
-	return http.StatusText(0)
-}
-
-// StatusCode returns HTTPResponse.StatusCode
-func (r CreateTopUpLinkResponse) StatusCode() int {
-	if r.HTTPResponse != nil {
-		return r.HTTPResponse.StatusCode
-	}
-	return 0
-}
-
 type ListTransfersResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -44175,6 +47062,23 @@ func (r VerifyX402PaymentResponse) StatusCode() int {
 	return 0
 }
 
+// CreateTopUpLinkWithBodyWithResponse request with arbitrary body returning *CreateTopUpLinkResponse
+func (c *ClientWithResponses) CreateTopUpLinkWithBodyWithResponse(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error) {
+	rsp, err := c.CreateTopUpLinkWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTopUpLinkResponse(rsp)
+}
+
+func (c *ClientWithResponses) CreateTopUpLinkWithResponse(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error) {
+	rsp, err := c.CreateTopUpLink(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCreateTopUpLinkResponse(rsp)
+}
+
 // ListFoundationAccountsWithResponse request returning *ListFoundationAccountsResponse
 func (c *ClientWithResponses) ListFoundationAccountsWithResponse(ctx context.Context, params *ListFoundationAccountsParams, reqEditors ...RequestEditorFn) (*ListFoundationAccountsResponse, error) {
 	rsp, err := c.ListFoundationAccounts(ctx, params, reqEditors...)
@@ -44226,6 +47130,41 @@ func (c *ClientWithResponses) GetBalanceByAssetWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseGetBalanceByAssetResponse(rsp)
+}
+
+// DeleteAccountPolicyWithResponse request returning *DeleteAccountPolicyResponse
+func (c *ClientWithResponses) DeleteAccountPolicyWithResponse(ctx context.Context, accountId AccountId, params *DeleteAccountPolicyParams, reqEditors ...RequestEditorFn) (*DeleteAccountPolicyResponse, error) {
+	rsp, err := c.DeleteAccountPolicy(ctx, accountId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDeleteAccountPolicyResponse(rsp)
+}
+
+// GetAccountPolicyWithResponse request returning *GetAccountPolicyResponse
+func (c *ClientWithResponses) GetAccountPolicyWithResponse(ctx context.Context, accountId AccountId, reqEditors ...RequestEditorFn) (*GetAccountPolicyResponse, error) {
+	rsp, err := c.GetAccountPolicy(ctx, accountId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetAccountPolicyResponse(rsp)
+}
+
+// UpdateAccountPolicyWithBodyWithResponse request with arbitrary body returning *UpdateAccountPolicyResponse
+func (c *ClientWithResponses) UpdateAccountPolicyWithBodyWithResponse(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UpdateAccountPolicyResponse, error) {
+	rsp, err := c.UpdateAccountPolicyWithBody(ctx, accountId, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAccountPolicyResponse(rsp)
+}
+
+func (c *ClientWithResponses) UpdateAccountPolicyWithResponse(ctx context.Context, accountId AccountId, params *UpdateAccountPolicyParams, body UpdateAccountPolicyJSONRequestBody, reqEditors ...RequestEditorFn) (*UpdateAccountPolicyResponse, error) {
+	rsp, err := c.UpdateAccountPolicy(ctx, accountId, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseUpdateAccountPolicyResponse(rsp)
 }
 
 // ListCustomersWithResponse request returning *ListCustomersResponse
@@ -44412,6 +47351,24 @@ func (c *ClientWithResponses) UpdateWebhookSubscriptionWithResponse(ctx context.
 	return ParseUpdateWebhookSubscriptionResponse(rsp)
 }
 
+// ListWebhookSubscriptionDeliveriesWithResponse request returning *ListWebhookSubscriptionDeliveriesResponse
+func (c *ClientWithResponses) ListWebhookSubscriptionDeliveriesWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionDeliveriesParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionDeliveriesResponse, error) {
+	rsp, err := c.ListWebhookSubscriptionDeliveries(ctx, subscriptionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListWebhookSubscriptionDeliveriesResponse(rsp)
+}
+
+// GetWebhookSubscriptionDeliveryWithResponse request returning *GetWebhookSubscriptionDeliveryResponse
+func (c *ClientWithResponses) GetWebhookSubscriptionDeliveryWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, deliveryId string, reqEditors ...RequestEditorFn) (*GetWebhookSubscriptionDeliveryResponse, error) {
+	rsp, err := c.GetWebhookSubscriptionDelivery(ctx, subscriptionId, deliveryId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWebhookSubscriptionDeliveryResponse(rsp)
+}
+
 // ListWebhookSubscriptionEventsWithResponse request returning *ListWebhookSubscriptionEventsResponse
 func (c *ClientWithResponses) ListWebhookSubscriptionEventsWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionEventsParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionEventsResponse, error) {
 	rsp, err := c.ListWebhookSubscriptionEvents(ctx, subscriptionId, params, reqEditors...)
@@ -44419,6 +47376,24 @@ func (c *ClientWithResponses) ListWebhookSubscriptionEventsWithResponse(ctx cont
 		return nil, err
 	}
 	return ParseListWebhookSubscriptionEventsResponse(rsp)
+}
+
+// ListWebhookSubscriptionMatchesWithResponse request returning *ListWebhookSubscriptionMatchesResponse
+func (c *ClientWithResponses) ListWebhookSubscriptionMatchesWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, params *ListWebhookSubscriptionMatchesParams, reqEditors ...RequestEditorFn) (*ListWebhookSubscriptionMatchesResponse, error) {
+	rsp, err := c.ListWebhookSubscriptionMatches(ctx, subscriptionId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListWebhookSubscriptionMatchesResponse(rsp)
+}
+
+// GetWebhookSubscriptionMatchWithResponse request returning *GetWebhookSubscriptionMatchResponse
+func (c *ClientWithResponses) GetWebhookSubscriptionMatchWithResponse(ctx context.Context, subscriptionId openapi_types.UUID, matchId openapi_types.UUID, reqEditors ...RequestEditorFn) (*GetWebhookSubscriptionMatchResponse, error) {
+	rsp, err := c.GetWebhookSubscriptionMatch(ctx, subscriptionId, matchId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetWebhookSubscriptionMatchResponse(rsp)
 }
 
 // ListDepositDestinationsWithResponse request returning *ListDepositDestinationsResponse
@@ -44739,6 +47714,40 @@ func (c *ClientWithResponses) CloseBorrowPositionWithEndUserAccountWithResponse(
 	return ParseCloseBorrowPositionWithEndUserAccountResponse(rsp)
 }
 
+// DepositToVaultWithEndUserEvmSmartAccountWithBodyWithResponse request with arbitrary body returning *DepositToVaultWithEndUserEvmSmartAccountResponse
+func (c *ClientWithResponses) DepositToVaultWithEndUserEvmSmartAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserEvmSmartAccountResponse, error) {
+	rsp, err := c.DepositToVaultWithEndUserEvmSmartAccountWithBody(ctx, userId, address, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDepositToVaultWithEndUserEvmSmartAccountResponse(rsp)
+}
+
+func (c *ClientWithResponses) DepositToVaultWithEndUserEvmSmartAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserEvmSmartAccountParams, body DepositToVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserEvmSmartAccountResponse, error) {
+	rsp, err := c.DepositToVaultWithEndUserEvmSmartAccount(ctx, userId, address, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDepositToVaultWithEndUserEvmSmartAccountResponse(rsp)
+}
+
+// WithdrawFromVaultWithEndUserEvmSmartAccountWithBodyWithResponse request with arbitrary body returning *WithdrawFromVaultWithEndUserEvmSmartAccountResponse
+func (c *ClientWithResponses) WithdrawFromVaultWithEndUserEvmSmartAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserEvmSmartAccountResponse, error) {
+	rsp, err := c.WithdrawFromVaultWithEndUserEvmSmartAccountWithBody(ctx, userId, address, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWithdrawFromVaultWithEndUserEvmSmartAccountResponse(rsp)
+}
+
+func (c *ClientWithResponses) WithdrawFromVaultWithEndUserEvmSmartAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserEvmSmartAccountParams, body WithdrawFromVaultWithEndUserEvmSmartAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserEvmSmartAccountResponse, error) {
+	rsp, err := c.WithdrawFromVaultWithEndUserEvmSmartAccount(ctx, userId, address, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWithdrawFromVaultWithEndUserEvmSmartAccountResponse(rsp)
+}
+
 // SendUserOperationWithEndUserAccountWithBodyWithResponse request with arbitrary body returning *SendUserOperationWithEndUserAccountResponse
 func (c *ClientWithResponses) SendUserOperationWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address string, params *SendUserOperationWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SendUserOperationWithEndUserAccountResponse, error) {
 	rsp, err := c.SendUserOperationWithEndUserAccountWithBody(ctx, userId, address, params, contentType, body, reqEditors...)
@@ -44763,6 +47772,49 @@ func (c *ClientWithResponses) GetUserOperationWithEndUserAccountWithResponse(ctx
 		return nil, err
 	}
 	return ParseGetUserOperationWithEndUserAccountResponse(rsp)
+}
+
+// DepositToVaultWithEndUserAccountWithBodyWithResponse request with arbitrary body returning *DepositToVaultWithEndUserAccountResponse
+func (c *ClientWithResponses) DepositToVaultWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserAccountResponse, error) {
+	rsp, err := c.DepositToVaultWithEndUserAccountWithBody(ctx, userId, address, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDepositToVaultWithEndUserAccountResponse(rsp)
+}
+
+func (c *ClientWithResponses) DepositToVaultWithEndUserAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *DepositToVaultWithEndUserAccountParams, body DepositToVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*DepositToVaultWithEndUserAccountResponse, error) {
+	rsp, err := c.DepositToVaultWithEndUserAccount(ctx, userId, address, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseDepositToVaultWithEndUserAccountResponse(rsp)
+}
+
+// ListLendPositionsWithEndUserAccountWithResponse request returning *ListLendPositionsWithEndUserAccountResponse
+func (c *ClientWithResponses) ListLendPositionsWithEndUserAccountWithResponse(ctx context.Context, userId string, address string, params *ListLendPositionsWithEndUserAccountParams, reqEditors ...RequestEditorFn) (*ListLendPositionsWithEndUserAccountResponse, error) {
+	rsp, err := c.ListLendPositionsWithEndUserAccount(ctx, userId, address, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListLendPositionsWithEndUserAccountResponse(rsp)
+}
+
+// WithdrawFromVaultWithEndUserAccountWithBodyWithResponse request with arbitrary body returning *WithdrawFromVaultWithEndUserAccountResponse
+func (c *ClientWithResponses) WithdrawFromVaultWithEndUserAccountWithBodyWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserAccountResponse, error) {
+	rsp, err := c.WithdrawFromVaultWithEndUserAccountWithBody(ctx, userId, address, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWithdrawFromVaultWithEndUserAccountResponse(rsp)
+}
+
+func (c *ClientWithResponses) WithdrawFromVaultWithEndUserAccountWithResponse(ctx context.Context, userId string, address BlockchainAddress, params *WithdrawFromVaultWithEndUserAccountParams, body WithdrawFromVaultWithEndUserAccountJSONRequestBody, reqEditors ...RequestEditorFn) (*WithdrawFromVaultWithEndUserAccountResponse, error) {
+	rsp, err := c.WithdrawFromVaultWithEndUserAccount(ctx, userId, address, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWithdrawFromVaultWithEndUserAccountResponse(rsp)
 }
 
 // SendEvmAssetWithEndUserAccountWithBodyWithResponse request with arbitrary body returning *SendEvmAssetWithEndUserAccountResponse
@@ -46191,8 +49243,8 @@ func (c *ClientWithResponses) DeletePolicyWithResponse(ctx context.Context, poli
 }
 
 // GetPolicyByIdWithResponse request returning *GetPolicyByIdResponse
-func (c *ClientWithResponses) GetPolicyByIdWithResponse(ctx context.Context, policyId string, reqEditors ...RequestEditorFn) (*GetPolicyByIdResponse, error) {
-	rsp, err := c.GetPolicyById(ctx, policyId, reqEditors...)
+func (c *ClientWithResponses) GetPolicyByIdWithResponse(ctx context.Context, policyId string, params *GetPolicyByIdParams, reqEditors ...RequestEditorFn) (*GetPolicyByIdResponse, error) {
+	rsp, err := c.GetPolicyById(ctx, policyId, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -46243,16 +49295,16 @@ func (c *ClientWithResponses) ResumePolicyWithResponse(ctx context.Context, poli
 }
 
 // SimulatePoliciesWithBodyWithResponse request with arbitrary body returning *SimulatePoliciesResponse
-func (c *ClientWithResponses) SimulatePoliciesWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error) {
-	rsp, err := c.SimulatePoliciesWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) SimulatePoliciesWithBodyWithResponse(ctx context.Context, params *SimulatePoliciesParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error) {
+	rsp, err := c.SimulatePoliciesWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSimulatePoliciesResponse(rsp)
 }
 
-func (c *ClientWithResponses) SimulatePoliciesWithResponse(ctx context.Context, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error) {
-	rsp, err := c.SimulatePolicies(ctx, body, reqEditors...)
+func (c *ClientWithResponses) SimulatePoliciesWithResponse(ctx context.Context, params *SimulatePoliciesParams, body SimulatePoliciesJSONRequestBody, reqEditors ...RequestEditorFn) (*SimulatePoliciesResponse, error) {
+	rsp, err := c.SimulatePolicies(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -46448,23 +49500,6 @@ func (c *ClientWithResponses) ListSolanaTokenBalancesWithResponse(ctx context.Co
 	return ParseListSolanaTokenBalancesResponse(rsp)
 }
 
-// CreateTopUpLinkWithBodyWithResponse request with arbitrary body returning *CreateTopUpLinkResponse
-func (c *ClientWithResponses) CreateTopUpLinkWithBodyWithResponse(ctx context.Context, params *CreateTopUpLinkParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error) {
-	rsp, err := c.CreateTopUpLinkWithBody(ctx, params, contentType, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateTopUpLinkResponse(rsp)
-}
-
-func (c *ClientWithResponses) CreateTopUpLinkWithResponse(ctx context.Context, params *CreateTopUpLinkParams, body CreateTopUpLinkJSONRequestBody, reqEditors ...RequestEditorFn) (*CreateTopUpLinkResponse, error) {
-	rsp, err := c.CreateTopUpLink(ctx, params, body, reqEditors...)
-	if err != nil {
-		return nil, err
-	}
-	return ParseCreateTopUpLinkResponse(rsp)
-}
-
 // ListTransfersWithResponse request returning *ListTransfersResponse
 func (c *ClientWithResponses) ListTransfersWithResponse(ctx context.Context, params *ListTransfersParams, reqEditors ...RequestEditorFn) (*ListTransfersResponse, error) {
 	rsp, err := c.ListTransfers(ctx, params, reqEditors...)
@@ -46646,6 +49681,88 @@ func (c *ClientWithResponses) VerifyX402PaymentWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseVerifyX402PaymentResponse(rsp)
+}
+
+// ParseCreateTopUpLinkResponse parses an HTTP response from a CreateTopUpLinkWithResponse call
+func ParseCreateTopUpLinkResponse(rsp *http.Response) (*CreateTopUpLinkResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CreateTopUpLinkResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest TopUpLink
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest AlreadyExistsError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest IdempotencyError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest EndpointUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
 }
 
 // ParseListFoundationAccountsResponse parses an HTTP response from a ListFoundationAccountsWithResponse call
@@ -46903,6 +50020,273 @@ func ParseGetBalanceByAssetResponse(rsp *http.Response) (*GetBalanceByAssetRespo
 			return nil, err
 		}
 		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest EndpointUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDeleteAccountPolicyResponse parses an HTTP response from a DeleteAccountPolicyWithResponse call
+func ParseDeleteAccountPolicyResponse(rsp *http.Response) (*DeleteAccountPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DeleteAccountPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest EndpointUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetAccountPolicyResponse parses an HTTP response from a GetAccountPolicyWithResponse call
+func ParseGetAccountPolicyResponse(rsp *http.Response) (*GetAccountPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetAccountPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AppliedAccountPolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest EndpointUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseUpdateAccountPolicyResponse parses an HTTP response from a UpdateAccountPolicyWithResponse call
+func ParseUpdateAccountPolicyResponse(rsp *http.Response) (*UpdateAccountPolicyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &UpdateAccountPolicyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AccountPolicy
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest EndpointUnavailableError
@@ -47897,6 +51281,128 @@ func ParseUpdateWebhookSubscriptionResponse(rsp *http.Response) (*UpdateWebhookS
 	return response, nil
 }
 
+// ParseListWebhookSubscriptionDeliveriesResponse parses an HTTP response from a ListWebhookSubscriptionDeliveriesWithResponse call
+func ParseListWebhookSubscriptionDeliveriesResponse(rsp *http.Response) (*ListWebhookSubscriptionDeliveriesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListWebhookSubscriptionDeliveriesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebhookDeliveryListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetWebhookSubscriptionDeliveryResponse parses an HTTP response from a GetWebhookSubscriptionDeliveryWithResponse call
+func ParseGetWebhookSubscriptionDeliveryResponse(rsp *http.Response) (*GetWebhookSubscriptionDeliveryResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWebhookSubscriptionDeliveryResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebhookDeliveryResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseListWebhookSubscriptionEventsResponse parses an HTTP response from a ListWebhookSubscriptionEventsWithResponse call
 func ParseListWebhookSubscriptionEventsResponse(rsp *http.Response) (*ListWebhookSubscriptionEventsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -47941,6 +51447,128 @@ func ParseListWebhookSubscriptionEventsResponse(rsp *http.Response) (*ListWebhoo
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
 		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListWebhookSubscriptionMatchesResponse parses an HTTP response from a ListWebhookSubscriptionMatchesWithResponse call
+func ParseListWebhookSubscriptionMatchesResponse(rsp *http.Response) (*ListWebhookSubscriptionMatchesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListWebhookSubscriptionMatchesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebhookMatchListResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON429 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseGetWebhookSubscriptionMatchResponse parses an HTTP response from a GetWebhookSubscriptionMatchWithResponse call
+func ParseGetWebhookSubscriptionMatchResponse(rsp *http.Response) (*GetWebhookSubscriptionMatchResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetWebhookSubscriptionMatchResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebhookMatchResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest RateLimitExceeded
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -49580,6 +53208,184 @@ func ParseCloseBorrowPositionWithEndUserAccountResponse(rsp *http.Response) (*Cl
 	return response, nil
 }
 
+// ParseDepositToVaultWithEndUserEvmSmartAccountResponse parses an HTTP response from a DepositToVaultWithEndUserEvmSmartAccountWithResponse call
+func ParseDepositToVaultWithEndUserEvmSmartAccountResponse(rsp *http.Response) (*DepositToVaultWithEndUserEvmSmartAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DepositToVaultWithEndUserEvmSmartAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SmartAccountVaultDepositResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest PaymentMethodRequiredError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWithdrawFromVaultWithEndUserEvmSmartAccountResponse parses an HTTP response from a WithdrawFromVaultWithEndUserEvmSmartAccountWithResponse call
+func ParseWithdrawFromVaultWithEndUserEvmSmartAccountResponse(rsp *http.Response) (*WithdrawFromVaultWithEndUserEvmSmartAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WithdrawFromVaultWithEndUserEvmSmartAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest SmartAccountVaultWithdrawResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest PaymentMethodRequiredError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseSendUserOperationWithEndUserAccountResponse parses an HTTP response from a SendUserOperationWithEndUserAccountWithResponse call
 func ParseSendUserOperationWithEndUserAccountResponse(rsp *http.Response) (*SendUserOperationWithEndUserAccountResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -49710,6 +53516,272 @@ func ParseGetUserOperationWithEndUserAccountResponse(rsp *http.Response) (*GetUs
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseDepositToVaultWithEndUserAccountResponse parses an HTTP response from a DepositToVaultWithEndUserAccountWithResponse call
+func ParseDepositToVaultWithEndUserAccountResponse(rsp *http.Response) (*DepositToVaultWithEndUserAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &DepositToVaultWithEndUserAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EoaVaultDepositResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest PaymentMethodRequiredError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseListLendPositionsWithEndUserAccountResponse parses an HTTP response from a ListLendPositionsWithEndUserAccountWithResponse call
+func ParseListLendPositionsWithEndUserAccountResponse(rsp *http.Response) (*ListLendPositionsWithEndUserAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListLendPositionsWithEndUserAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// LendPositions The lend positions on this page. Empty when no matching positions remain.
+			LendPositions []LendPosition `json:"lendPositions"`
+
+			// NextPageToken The token for the next page of items, if any.
+			NextPageToken *string `json:"nextPageToken,omitempty"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalServerError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 502:
+		var dest BadGatewayError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON502 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest ServiceUnavailableError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 504:
+		var dest TimedOutError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON504 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWithdrawFromVaultWithEndUserAccountResponse parses an HTTP response from a WithdrawFromVaultWithEndUserAccountWithResponse call
+func ParseWithdrawFromVaultWithEndUserAccountResponse(rsp *http.Response) (*WithdrawFromVaultWithEndUserAccountResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WithdrawFromVaultWithEndUserAccountResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EoaVaultWithdrawResponse
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthorizedError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 402:
+		var dest PaymentMethodRequiredError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON402 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest ForbiddenError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalServerError
@@ -58473,88 +62545,6 @@ func ParseListSolanaTokenBalancesResponse(rsp *http.Response) (*ListSolanaTokenB
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
 		var dest ServiceUnavailableError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON503 = &dest
-
-	}
-
-	return response, nil
-}
-
-// ParseCreateTopUpLinkResponse parses an HTTP response from a CreateTopUpLinkWithResponse call
-func ParseCreateTopUpLinkResponse(rsp *http.Response) (*CreateTopUpLinkResponse, error) {
-	bodyBytes, err := io.ReadAll(rsp.Body)
-	defer func() { _ = rsp.Body.Close() }()
-	if err != nil {
-		return nil, err
-	}
-
-	response := &CreateTopUpLinkResponse{
-		Body:         bodyBytes,
-		HTTPResponse: rsp,
-	}
-
-	switch {
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
-		var dest TopUpLink
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON201 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
-		var dest Error
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON400 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
-		var dest UnauthorizedError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON401 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
-		var dest Error
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON403 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
-		var dest AlreadyExistsError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON409 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
-		var dest IdempotencyError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON422 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
-		var dest RateLimitExceeded
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON429 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
-		var dest InternalServerError
-		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
-			return nil, err
-		}
-		response.JSON500 = &dest
-
-	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
-		var dest EndpointUnavailableError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}

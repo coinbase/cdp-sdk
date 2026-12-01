@@ -29,7 +29,7 @@ class TransfersAccount(BaseModel):
     The Account specific details for the transfer.
     """ # noqa: E501
     account_id: Annotated[str, Field(strict=True)] = Field(description="The ID of the Account.", alias="accountId")
-    asset: Annotated[str, Field(min_length=1, strict=True, max_length=42)] = Field(description="The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`.")
+    asset: Annotated[str, Field(min_length=1, strict=True, max_length=42)] = Field(description="The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`.")
     __properties: ClassVar[List[str]] = ["accountId", "asset"]
 
     @field_validator('account_id')

@@ -248,9 +248,14 @@ export class DepositDestinationsClient {
      *   eligibility; pass `fiat.paymentRail` to influence partner selection.
      *   The returned `fiat` object contains the bank account details the
      *   depositor needs to send funds. For Customer-owned accounts, the Customer
-     *   must have the `custodyFiat` capability enabled. Requires account
-     *   enablement — contact your Coinbase representative for access. Fields
-     *   and behavior may change before general availability.
+     *   must have the `custodyFiat` capability enabled, plus target-specific
+     *   capabilities: `custodyStablecoin` and `tradeStablecoin` for a stablecoin
+     *   account target (plus `transferStablecoin` for a stablecoin onchain
+     *   address target), or the `custodyCrypto`/`tradeCrypto`/`transferCrypto`
+     *   equivalents for a crypto target. A fiat asset cannot be an onchain
+     *   target. Requires account enablement — contact your Coinbase
+     *   representative for access. Fields and behavior may change before general
+     *   availability.
      *
      *
      * For Customer-owned accounts not authorized for the required capabilities,

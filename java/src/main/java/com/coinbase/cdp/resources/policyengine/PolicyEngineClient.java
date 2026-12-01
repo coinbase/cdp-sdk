@@ -12,6 +12,7 @@ import com.coinbase.cdp.resources.policyengine.requests.GetPolicyByIdRequest;
 import com.coinbase.cdp.resources.policyengine.requests.ListPoliciesRequest;
 import com.coinbase.cdp.resources.policyengine.requests.PausePolicyRequest;
 import com.coinbase.cdp.resources.policyengine.requests.ResumePolicyRequest;
+import com.coinbase.cdp.resources.policyengine.requests.SimulatePoliciesBody;
 import com.coinbase.cdp.resources.policyengine.requests.UpdatePolicyRequest;
 import com.coinbase.cdp.resources.policyengine.types.ListPoliciesResponse;
 import com.coinbase.cdp.types.Policy;
@@ -37,7 +38,7 @@ public class PolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public ListPoliciesResponse listPolicies() {
@@ -45,7 +46,7 @@ public class PolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public ListPoliciesResponse listPolicies(RequestOptions requestOptions) {
@@ -53,7 +54,7 @@ public class PolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public ListPoliciesResponse listPolicies(ListPoliciesRequest request) {
@@ -61,7 +62,7 @@ public class PolicyEngineClient {
   }
 
   /**
-   * Lists the policies belonging to the developer's CDP Project. Use the <code>scope</code> parameter to filter the policies by scope.
+   * Lists the project's policies by default, or the entity's policies when <code>groupType=entity</code>. Use the <code>scope</code> parameter to filter the policies by scope.
    * The response is paginated, and by default, returns 20 policies per page.
    */
   public ListPoliciesResponse listPolicies(ListPoliciesRequest request,
@@ -89,7 +90,28 @@ public class PolicyEngineClient {
    * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
    * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
    */
-  public PolicySimulationResult simulatePolicies(SimulatePoliciesRequest request) {
+  public PolicySimulationResult simulatePolicies(SimulatePoliciesRequest body) {
+    return this.rawClient.simulatePolicies(body).body();
+  }
+
+  /**
+   * Simulates policy evaluation for one operation against the project's current policies and returns the <code>action</code> the real operation would take, the rule that decided it, and the first unmet criterion of every rule that did not match.  Nothing is signed, broadcast, or persisted, and gas and nonce are not populated: the transaction is evaluated as submitted.
+   * Each unmet criterion (<code>observed</code>) and each matched-rule criterion (<code>observations</code>) can include the value observed in the request, with messages and decoded arguments returned up to their documented size limits.
+   * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
+   * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
+   */
+  public PolicySimulationResult simulatePolicies(SimulatePoliciesRequest body,
+      RequestOptions requestOptions) {
+    return this.rawClient.simulatePolicies(body, requestOptions).body();
+  }
+
+  /**
+   * Simulates policy evaluation for one operation against the project's current policies and returns the <code>action</code> the real operation would take, the rule that decided it, and the first unmet criterion of every rule that did not match.  Nothing is signed, broadcast, or persisted, and gas and nonce are not populated: the transaction is evaluated as submitted.
+   * Each unmet criterion (<code>observed</code>) and each matched-rule criterion (<code>observations</code>) can include the value observed in the request, with messages and decoded arguments returned up to their documented size limits.
+   * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
+   * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
+   */
+  public PolicySimulationResult simulatePolicies(SimulatePoliciesBody request) {
     return this.rawClient.simulatePolicies(request).body();
   }
 
@@ -99,7 +121,7 @@ public class PolicyEngineClient {
    * Rate-limiting criteria are read but not consumed. <code>netUSDChange</code> criteria run transaction simulation, and pass successfully on testnets, as in the real operation. The result is a snapshot: policies, rate-limit counters, or chain state may change before a real call.
    * A policy rejection returns <code>200</code> with <code>action: reject</code>; this endpoint never returns <code>policy_violation</code>. A criterion that cannot be evaluated for this  input returns <code>422</code>.
    */
-  public PolicySimulationResult simulatePolicies(SimulatePoliciesRequest request,
+  public PolicySimulationResult simulatePolicies(SimulatePoliciesBody request,
       RequestOptions requestOptions) {
     return this.rawClient.simulatePolicies(request, requestOptions).body();
   }

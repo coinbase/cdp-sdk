@@ -8,6 +8,6 @@ import type * as CoinbaseApi from "../index.js";
 export interface TransfersAccount {
     /** The ID of the Account. */
     accountId: CoinbaseApi.AccountId;
-    /** The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`. */
+    /** The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`. */
     asset: CoinbaseApi.Asset;
 }

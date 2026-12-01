@@ -26,13 +26,13 @@ from typing_extensions import Self
 
 class FedwireDepositSource(BaseModel):
     """
-    The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.
+    The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.
     """ # noqa: E501
     currency: Annotated[str, Field(min_length=1, strict=True, max_length=42)] = Field(description="The fiat currency of the Fedwire deposit (e.g., `usd`).")
-    omad: Annotated[str, Field(strict=True, max_length=22)] = Field(description="The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.")
-    account_number: Annotated[str, Field(min_length=4, strict=True, max_length=17)] = Field(description="The originator's bank account number. Masked on webhook payloads.", alias="accountNumber")
-    originator_name: Annotated[str, Field(strict=True, max_length=35)] = Field(description="The name of the originator. Masked on webhook payloads.", alias="originatorName")
-    originator_to_beneficiary: Optional[Annotated[List[Annotated[str, Field(strict=True, max_length=35)]], Field(max_length=4)]] = Field(default=None, description="The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.", alias="originatorToBeneficiary")
+    omad: Annotated[str, Field(strict=True, max_length=22)] = Field(description="The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.")
+    account_number: Annotated[str, Field(min_length=4, strict=True, max_length=17)] = Field(description="The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.", alias="accountNumber")
+    originator_name: Annotated[str, Field(strict=True, max_length=35)] = Field(description="The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.", alias="originatorName")
+    originator_to_beneficiary: Optional[Annotated[List[Annotated[str, Field(strict=True, max_length=35)]], Field(max_length=4)]] = Field(default=None, description="The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.", alias="originatorToBeneficiary")
     __properties: ClassVar[List[str]] = ["currency", "omad", "accountNumber", "originatorName", "originatorToBeneficiary"]
 
     model_config = ConfigDict(

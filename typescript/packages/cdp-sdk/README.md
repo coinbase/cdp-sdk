@@ -1039,6 +1039,71 @@ const policy = await cdp.policies.createPolicy({
 });
 ```
 
+### Select a Policy Group
+
+Policy requests use the project policy group by default. `groupType: "entity"` selects the entity policy group, which holds only custodial `transfer` rule policies. Omitting `groupType` sends no `groupType` query parameter.
+
+`groupType` is accepted by `createPolicy`, `listPolicies`, `getPolicyById`, `updatePolicy`, `deletePolicy`, `pausePolicy`, `resumePolicy`, and `simulate`.
+
+```typescript
+const entityPolicies = await cdp.policies.listPolicies({ groupType: "entity" });
+```
+
+### Create a Custodial Transfer Policy
+
+Entity policies only support `transfer` rules. Transfer rules require `groupType: "entity"`.
+
+```typescript
+const policy = await cdp.policies.createPolicy({
+  groupType: "entity",
+  policy: {
+    scope: "account",
+    description: "Custodial transfer limits",
+    rules: [
+      {
+        action: "reject",
+        operation: "transfer",
+        criteria: [
+          {
+            type: "transferAmount",
+            currency: "usd",
+            amount: "10000.00",
+            operator: ">",
+          },
+        ],
+      },
+      {
+        action: "accept",
+        operation: "transfer",
+        criteria: [
+          {
+            type: "transferAmount",
+            currency: "usd",
+            amount: "1000.00",
+            operator: "<=",
+          },
+          {
+            type: "evmNetwork",
+            networks: ["base"],
+            operator: "in",
+          },
+        ],
+      },
+    ],
+  },
+});
+```
+
+### Apply a Policy to a Custodial Account
+
+Apply an entity policy to a custodial account with `cdp.accounts.updatePolicy`. Remove the account policy binding before deleting the policy.
+
+```typescript
+await cdp.accounts.updatePolicy({ accountId, accountPolicyId: policy.id });
+const accountPolicy = await cdp.accounts.getPolicy({ accountId });
+await cdp.accounts.deletePolicy({ accountId });
+```
+
 ### Create a Solana Allowlist Policy
 
 ```typescript

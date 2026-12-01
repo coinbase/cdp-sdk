@@ -31,16 +31,21 @@ public final class TravelRuleBeneficiary {
 
   private final Optional<String> financialInstitution;
 
+  private final Optional<FinancialServiceProvider> financialServiceProvider;
+
   private final Optional<TravelRuleBeneficiaryWalletType> walletType;
 
   private final Map<String, Object> additionalProperties;
 
   private TravelRuleBeneficiary(Optional<String> name, Optional<PhysicalAddress> address,
-      Optional<String> financialInstitution, Optional<TravelRuleBeneficiaryWalletType> walletType,
+      Optional<String> financialInstitution,
+      Optional<FinancialServiceProvider> financialServiceProvider,
+      Optional<TravelRuleBeneficiaryWalletType> walletType,
       Map<String, Object> additionalProperties) {
     this.name = name;
     this.address = address;
     this.financialInstitution = financialInstitution;
+    this.financialServiceProvider = financialServiceProvider;
     this.walletType = walletType;
     this.additionalProperties = additionalProperties;
   }
@@ -60,10 +65,25 @@ public final class TravelRuleBeneficiary {
 
   /**
    * @return Name of the financial institution.
+   * <blockquote>
+   * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+   * for backward compatibility; no removal date has been announced. Replacement:
+   * <code>financialServiceProvider.name</code> with a typed <code>identifier</code> — <code>registry_id</code> on
+   * the beneficiary, <code>registry_id</code> or <code>lei</code> on the intermediary send originator.
+   * Do not send both fields for the same party.</p>
+   * </blockquote>
    */
   @JsonProperty("financialInstitution")
   public Optional<String> getFinancialInstitution() {
     return financialInstitution;
+  }
+
+  /**
+   * @return Structured financial service provider for this party. On the beneficiary, <code>identifier.type</code> must be <code>registry_id</code>. On the originator, either <code>registry_id</code> or <code>lei</code> is accepted, and only when <code>isIntermediary</code> is true.
+   */
+  @JsonProperty("financialServiceProvider")
+  public Optional<FinancialServiceProvider> getFinancialServiceProvider() {
+    return financialServiceProvider;
   }
 
   /**
@@ -86,12 +106,12 @@ public final class TravelRuleBeneficiary {
   }
 
   private boolean equalTo(TravelRuleBeneficiary other) {
-    return name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && walletType.equals(other.walletType);
+    return name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && financialServiceProvider.equals(other.financialServiceProvider) && walletType.equals(other.walletType);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.name, this.address, this.financialInstitution, this.walletType);
+    return Objects.hash(this.name, this.address, this.financialInstitution, this.financialServiceProvider, this.walletType);
   }
 
   @java.lang.Override
@@ -113,6 +133,8 @@ public final class TravelRuleBeneficiary {
 
     private Optional<String> financialInstitution = Optional.empty();
 
+    private Optional<FinancialServiceProvider> financialServiceProvider = Optional.empty();
+
     private Optional<TravelRuleBeneficiaryWalletType> walletType = Optional.empty();
 
     @JsonAnySetter
@@ -125,6 +147,7 @@ public final class TravelRuleBeneficiary {
       name(other.getName());
       address(other.getAddress());
       financialInstitution(other.getFinancialInstitution());
+      financialServiceProvider(other.getFinancialServiceProvider());
       walletType(other.getWalletType());
       return this;
     }
@@ -162,6 +185,13 @@ public final class TravelRuleBeneficiary {
 
     /**
      * <p>Name of the financial institution.</p>
+     * <blockquote>
+     * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+     * for backward compatibility; no removal date has been announced. Replacement:
+     * <code>financialServiceProvider.name</code> with a typed <code>identifier</code> — <code>registry_id</code> on
+     * the beneficiary, <code>registry_id</code> or <code>lei</code> on the intermediary send originator.
+     * Do not send both fields for the same party.</p>
+     * </blockquote>
      */
     @JsonSetter(
         value = "financialInstitution",
@@ -174,6 +204,24 @@ public final class TravelRuleBeneficiary {
 
     public Builder financialInstitution(String financialInstitution) {
       this.financialInstitution = Optional.ofNullable(financialInstitution);
+      return this;
+    }
+
+    /**
+     * <p>Structured financial service provider for this party. On the beneficiary, <code>identifier.type</code> must be <code>registry_id</code>. On the originator, either <code>registry_id</code> or <code>lei</code> is accepted, and only when <code>isIntermediary</code> is true.</p>
+     */
+    @JsonSetter(
+        value = "financialServiceProvider",
+        nulls = Nulls.SKIP
+    )
+    public Builder financialServiceProvider(
+        Optional<FinancialServiceProvider> financialServiceProvider) {
+      this.financialServiceProvider = financialServiceProvider;
+      return this;
+    }
+
+    public Builder financialServiceProvider(FinancialServiceProvider financialServiceProvider) {
+      this.financialServiceProvider = Optional.ofNullable(financialServiceProvider);
       return this;
     }
 
@@ -195,7 +243,7 @@ public final class TravelRuleBeneficiary {
     }
 
     public TravelRuleBeneficiary build() {
-      return new TravelRuleBeneficiary(name, address, financialInstitution, walletType, additionalProperties);
+      return new TravelRuleBeneficiary(name, address, financialInstitution, financialServiceProvider, walletType, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

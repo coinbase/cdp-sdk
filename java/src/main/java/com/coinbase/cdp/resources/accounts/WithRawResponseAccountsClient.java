@@ -13,23 +13,30 @@ import com.coinbase.cdp.core.MediaTypes;
 import com.coinbase.cdp.core.ObjectMappers;
 import com.coinbase.cdp.core.QueryStringMapper;
 import com.coinbase.cdp.core.RequestOptions;
+import com.coinbase.cdp.errors.BadGatewayError;
 import com.coinbase.cdp.errors.BadRequestError;
 import com.coinbase.cdp.errors.ConflictError;
 import com.coinbase.cdp.errors.ForbiddenError;
 import com.coinbase.cdp.errors.InternalServerError;
 import com.coinbase.cdp.errors.NotFoundError;
 import com.coinbase.cdp.errors.ServiceUnavailableError;
+import com.coinbase.cdp.errors.TooManyRequestsError;
 import com.coinbase.cdp.errors.UnauthorizedError;
 import com.coinbase.cdp.errors.UnprocessableEntityError;
 import com.coinbase.cdp.resources.accounts.requests.CreateAccountRequest;
+import com.coinbase.cdp.resources.accounts.requests.DeleteAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetAccountByIdRequest;
+import com.coinbase.cdp.resources.accounts.requests.GetAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetBalanceByAssetRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListAccountsRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListBalancesRequest;
+import com.coinbase.cdp.resources.accounts.requests.UpdateAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.types.ListAccountsResponse;
 import com.coinbase.cdp.resources.accounts.types.ListBalancesResponse;
 import com.coinbase.cdp.types.Account;
 import com.coinbase.cdp.types.AccountId;
+import com.coinbase.cdp.types.AccountPolicy;
+import com.coinbase.cdp.types.AppliedAccountPolicy;
 import com.coinbase.cdp.types.Asset;
 import com.coinbase.cdp.types.Balance;
 import com.coinbase.cdp.types.Error;
@@ -39,6 +46,7 @@ import java.lang.Exception;
 import java.lang.Object;
 import java.lang.RuntimeException;
 import java.lang.String;
+import java.lang.Void;
 import java.util.Collections;
 import java.util.stream.Collectors;
 import okhttp3.Headers;
@@ -358,44 +366,38 @@ public class WithRawResponseAccountsClient {
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId) {
-          return listBalances(accountId,ListBalancesRequest.builder().build());
+        public CdpClientHttpResponse<AppliedAccountPolicy> getAccountPolicy(AccountId accountId) {
+          return getAccountPolicy(accountId,GetAccountPolicyRequest.builder().build());
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
+        public CdpClientHttpResponse<AppliedAccountPolicy> getAccountPolicy(AccountId accountId,
             RequestOptions requestOptions) {
-          return listBalances(accountId,ListBalancesRequest.builder().build(),requestOptions);
+          return getAccountPolicy(accountId,GetAccountPolicyRequest.builder().build(),requestOptions);
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
-            ListBalancesRequest request) {
-          return listBalances(accountId,request,null);
+        public CdpClientHttpResponse<AppliedAccountPolicy> getAccountPolicy(AccountId accountId,
+            GetAccountPolicyRequest request) {
+          return getAccountPolicy(accountId,request,null);
         }
 
         /**
-         * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+         * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
          */
-        public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
-            ListBalancesRequest request, RequestOptions requestOptions) {
+        public CdpClientHttpResponse<AppliedAccountPolicy> getAccountPolicy(AccountId accountId,
+            GetAccountPolicyRequest request, RequestOptions requestOptions) {
           HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
             .addPathSegments("v2/accounts")
             .addPathSegment(accountId.toString())
-            .addPathSegments("balances");if (request.getPageSize().isPresent()) {
-              QueryStringMapper.addQueryParameter(httpUrl, "pageSize", request.getPageSize().get(), false);
-            }
-            if (request.getPageToken().isPresent()) {
-              QueryStringMapper.addQueryParameter(httpUrl, "pageToken", request.getPageToken().get(), false);
-            }
-            if (requestOptions != null) {
+            .addPathSegments("policy");if (requestOptions != null) {
               requestOptions.getQueryParameters().forEach((_key, _value) -> {
                 httpUrl.addQueryParameter(_key, _value);
               } );
@@ -415,15 +417,17 @@ public class WithRawResponseAccountsClient {
               ResponseBody responseBody = response.body();
               String responseBodyString = responseBody != null ? responseBody.string() : "{}";
               if (response.isSuccessful()) {
-                return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ListBalancesResponse.class), response);
+                return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, AppliedAccountPolicy.class), response);
               }
               try {
                 switch (response.code()) {
                   case 400:throw new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                   case 401:throw new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                  case 403:throw new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                   case 404:throw new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
-                  case 409:throw new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                  case 429:throw new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                   case 500:throw new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                  case 502:throw new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                   case 503:throw new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                 }
               }
@@ -442,50 +446,44 @@ public class WithRawResponseAccountsClient {
           }
 
           /**
-           * Get the balance for an account by asset.
+           * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
            */
-          public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId,
-              Asset asset) {
-            return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build());
+          public CdpClientHttpResponse<AccountPolicy> updateAccountPolicy(AccountId accountId,
+              UpdateAccountPolicyRequest request) {
+            return updateAccountPolicy(accountId,request,null);
           }
 
           /**
-           * Get the balance for an account by asset.
+           * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
            */
-          public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId, Asset asset,
-              RequestOptions requestOptions) {
-            return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build(),requestOptions);
-          }
-
-          /**
-           * Get the balance for an account by asset.
-           */
-          public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId, Asset asset,
-              GetBalanceByAssetRequest request) {
-            return getBalanceByAsset(accountId,asset,request,null);
-          }
-
-          /**
-           * Get the balance for an account by asset.
-           */
-          public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId, Asset asset,
-              GetBalanceByAssetRequest request, RequestOptions requestOptions) {
+          public CdpClientHttpResponse<AccountPolicy> updateAccountPolicy(AccountId accountId,
+              UpdateAccountPolicyRequest request, RequestOptions requestOptions) {
             HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
 
               .addPathSegments("v2/accounts")
               .addPathSegment(accountId.toString())
-              .addPathSegments("balances")
-              .addPathSegment(asset.toString());if (requestOptions != null) {
+              .addPathSegments("policy");if (requestOptions != null) {
                 requestOptions.getQueryParameters().forEach((_key, _value) -> {
                   httpUrl.addQueryParameter(_key, _value);
                 } );
               }
+              RequestBody body;
+              try {
+                body = RequestBody.create(ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+              }
+              catch(Exception e) {
+                throw new RuntimeException(e);
+              }
               Request.Builder _requestBuilder = new Request.Builder()
                 .url(httpUrl.build())
-                .method("GET", null)
+                .method("PUT", body)
                 .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
                 .addHeader("Accept", "application/json");
+              if (request.getIdempotencyKey().isPresent()) {
+                _requestBuilder.addHeader("X-Idempotency-Key", request.getIdempotencyKey().get());
+              }
               Request okhttpRequest = _requestBuilder.build();
               OkHttpClient client = clientOptions.httpClient();
               if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
@@ -495,14 +493,19 @@ public class WithRawResponseAccountsClient {
                 ResponseBody responseBody = response.body();
                 String responseBodyString = responseBody != null ? responseBody.string() : "{}";
                 if (response.isSuccessful()) {
-                  return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Balance.class), response);
+                  return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, AccountPolicy.class), response);
                 }
                 try {
                   switch (response.code()) {
                     case 400:throw new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                     case 401:throw new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    case 403:throw new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                     case 404:throw new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    case 409:throw new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    case 422:throw new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    case 429:throw new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                     case 500:throw new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    case 502:throw new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                     case 503:throw new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
                   }
                 }
@@ -519,4 +522,252 @@ public class WithRawResponseAccountsClient {
                 throw new CdpClientException("Network error executing HTTP request", e);
               }
             }
-          }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CdpClientHttpResponse<Void> deleteAccountPolicy(AccountId accountId) {
+              return deleteAccountPolicy(accountId,DeleteAccountPolicyRequest.builder().build());
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CdpClientHttpResponse<Void> deleteAccountPolicy(AccountId accountId,
+                RequestOptions requestOptions) {
+              return deleteAccountPolicy(accountId,DeleteAccountPolicyRequest.builder().build(),requestOptions);
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CdpClientHttpResponse<Void> deleteAccountPolicy(AccountId accountId,
+                DeleteAccountPolicyRequest request) {
+              return deleteAccountPolicy(accountId,request,null);
+            }
+
+            /**
+             * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+             */
+            public CdpClientHttpResponse<Void> deleteAccountPolicy(AccountId accountId,
+                DeleteAccountPolicyRequest request, RequestOptions requestOptions) {
+              HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                .addPathSegments("v2/accounts")
+                .addPathSegment(accountId.toString())
+                .addPathSegments("policy");if (requestOptions != null) {
+                  requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                    httpUrl.addQueryParameter(_key, _value);
+                  } );
+                }
+                Request.Builder _requestBuilder = new Request.Builder()
+                  .url(httpUrl.build())
+                  .method("DELETE", null)
+                  .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                  .headers(Headers.of(clientOptions.headers(requestOptions)))
+                  .addHeader("Accept", "application/json");
+                if (request.getIdempotencyKey().isPresent()) {
+                  _requestBuilder.addHeader("X-Idempotency-Key", request.getIdempotencyKey().get());
+                }
+                Request okhttpRequest = _requestBuilder.build();
+                OkHttpClient client = clientOptions.httpClient();
+                if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                  client = clientOptions.httpClientWithTimeout(requestOptions);
+                }
+                try (Response response = client.newCall(okhttpRequest).execute()) {
+                  ResponseBody responseBody = response.body();
+                  if (response.isSuccessful()) {
+                    return new CdpClientHttpResponse<>(null, response);
+                  }
+                  String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                  try {
+                    switch (response.code()) {
+                      case 400:throw new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 401:throw new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 403:throw new ForbiddenError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 404:throw new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 409:throw new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 422:throw new UnprocessableEntityError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 429:throw new TooManyRequestsError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 500:throw new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 502:throw new BadGatewayError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      case 503:throw new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                    }
+                  }
+                  catch (JsonProcessingException ignored) {
+                    // unable to map error response, throwing generic error
+                  }
+                  Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                  throw new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                }
+                catch (JsonProcessingException e) {
+                  throw new CdpClientException("Failed to decode HTTP response", e);
+                }
+                catch (IOException e) {
+                  throw new CdpClientException("Network error executing HTTP request", e);
+                }
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId) {
+                return listBalances(accountId,ListBalancesRequest.builder().build());
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
+                  RequestOptions requestOptions) {
+                return listBalances(accountId,ListBalancesRequest.builder().build(),requestOptions);
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
+                  ListBalancesRequest request) {
+                return listBalances(accountId,request,null);
+              }
+
+              /**
+               * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
+               */
+              public CdpClientHttpResponse<ListBalancesResponse> listBalances(AccountId accountId,
+                  ListBalancesRequest request, RequestOptions requestOptions) {
+                HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                  .addPathSegments("v2/accounts")
+                  .addPathSegment(accountId.toString())
+                  .addPathSegments("balances");if (request.getPageSize().isPresent()) {
+                    QueryStringMapper.addQueryParameter(httpUrl, "pageSize", request.getPageSize().get(), false);
+                  }
+                  if (request.getPageToken().isPresent()) {
+                    QueryStringMapper.addQueryParameter(httpUrl, "pageToken", request.getPageToken().get(), false);
+                  }
+                  if (requestOptions != null) {
+                    requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                      httpUrl.addQueryParameter(_key, _value);
+                    } );
+                  }
+                  Request.Builder _requestBuilder = new Request.Builder()
+                    .url(httpUrl.build())
+                    .method("GET", null)
+                    .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                    .headers(Headers.of(clientOptions.headers(requestOptions)))
+                    .addHeader("Accept", "application/json");
+                  Request okhttpRequest = _requestBuilder.build();
+                  OkHttpClient client = clientOptions.httpClient();
+                  if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                    client = clientOptions.httpClientWithTimeout(requestOptions);
+                  }
+                  try (Response response = client.newCall(okhttpRequest).execute()) {
+                    ResponseBody responseBody = response.body();
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    if (response.isSuccessful()) {
+                      return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, ListBalancesResponse.class), response);
+                    }
+                    try {
+                      switch (response.code()) {
+                        case 400:throw new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        case 401:throw new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        case 404:throw new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        case 409:throw new ConflictError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        case 500:throw new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        case 503:throw new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                      }
+                    }
+                    catch (JsonProcessingException ignored) {
+                      // unable to map error response, throwing generic error
+                    }
+                    Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                    throw new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                  }
+                  catch (JsonProcessingException e) {
+                    throw new CdpClientException("Failed to decode HTTP response", e);
+                  }
+                  catch (IOException e) {
+                    throw new CdpClientException("Network error executing HTTP request", e);
+                  }
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId,
+                    Asset asset) {
+                  return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build());
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId,
+                    Asset asset, RequestOptions requestOptions) {
+                  return getBalanceByAsset(accountId,asset,GetBalanceByAssetRequest.builder().build(),requestOptions);
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId,
+                    Asset asset, GetBalanceByAssetRequest request) {
+                  return getBalanceByAsset(accountId,asset,request,null);
+                }
+
+                /**
+                 * Get the balance for an account by asset.
+                 */
+                public CdpClientHttpResponse<Balance> getBalanceByAsset(AccountId accountId,
+                    Asset asset, GetBalanceByAssetRequest request, RequestOptions requestOptions) {
+                  HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl()).newBuilder()
+
+                    .addPathSegments("v2/accounts")
+                    .addPathSegment(accountId.toString())
+                    .addPathSegments("balances")
+                    .addPathSegment(asset.toString());if (requestOptions != null) {
+                      requestOptions.getQueryParameters().forEach((_key, _value) -> {
+                        httpUrl.addQueryParameter(_key, _value);
+                      } );
+                    }
+                    Request.Builder _requestBuilder = new Request.Builder()
+                      .url(httpUrl.build())
+                      .method("GET", null)
+                      .tag(EndpointMetadata.class, new EndpointMetadata(Collections.emptyList(), Collections.emptyList()))
+                      .headers(Headers.of(clientOptions.headers(requestOptions)))
+                      .addHeader("Accept", "application/json");
+                    Request okhttpRequest = _requestBuilder.build();
+                    OkHttpClient client = clientOptions.httpClient();
+                    if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+                      client = clientOptions.httpClientWithTimeout(requestOptions);
+                    }
+                    try (Response response = client.newCall(okhttpRequest).execute()) {
+                      ResponseBody responseBody = response.body();
+                      String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                      if (response.isSuccessful()) {
+                        return new CdpClientHttpResponse<>(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Balance.class), response);
+                      }
+                      try {
+                        switch (response.code()) {
+                          case 400:throw new BadRequestError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                          case 401:throw new UnauthorizedError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                          case 404:throw new NotFoundError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                          case 500:throw new InternalServerError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                          case 503:throw new ServiceUnavailableError(ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Error.class), response);
+                        }
+                      }
+                      catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                      }
+                      Object errorBody = ObjectMappers.parseErrorBody(responseBodyString);
+                      throw new CdpClientApiException("Error with status code " + response.code(), response.code(), errorBody, response);
+                    }
+                    catch (JsonProcessingException e) {
+                      throw new CdpClientException("Failed to decode HTTP response", e);
+                    }
+                    catch (IOException e) {
+                      throw new CdpClientException("Network error executing HTTP request", e);
+                    }
+                  }
+                }

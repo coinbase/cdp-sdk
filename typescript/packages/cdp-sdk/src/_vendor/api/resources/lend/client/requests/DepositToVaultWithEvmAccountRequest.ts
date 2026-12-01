@@ -36,8 +36,8 @@ export interface DepositToVaultWithEvmAccountRequest {
      * Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
      */
     idempotencyKey?: string;
-    vaultId: CoinbaseApi.VaultId;
-    amount: CoinbaseApi.VaultDepositAmount;
+    vaultId?: CoinbaseApi.VaultId;
+    amount?: CoinbaseApi.VaultDepositAmount;
     receiver?: CoinbaseApi.VaultDepositReceiver;
     maxSlippageBps?: CoinbaseApi.VaultDepositMaxSlippageBps;
 }

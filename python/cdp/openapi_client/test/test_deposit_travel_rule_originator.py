@@ -36,6 +36,7 @@ class TestDepositTravelRuleOriginator(unittest.TestCase):
         model = DepositTravelRuleOriginator()
         if include_optional:
             return DepositTravelRuleOriginator(
+                account_number = '123456789',
                 name = 'John Doe',
                 address = cdp.openapi_client.models.physical_address.PhysicalAddress(
                     line1 = '123 Market St', 
@@ -46,6 +47,7 @@ class TestDepositTravelRuleOriginator(unittest.TestCase):
                     country_code = 'US', ),
                 financial_institution = 'PayPal, Inc.',
                 virtual_asset_service_provider = {identifier=5493001KJTIIGC8Y1R17, name=Fidelity Digital Asset Services, LLC},
+                financial_service_provider = {name=Fidelity Digital Asset Services, LLC, identifier={type=lei, value=5493001KJTIIGC8Y1R17}, address={line1=123 Market St, line2=Suite 400, city=San Francisco, state=California, postCode=94105, countryCode=US}},
                 personal_id = '123-45-6789',
                 date_of_birth = {day=15, month=08, year=1990},
                 wallet_type = 'custodial'

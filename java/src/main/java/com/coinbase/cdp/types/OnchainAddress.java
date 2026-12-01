@@ -30,14 +30,15 @@ public final class OnchainAddress {
 
   private final PaymentNetwork network;
 
-  private final Optional<String> destinationTag;
+  private final Optional<DestinationTag> destinationTag;
 
   private final Asset asset;
 
   private final Map<String, Object> additionalProperties;
 
   private OnchainAddress(BlockchainAddress address, PaymentNetwork network,
-      Optional<String> destinationTag, Asset asset, Map<String, Object> additionalProperties) {
+      Optional<DestinationTag> destinationTag, Asset asset,
+      Map<String, Object> additionalProperties) {
     this.address = address;
     this.network = network;
     this.destinationTag = destinationTag;
@@ -64,24 +65,16 @@ public final class OnchainAddress {
     return network;
   }
 
-  /**
-   * @return The destination tag of the onchain address. Destination tags are used by certain networks
-   * (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-   * The tag ensures funds are credited to the correct account within the shared address.
-   * <p>Examples by network:</p>
-   * <ul>
-   * <li>XRP/Ripple: Numeric values like &quot;1234567890&quot; or &quot;123456&quot;</li>
-   * <li>Stellar (XLM): Memos which can be text, ID, or hash format</li>
-   * </ul>
-   * <p>Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.</p>
-   */
   @JsonProperty("destinationTag")
-  public Optional<String> getDestinationTag() {
+  public Optional<DestinationTag> getDestinationTag() {
     return destinationTag;
   }
 
   /**
-   * @return Asset symbol of the payment received by the recipient. Supported values are <code>usdc</code> and <code>eurc</code>.
+   * @return Asset symbol of the payment received by the recipient.
+   * <ul>
+   * <li>Supported: <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>.</li>
+   * </ul>
    */
   @JsonProperty("asset")
   public Asset getAsset() {
@@ -138,7 +131,10 @@ public final class OnchainAddress {
 
   public interface AssetStage {
     /**
-     * <p>Asset symbol of the payment received by the recipient. Supported values are <code>usdc</code> and <code>eurc</code>.</p>
+     * <p>Asset symbol of the payment received by the recipient.</p>
+     * <ul>
+     * <li>Supported: <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>.</li>
+     * </ul>
      */
     _FinalStage asset(@NotNull Asset asset);
   }
@@ -150,20 +146,9 @@ public final class OnchainAddress {
 
     _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
-    /**
-     * <p>The destination tag of the onchain address. Destination tags are used by certain networks
-     * (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-     * The tag ensures funds are credited to the correct account within the shared address.</p>
-     * <p>Examples by network:</p>
-     * <ul>
-     * <li>XRP/Ripple: Numeric values like &quot;1234567890&quot; or &quot;123456&quot;</li>
-     * <li>Stellar (XLM): Memos which can be text, ID, or hash format</li>
-     * </ul>
-     * <p>Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.</p>
-     */
-    _FinalStage destinationTag(Optional<String> destinationTag);
+    _FinalStage destinationTag(Optional<DestinationTag> destinationTag);
 
-    _FinalStage destinationTag(String destinationTag);
+    _FinalStage destinationTag(DestinationTag destinationTag);
   }
 
   @JsonIgnoreProperties(
@@ -176,7 +161,7 @@ public final class OnchainAddress {
 
     private Asset asset;
 
-    private Optional<String> destinationTag = Optional.empty();
+    private Optional<DestinationTag> destinationTag = Optional.empty();
 
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
@@ -225,8 +210,14 @@ public final class OnchainAddress {
     }
 
     /**
-     * <p>Asset symbol of the payment received by the recipient. Supported values are <code>usdc</code> and <code>eurc</code>.</p>
-     * <p>Asset symbol of the payment received by the recipient. Supported values are <code>usdc</code> and <code>eurc</code>.</p>
+     * <p>Asset symbol of the payment received by the recipient.</p>
+     * <ul>
+     * <li>Supported: <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>.</li>
+     * </ul>
+     * <p>Asset symbol of the payment received by the recipient.</p>
+     * <ul>
+     * <li>Supported: <code>usdc</code>, <code>eurc</code>, <code>ousd</code>, <code>pyusd</code>, <code>rlusd</code>.</li>
+     * </ul>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -236,41 +227,18 @@ public final class OnchainAddress {
       return this;
     }
 
-    /**
-     * <p>The destination tag of the onchain address. Destination tags are used by certain networks
-     * (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-     * The tag ensures funds are credited to the correct account within the shared address.</p>
-     * <p>Examples by network:</p>
-     * <ul>
-     * <li>XRP/Ripple: Numeric values like &quot;1234567890&quot; or &quot;123456&quot;</li>
-     * <li>Stellar (XLM): Memos which can be text, ID, or hash format</li>
-     * </ul>
-     * <p>Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.</p>
-     * @return Reference to {@code this} so that method calls can be chained together.
-     */
     @java.lang.Override
-    public _FinalStage destinationTag(String destinationTag) {
+    public _FinalStage destinationTag(DestinationTag destinationTag) {
       this.destinationTag = Optional.ofNullable(destinationTag);
       return this;
     }
 
-    /**
-     * <p>The destination tag of the onchain address. Destination tags are used by certain networks
-     * (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-     * The tag ensures funds are credited to the correct account within the shared address.</p>
-     * <p>Examples by network:</p>
-     * <ul>
-     * <li>XRP/Ripple: Numeric values like &quot;1234567890&quot; or &quot;123456&quot;</li>
-     * <li>Stellar (XLM): Memos which can be text, ID, or hash format</li>
-     * </ul>
-     * <p>Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.</p>
-     */
     @java.lang.Override
     @JsonSetter(
         value = "destinationTag",
         nulls = Nulls.SKIP
     )
-    public _FinalStage destinationTag(Optional<String> destinationTag) {
+    public _FinalStage destinationTag(Optional<DestinationTag> destinationTag) {
       this.destinationTag = destinationTag;
       return this;
     }

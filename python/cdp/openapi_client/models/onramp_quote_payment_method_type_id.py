@@ -30,6 +30,7 @@ class OnrampQuotePaymentMethodTypeId(str, Enum):
     CARD = 'CARD'
     ACH = 'ACH'
     APPLE_PAY = 'APPLE_PAY'
+    GOOGLE_PAY = 'GOOGLE_PAY'
     PAYPAL = 'PAYPAL'
     FIAT_WALLET = 'FIAT_WALLET'
     CRYPTO_WALLET = 'CRYPTO_WALLET'

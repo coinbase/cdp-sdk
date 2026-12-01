@@ -18,24 +18,27 @@ import json
 import pprint
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Any, List, Optional
+from cdp.openapi_client.models.refund_coinbase import RefundCoinbase
 from cdp.openapi_client.models.refund_wallet import RefundWallet
 from cdp.openapi_client.models.transfers_account import TransfersAccount
 from pydantic import StrictStr, Field
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-REFUNDSOURCE_ONE_OF_SCHEMAS = ["RefundWallet", "TransfersAccount"]
+REFUNDSOURCE_ONE_OF_SCHEMAS = ["RefundCoinbase", "RefundWallet", "TransfersAccount"]
 
 class RefundSource(BaseModel):
     """
-    The source from which a refund is funded.
+    The source from which a refund is funded: a CDP account (`accountId`), an onchain address (`address`), or a Coinbase retail account (`coinbaseUserId`).
     """
     # data type: TransfersAccount
     oneof_schema_1_validator: Optional[TransfersAccount] = None
     # data type: RefundWallet
     oneof_schema_2_validator: Optional[RefundWallet] = None
-    actual_instance: Optional[Union[RefundWallet, TransfersAccount]] = None
-    one_of_schemas: Set[str] = { "RefundWallet", "TransfersAccount" }
+    # data type: RefundCoinbase
+    oneof_schema_3_validator: Optional[RefundCoinbase] = None
+    actual_instance: Optional[Union[RefundCoinbase, RefundWallet, TransfersAccount]] = None
+    one_of_schemas: Set[str] = { "RefundCoinbase", "RefundWallet", "TransfersAccount" }
 
     model_config = ConfigDict(
         validate_assignment=True,
@@ -68,12 +71,17 @@ class RefundSource(BaseModel):
             error_messages.append(f"Error! Input type `{type(v)}` is not `RefundWallet`")
         else:
             match += 1
+        # validate data type: RefundCoinbase
+        if not isinstance(v, RefundCoinbase):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `RefundCoinbase`")
+        else:
+            match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in RefundSource with oneOf schemas: RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in RefundSource with oneOf schemas: RefundCoinbase, RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in RefundSource with oneOf schemas: RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in RefundSource with oneOf schemas: RefundCoinbase, RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -100,13 +108,19 @@ class RefundSource(BaseModel):
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
+        # deserialize data into RefundCoinbase
+        try:
+            instance.actual_instance = RefundCoinbase.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into RefundSource with oneOf schemas: RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into RefundSource with oneOf schemas: RefundCoinbase, RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into RefundSource with oneOf schemas: RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into RefundSource with oneOf schemas: RefundCoinbase, RefundWallet, TransfersAccount. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -120,7 +134,7 @@ class RefundSource(BaseModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], RefundWallet, TransfersAccount]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], RefundCoinbase, RefundWallet, TransfersAccount]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

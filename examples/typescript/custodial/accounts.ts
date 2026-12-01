@@ -12,6 +12,7 @@
 // Set CDP_CUSTODY_ACCOUNT_OWNER to a customer ID (customer_<uuid>) to create a
 // customer-owned account. Omit it to create an entity-owned account.
 // The customer must have custodyCrypto, custodyFiat, and custodyStablecoin enabled.
+// Set CDP_ACCOUNT_POLICY_ID to exercise accounts.getPolicy/updatePolicy/deletePolicy.
 
 import { CdpClient } from "@coinbase/cdp-sdk";
 import { randomUUID } from "node:crypto";
@@ -38,6 +39,33 @@ const fetched = await cdp.accounts.getAccountById({
   accountId: created.accountId,
 });
 console.log(`\nFetched account ${fetched.accountId} (name: ${fetched.name})`);
+
+// --- Account policy ----------------------------------------------------------
+const accountPolicy = await cdp.accounts.getPolicy({
+  accountId: created.accountId,
+});
+console.log("\nCurrent account policy:");
+safePrettyPrint(accountPolicy);
+
+if (process.env.CDP_ACCOUNT_POLICY_ID) {
+  await cdp.accounts.updatePolicy({
+    idempotencyKey: randomUUID(),
+    accountId: created.accountId,
+    accountPolicyId: process.env.CDP_ACCOUNT_POLICY_ID,
+  });
+  const applied = await cdp.accounts.getPolicy({
+    accountId: created.accountId,
+  });
+  console.log(`Applied account policy ${applied.accountPolicyId}.`);
+
+  await cdp.accounts.deletePolicy({
+    idempotencyKey: randomUUID(),
+    accountId: created.accountId,
+  });
+  console.log("Removed the account policy.");
+} else {
+  console.log("CDP_ACCOUNT_POLICY_ID not set; skipping apply/remove.");
+}
 
 // --- List accounts -----------------------------------------------------------
 const accounts = await cdp.accounts.listAccounts({ pageSize: 10 });

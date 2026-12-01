@@ -6,6 +6,7 @@ package com.coinbase.cdp.resources.policyengine.requests;
 
 import com.coinbase.cdp.core.ObjectMappers;
 import com.coinbase.cdp.resources.policyengine.types.ListPoliciesRequestScope;
+import com.coinbase.cdp.types.PolicyGroupType;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -27,6 +28,8 @@ import java.util.Optional;
     builder = ListPoliciesRequest.Builder.class
 )
 public final class ListPoliciesRequest {
+  private final Optional<PolicyGroupType> groupType;
+
   private final Optional<Integer> pageSize;
 
   private final Optional<String> pageToken;
@@ -35,12 +38,22 @@ public final class ListPoliciesRequest {
 
   private final Map<String, Object> additionalProperties;
 
-  private ListPoliciesRequest(Optional<Integer> pageSize, Optional<String> pageToken,
-      Optional<ListPoliciesRequestScope> scope, Map<String, Object> additionalProperties) {
+  private ListPoliciesRequest(Optional<PolicyGroupType> groupType, Optional<Integer> pageSize,
+      Optional<String> pageToken, Optional<ListPoliciesRequestScope> scope,
+      Map<String, Object> additionalProperties) {
+    this.groupType = groupType;
     this.pageSize = pageSize;
     this.pageToken = pageToken;
     this.scope = scope;
     this.additionalProperties = additionalProperties;
+  }
+
+  /**
+   * @return Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.
+   */
+  @JsonProperty("groupType")
+  public Optional<PolicyGroupType> getGroupType() {
+    return groupType;
   }
 
   /**
@@ -60,7 +73,7 @@ public final class ListPoliciesRequest {
   }
 
   /**
-   * @return The scope of the policies to return. If <code>project</code>, the response will include exactly one policy, which is the project-level policy. If <code>account</code>, the response will include all account-level policies for the developer's CDP Project.
+   * @return The scope of the policies to return for the group selected by <code>groupType</code>. If <code>project</code>, the response will include exactly one policy, which is that group's project-level policy. If <code>account</code>, the response will include all account-level policies of that group.
    */
   @JsonProperty("scope")
   public Optional<ListPoliciesRequestScope> getScope() {
@@ -79,12 +92,12 @@ public final class ListPoliciesRequest {
   }
 
   private boolean equalTo(ListPoliciesRequest other) {
-    return pageSize.equals(other.pageSize) && pageToken.equals(other.pageToken) && scope.equals(other.scope);
+    return groupType.equals(other.groupType) && pageSize.equals(other.pageSize) && pageToken.equals(other.pageToken) && scope.equals(other.scope);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.pageSize, this.pageToken, this.scope);
+    return Objects.hash(this.groupType, this.pageSize, this.pageToken, this.scope);
   }
 
   @java.lang.Override
@@ -100,6 +113,8 @@ public final class ListPoliciesRequest {
       ignoreUnknown = true
   )
   public static final class Builder {
+    private Optional<PolicyGroupType> groupType = Optional.empty();
+
     private Optional<Integer> pageSize = Optional.empty();
 
     private Optional<String> pageToken = Optional.empty();
@@ -113,9 +128,27 @@ public final class ListPoliciesRequest {
     }
 
     public Builder from(ListPoliciesRequest other) {
+      groupType(other.getGroupType());
       pageSize(other.getPageSize());
       pageToken(other.getPageToken());
       scope(other.getScope());
+      return this;
+    }
+
+    /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    @JsonSetter(
+        value = "groupType",
+        nulls = Nulls.SKIP
+    )
+    public Builder groupType(Optional<PolicyGroupType> groupType) {
+      this.groupType = groupType;
+      return this;
+    }
+
+    public Builder groupType(PolicyGroupType groupType) {
+      this.groupType = Optional.ofNullable(groupType);
       return this;
     }
 
@@ -154,7 +187,7 @@ public final class ListPoliciesRequest {
     }
 
     /**
-     * <p>The scope of the policies to return. If <code>project</code>, the response will include exactly one policy, which is the project-level policy. If <code>account</code>, the response will include all account-level policies for the developer's CDP Project.</p>
+     * <p>The scope of the policies to return for the group selected by <code>groupType</code>. If <code>project</code>, the response will include exactly one policy, which is that group's project-level policy. If <code>account</code>, the response will include all account-level policies of that group.</p>
      */
     @JsonSetter(
         value = "scope",
@@ -171,7 +204,7 @@ public final class ListPoliciesRequest {
     }
 
     public ListPoliciesRequest build() {
-      return new ListPoliciesRequest(pageSize, pageToken, scope, additionalProperties);
+      return new ListPoliciesRequest(groupType, pageSize, pageToken, scope, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

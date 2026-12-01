@@ -7,14 +7,19 @@ package com.coinbase.cdp.resources.accounts;
 import com.coinbase.cdp.core.ClientOptions;
 import com.coinbase.cdp.core.RequestOptions;
 import com.coinbase.cdp.resources.accounts.requests.CreateAccountRequest;
+import com.coinbase.cdp.resources.accounts.requests.DeleteAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetAccountByIdRequest;
+import com.coinbase.cdp.resources.accounts.requests.GetAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.requests.GetBalanceByAssetRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListAccountsRequest;
 import com.coinbase.cdp.resources.accounts.requests.ListBalancesRequest;
+import com.coinbase.cdp.resources.accounts.requests.UpdateAccountPolicyRequest;
 import com.coinbase.cdp.resources.accounts.types.ListAccountsResponse;
 import com.coinbase.cdp.resources.accounts.types.ListBalancesResponse;
 import com.coinbase.cdp.types.Account;
 import com.coinbase.cdp.types.AccountId;
+import com.coinbase.cdp.types.AccountPolicy;
+import com.coinbase.cdp.types.AppliedAccountPolicy;
 import com.coinbase.cdp.types.Asset;
 import com.coinbase.cdp.types.Balance;
 
@@ -183,6 +188,81 @@ public class AccountsClient {
   public Account getAccountById(AccountId accountId, GetAccountByIdRequest request,
       RequestOptions requestOptions) {
     return this.rawClient.getAccountById(accountId, request, requestOptions).body();
+  }
+
+  /**
+   * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
+   */
+  public AppliedAccountPolicy getAccountPolicy(AccountId accountId) {
+    return this.rawClient.getAccountPolicy(accountId).body();
+  }
+
+  /**
+   * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
+   */
+  public AppliedAccountPolicy getAccountPolicy(AccountId accountId, RequestOptions requestOptions) {
+    return this.rawClient.getAccountPolicy(accountId, requestOptions).body();
+  }
+
+  /**
+   * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
+   */
+  public AppliedAccountPolicy getAccountPolicy(AccountId accountId,
+      GetAccountPolicyRequest request) {
+    return this.rawClient.getAccountPolicy(accountId, request).body();
+  }
+
+  /**
+   * Returns the account-scoped policy applied to an account. <code>accountPolicyId</code> is omitted when no policy is applied.
+   */
+  public AppliedAccountPolicy getAccountPolicy(AccountId accountId, GetAccountPolicyRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.getAccountPolicy(accountId, request, requestOptions).body();
+  }
+
+  /**
+   * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
+   */
+  public AccountPolicy updateAccountPolicy(AccountId accountId,
+      UpdateAccountPolicyRequest request) {
+    return this.rawClient.updateAccountPolicy(accountId, request).body();
+  }
+
+  /**
+   * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use <code>deleteAccountPolicy</code>.
+   */
+  public AccountPolicy updateAccountPolicy(AccountId accountId, UpdateAccountPolicyRequest request,
+      RequestOptions requestOptions) {
+    return this.rawClient.updateAccountPolicy(accountId, request, requestOptions).body();
+  }
+
+  /**
+   * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+   */
+  public void deleteAccountPolicy(AccountId accountId) {
+    this.rawClient.deleteAccountPolicy(accountId).body();
+  }
+
+  /**
+   * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+   */
+  public void deleteAccountPolicy(AccountId accountId, RequestOptions requestOptions) {
+    this.rawClient.deleteAccountPolicy(accountId, requestOptions).body();
+  }
+
+  /**
+   * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+   */
+  public void deleteAccountPolicy(AccountId accountId, DeleteAccountPolicyRequest request) {
+    this.rawClient.deleteAccountPolicy(accountId, request).body();
+  }
+
+  /**
+   * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+   */
+  public void deleteAccountPolicy(AccountId accountId, DeleteAccountPolicyRequest request,
+      RequestOptions requestOptions) {
+    this.rawClient.deleteAccountPolicy(accountId, request, requestOptions).body();
   }
 
   /**

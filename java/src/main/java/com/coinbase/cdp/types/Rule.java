@@ -120,6 +120,10 @@ public final class Rule {
     return new Rule(new CreateEndUserEvmSwapValue(value));
   }
 
+  public static Rule transfer(TransferRule value) {
+    return new Rule(new TransferValue(value));
+  }
+
   public boolean isSignEvmTransaction() {
     return value instanceof SignEvmTransactionValue;
   }
@@ -206,6 +210,10 @@ public final class Rule {
 
   public boolean isCreateEndUserEvmSwap() {
     return value instanceof CreateEndUserEvmSwapValue;
+  }
+
+  public boolean isTransfer() {
+    return value instanceof TransferValue;
   }
 
   public boolean _isUnknown() {
@@ -366,6 +374,13 @@ public final class Rule {
     return Optional.empty();
   }
 
+  public Optional<TransferRule> getTransfer() {
+    if (isTransfer()) {
+      return Optional.of(((TransferValue) value).value);
+    }
+    return Optional.empty();
+  }
+
   public Optional<Object> _getUnknown() {
     if (_isUnknown()) {
       return Optional.of(((_UnknownValue) value).value);
@@ -439,6 +454,8 @@ public final class Rule {
 
     T visitCreateEndUserEvmSwap(CreateEndUserEvmSwapRule createEndUserEvmSwap);
 
+    T visitTransfer(TransferRule transfer);
+
     T _visitUnknown(Object unknownType);
   }
 
@@ -470,7 +487,8 @@ public final class Rule {
       @JsonSubTypes.Type(SendEndUserEvmAssetValue.class),
       @JsonSubTypes.Type(SendEndUserSolAssetValue.class),
       @JsonSubTypes.Type(SendEndUserOperationValue.class),
-      @JsonSubTypes.Type(CreateEndUserEvmSwapValue.class)
+      @JsonSubTypes.Type(CreateEndUserEvmSwapValue.class),
+      @JsonSubTypes.Type(TransferValue.class)
   })
   @JsonIgnoreProperties(
       ignoreUnknown = true
@@ -1477,6 +1495,52 @@ public final class Rule {
     }
 
     private boolean equalTo(CreateEndUserEvmSwapValue other) {
+      return value.equals(other.value);
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+      return Objects.hash(this.value);
+    }
+
+    @java.lang.Override
+    public String toString() {
+      return "Rule{" + "value: " + value + "}";
+    }
+  }
+
+  @JsonTypeName("transfer")
+  @JsonIgnoreProperties("operation")
+  private static final class TransferValue implements Value {
+    @JsonUnwrapped
+    @JsonIgnoreProperties(
+        value = "operation",
+        allowSetters = true
+    )
+    private TransferRule value;
+
+    @JsonCreator(
+        mode = JsonCreator.Mode.PROPERTIES
+    )
+    private TransferValue() {
+    }
+
+    private TransferValue(TransferRule value) {
+      this.value = value;
+    }
+
+    @java.lang.Override
+    public <T> T visit(Visitor<T> visitor) {
+      return visitor.visitTransfer(value);
+    }
+
+    @java.lang.Override
+    public boolean equals(Object other) {
+      if (this == other) return true;
+      return other instanceof TransferValue && equalTo((TransferValue) other);
+    }
+
+    private boolean equalTo(TransferValue other) {
       return value.equals(other.value);
     }
 

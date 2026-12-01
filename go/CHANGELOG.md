@@ -4,6 +4,9 @@
 
 ### Features
 
+- Synced the OpenAPI spec and regenerated the clients from cdp-api 2d5950f33.
+- Regenerate the OpenAPI client to add the account policy operations `getAccountPolicy`, `updateAccountPolicy` and `deleteAccountPolicy` (`/v2/accounts/{accountId}/policy`) and the `TransferRule` policy rule.
+- Add an optional `groupType` (`project` or `entity`) query parameter to the policy-engine operations `listPolicies`, `createPolicy`, `getPolicyById`, `updatePolicy`, `deletePolicy`, `pausePolicy`, `resumePolicy`, and `simulatePolicies`. The generated `GetPolicyById`, `ResumePolicy`, and `SimulatePolicies` methods now take a params argument. Omitting `groupType` sends no query parameter.
 - Regenerate the OpenAPI client to add the Lend `listLendPositions` (`GET /v2/lend/positions`) operation.
 - Regenerate the OpenAPI client to add the Lend `withdrawFromVaultWithEvmAccount` (`POST /v2/evm/accounts/{address}/lend/withdraw`) and `withdrawFromVaultWithEvmSmartAccount` (`POST /v2/evm/smart-accounts/{address}/lend/withdraw`) operations.
 - Regenerate the OpenAPI client to add the Lend `depositToVaultWithEvmAccount` (`POST /v2/evm/accounts/{address}/lend/deposit`) and `depositToVaultWithEvmSmartAccount` (`POST /v2/evm/smart-accounts/{address}/lend/deposit`) operations.

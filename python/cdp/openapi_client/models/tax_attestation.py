@@ -27,7 +27,7 @@ TAXATTESTATION_ONE_OF_SCHEMAS = ["UsW9Attestation"]
 
 class TaxAttestation(BaseModel):
     """
-    A single tax attestation recorded for a Customer. Submit one entry per required form listed in `Customer.requirements.taxAttestation.taxForms[]` (returned on `Get Customer`, `Create Customer`, and `Update Customer` whenever a `taxAttestation` requirement is unsatisfied). The `form` field selects the variant and determines which additional fields are required. 
+    A single tax attestation recorded for a Customer. Submit one entry per required form listed in `Customer.requirements.taxAttestation.taxForms[]` (returned on `Get Customer`, `Create Customer`, and `Update Customer` whenever a `taxAttestation` requirement is unsatisfied). The `form` field selects the variant and determines which additional fields are required.  An attestation certifies the customer's name and taxpayer identification number as they are at submission. If `firstName`, `lastName`, or `fullSsn` changes later, the attestation is voided and the `taxAttestation` requirement returns until a new one for the same `form` is submitted; include it in the same update as the change to avoid an interruption. 
     """
     # data type: UsW9Attestation
     oneof_schema_1_validator: Optional[UsW9Attestation] = None

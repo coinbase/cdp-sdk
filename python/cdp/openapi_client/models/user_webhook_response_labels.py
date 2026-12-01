@@ -25,7 +25,7 @@ from typing_extensions import Self
 
 class UserWebhookResponseLabels(BaseModel):
     """
-    Server-injected labels returned for user-scoped subscriptions.
+    Labels returned for user-scoped subscriptions, including the server-injected user UUID.
     """ # noqa: E501
     user_uuid: StrictStr = Field(description="Authenticated user whose events are delivered.")
     sandbox: StrictStr = Field(description="Stringified boolean indicating whether the subscription receives sandbox user events.")

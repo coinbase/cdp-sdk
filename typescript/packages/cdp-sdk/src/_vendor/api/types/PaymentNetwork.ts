@@ -7,6 +7,7 @@ export const PaymentNetwork = {
     Solana: "solana",
     Arbitrum: "arbitrum",
     Optimism: "optimism",
+    Polygon: "polygon",
     Monad: "monad",
     Sui: "sui",
     Avacchain: "avacchain",

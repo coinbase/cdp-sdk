@@ -5,11 +5,15 @@
 package com.coinbase.cdp.resources.policyengine.requests;
 
 import com.coinbase.cdp.core.ObjectMappers;
+import com.coinbase.cdp.types.PolicyGroupType;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.lang.Object;
 import java.lang.String;
@@ -25,11 +29,14 @@ import java.util.Optional;
 public final class DeletePolicyRequest {
   private final Optional<String> idempotencyKey;
 
+  private final Optional<PolicyGroupType> groupType;
+
   private final Map<String, Object> additionalProperties;
 
-  private DeletePolicyRequest(Optional<String> idempotencyKey,
+  private DeletePolicyRequest(Optional<String> idempotencyKey, Optional<PolicyGroupType> groupType,
       Map<String, Object> additionalProperties) {
     this.idempotencyKey = idempotencyKey;
+    this.groupType = groupType;
     this.additionalProperties = additionalProperties;
   }
 
@@ -41,6 +48,14 @@ public final class DeletePolicyRequest {
   @JsonIgnore
   public Optional<String> getIdempotencyKey() {
     return idempotencyKey;
+  }
+
+  /**
+   * @return Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.
+   */
+  @JsonProperty("groupType")
+  public Optional<PolicyGroupType> getGroupType() {
+    return groupType;
   }
 
   @java.lang.Override
@@ -55,12 +70,12 @@ public final class DeletePolicyRequest {
   }
 
   private boolean equalTo(DeletePolicyRequest other) {
-    return idempotencyKey.equals(other.idempotencyKey);
+    return idempotencyKey.equals(other.idempotencyKey) && groupType.equals(other.groupType);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.idempotencyKey);
+    return Objects.hash(this.idempotencyKey, this.groupType);
   }
 
   @java.lang.Override
@@ -78,6 +93,8 @@ public final class DeletePolicyRequest {
   public static final class Builder {
     private Optional<String> idempotencyKey = Optional.empty();
 
+    private Optional<PolicyGroupType> groupType = Optional.empty();
+
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -86,6 +103,7 @@ public final class DeletePolicyRequest {
 
     public Builder from(DeletePolicyRequest other) {
       idempotencyKey(other.getIdempotencyKey());
+      groupType(other.getGroupType());
       return this;
     }
 
@@ -104,8 +122,25 @@ public final class DeletePolicyRequest {
       return this;
     }
 
+    /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    @JsonSetter(
+        value = "groupType",
+        nulls = Nulls.SKIP
+    )
+    public Builder groupType(Optional<PolicyGroupType> groupType) {
+      this.groupType = groupType;
+      return this;
+    }
+
+    public Builder groupType(PolicyGroupType groupType) {
+      this.groupType = Optional.ofNullable(groupType);
+      return this;
+    }
+
     public DeletePolicyRequest build() {
-      return new DeletePolicyRequest(idempotencyKey, additionalProperties);
+      return new DeletePolicyRequest(idempotencyKey, groupType, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

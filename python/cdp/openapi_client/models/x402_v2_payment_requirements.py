@@ -29,7 +29,7 @@ class X402V2PaymentRequirements(BaseModel):
     """
     The x402 v2 payment requirements. Uses CAIP-2 network identifiers and supports `exact`, `upto`, and `batch-settlement` schemes. Carries only the payment fields (no resource metadata — that is in the enclosing `x402V2PaymentPayload.resource`).
     """ # noqa: E501
-    scheme: StrictStr = Field(description="The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.")
+    scheme: StrictStr = Field(description="The scheme of the payment protocol to use.  - `exact`: pays exactly the amount the payment requirements ask for. - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used. - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.")
     network: X402V2Network = Field(description="The network of the blockchain to send payment on in CAIP-2 format.")
     asset: Annotated[str, Field(min_length=1, strict=True, max_length=128)] = Field(description="The asset to pay with.  For EVM networks, the asset will be a 0x-prefixed, checksum EVM address.  For Solana-based networks, the asset will be a base58-encoded Solana address.")
     amount: StrictStr = Field(description="The amount to pay for the resource in atomic units of the payment asset.")

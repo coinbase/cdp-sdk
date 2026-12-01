@@ -37,14 +37,14 @@ class TestRule(unittest.TestCase):
         if include_optional:
             return Rule(
                 action = 'accept',
-                operation = 'createEndUserEvmSwap',
-                criteria = [{type=evmNetwork, networks=[base, ethereum], operator=in}, {type=evmData, abi=erc20, conditions=[{function=transfer, params=[{name=value, operator=<=, value=10000}]}]}, {type=netUSDChange, changeCents=10000, operator=<=}]
+                operation = 'transfer',
+                criteria = [{type=evmAddress, addresses=[0x742d35Cc6634C0532925a3b844Bc454e4438f44e], operator=in}, {type=transferAmount, currency=usd, amount=10000.00, operator=<=}]
             )
         else:
             return Rule(
                 action = 'accept',
-                operation = 'createEndUserEvmSwap',
-                criteria = [{type=evmNetwork, networks=[base, ethereum], operator=in}, {type=evmData, abi=erc20, conditions=[{function=transfer, params=[{name=value, operator=<=, value=10000}]}]}, {type=netUSDChange, changeCents=10000, operator=<=}],
+                operation = 'transfer',
+                criteria = [{type=evmAddress, addresses=[0x742d35Cc6634C0532925a3b844Bc454e4438f44e], operator=in}, {type=transferAmount, currency=usd, amount=10000.00, operator=<=}],
         )
         """
 

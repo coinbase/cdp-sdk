@@ -28,7 +28,7 @@ export const createTopUpLink = (
 ) => {
   return cdpApiClient<TopUpLink>(
     {
-      url: `/v2/top-up-links`,
+      url: `/v2/acceptance/top-up-links`,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       data: createTopUpLinkRequest,

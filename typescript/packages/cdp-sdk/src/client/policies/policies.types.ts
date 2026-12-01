@@ -4,6 +4,7 @@
 
 import {
   OpenApiPoliciesMethods,
+  PolicyGroupType,
   PolicySimulationResult,
   SimulatePoliciesRequest,
 } from "../../openapi-client/index.js";
@@ -34,7 +35,13 @@ export type PoliciesClientInterface = Omit<
 };
 
 /** Options for simulating policies against an operation. */
-export type SimulatePoliciesOptions = SimulatePoliciesRequest;
+export type SimulatePoliciesOptions = SimulatePoliciesRequest & {
+  /**
+   * Selects the policy group the simulation targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
+};
 
 export interface ListPoliciesOptions {
   /** The page size to paginate through the accounts. */
@@ -45,6 +52,11 @@ export interface ListPoliciesOptions {
    * The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
    */
   scope?: PolicyScope;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -74,6 +86,11 @@ export interface CreatePolicyOptions {
    * Contains the scope, description, and rules for the policy.
    */
   policy: CreatePolicyBody;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -85,6 +102,11 @@ export interface GetPolicyByIdOptions {
    * This is a UUID that's generated when the policy is created.
    */
   id: string;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -101,6 +123,11 @@ export interface DeletePolicyOptions {
    * Used to safely retry requests without accidentally performing the same operation twice.
    */
   idempotencyKey?: string;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -122,6 +149,11 @@ export interface UpdatePolicyOptions {
    * Used to safely retry requests without accidentally performing the same operation twice.
    */
   idempotencyKey?: string;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -140,6 +172,11 @@ export interface PausePolicyOptions {
    * The idempotency key to ensure the request is processed exactly once when safely retrying requests.
    */
   idempotencyKey?: string;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
 
 /**
@@ -154,4 +191,9 @@ export interface ResumePolicyOptions {
    * The idempotency key to ensure the request is processed exactly once when safely retrying requests.
    */
   idempotencyKey?: string;
+  /**
+   * Selects the policy group the request targets. Omit it for the project group.
+   * Use `entity` for the policies of an entity's custodial accounts.
+   */
+  groupType?: PolicyGroupType;
 }
