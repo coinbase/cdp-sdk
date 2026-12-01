@@ -31,6 +31,10 @@ public final class TravelRuleOriginator {
 
   private final Optional<String> financialInstitution;
 
+  private final Optional<FinancialServiceProvider> financialServiceProvider;
+
+  private final Optional<String> accountNumber;
+
   private final Optional<TravelRuleOriginatorVirtualAssetServiceProvider> virtualAssetServiceProvider;
 
   private final Optional<String> personalId;
@@ -41,12 +45,15 @@ public final class TravelRuleOriginator {
 
   private TravelRuleOriginator(Optional<String> name, Optional<PhysicalAddress> address,
       Optional<String> financialInstitution,
+      Optional<FinancialServiceProvider> financialServiceProvider, Optional<String> accountNumber,
       Optional<TravelRuleOriginatorVirtualAssetServiceProvider> virtualAssetServiceProvider,
       Optional<String> personalId, Optional<DateOfBirth> dateOfBirth,
       Map<String, Object> additionalProperties) {
     this.name = name;
     this.address = address;
     this.financialInstitution = financialInstitution;
+    this.financialServiceProvider = financialServiceProvider;
+    this.accountNumber = accountNumber;
     this.virtualAssetServiceProvider = virtualAssetServiceProvider;
     this.personalId = personalId;
     this.dateOfBirth = dateOfBirth;
@@ -68,6 +75,13 @@ public final class TravelRuleOriginator {
 
   /**
    * @return Name of the financial institution.
+   * <blockquote>
+   * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+   * for backward compatibility; no removal date has been announced. Replacement:
+   * <code>financialServiceProvider.name</code> with a typed <code>identifier</code> — <code>registry_id</code> on
+   * the beneficiary, <code>registry_id</code> or <code>lei</code> on the intermediary send originator.
+   * Do not send both fields for the same party.</p>
+   * </blockquote>
    */
   @JsonProperty("financialInstitution")
   public Optional<String> getFinancialInstitution() {
@@ -75,7 +89,34 @@ public final class TravelRuleOriginator {
   }
 
   /**
-   * @return Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+   * @return Structured financial service provider for this party. On the beneficiary, <code>identifier.type</code> must be <code>registry_id</code>. On the originator, either <code>registry_id</code> or <code>lei</code> is accepted, and only when <code>isIntermediary</code> is true.
+   */
+  @JsonProperty("financialServiceProvider")
+  public Optional<FinancialServiceProvider> getFinancialServiceProvider() {
+    return financialServiceProvider;
+  }
+
+  /**
+   * @return The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+   */
+  @JsonProperty("accountNumber")
+  public Optional<String> getAccountNumber() {
+    return accountNumber;
+  }
+
+  /**
+   * @return Information about the originating Virtual Asset Service Provider (VASP) that
+   * handles cryptocurrency or other virtual assets on behalf of customers.
+   * <blockquote>
+   * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+   * for backward compatibility; no removal date has been announced. Replacement:
+   * <code>financialServiceProvider</code> with the same <code>name</code> and <code>address</code> and a typed
+   * <code>identifier</code>. This party, the intermediary send originator, accepts
+   * <code>identifier.type</code> of <code>registry_id</code> (a UUID) or <code>lei</code>. The legacy <code>identifier</code>
+   * string is passed through unchanged and is not converted into a typed
+   * identifier. Do not send this field and <code>financialServiceProvider</code> for the
+   * same party.</p>
+   * </blockquote>
    */
   @JsonProperty("virtualAssetServiceProvider")
   public Optional<TravelRuleOriginatorVirtualAssetServiceProvider> getVirtualAssetServiceProvider(
@@ -111,12 +152,12 @@ public final class TravelRuleOriginator {
   }
 
   private boolean equalTo(TravelRuleOriginator other) {
-    return name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && virtualAssetServiceProvider.equals(other.virtualAssetServiceProvider) && personalId.equals(other.personalId) && dateOfBirth.equals(other.dateOfBirth);
+    return name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && financialServiceProvider.equals(other.financialServiceProvider) && accountNumber.equals(other.accountNumber) && virtualAssetServiceProvider.equals(other.virtualAssetServiceProvider) && personalId.equals(other.personalId) && dateOfBirth.equals(other.dateOfBirth);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.name, this.address, this.financialInstitution, this.virtualAssetServiceProvider, this.personalId, this.dateOfBirth);
+    return Objects.hash(this.name, this.address, this.financialInstitution, this.financialServiceProvider, this.accountNumber, this.virtualAssetServiceProvider, this.personalId, this.dateOfBirth);
   }
 
   @java.lang.Override
@@ -138,6 +179,10 @@ public final class TravelRuleOriginator {
 
     private Optional<String> financialInstitution = Optional.empty();
 
+    private Optional<FinancialServiceProvider> financialServiceProvider = Optional.empty();
+
+    private Optional<String> accountNumber = Optional.empty();
+
     private Optional<TravelRuleOriginatorVirtualAssetServiceProvider> virtualAssetServiceProvider = Optional.empty();
 
     private Optional<String> personalId = Optional.empty();
@@ -154,6 +199,8 @@ public final class TravelRuleOriginator {
       name(other.getName());
       address(other.getAddress());
       financialInstitution(other.getFinancialInstitution());
+      financialServiceProvider(other.getFinancialServiceProvider());
+      accountNumber(other.getAccountNumber());
       virtualAssetServiceProvider(other.getVirtualAssetServiceProvider());
       personalId(other.getPersonalId());
       dateOfBirth(other.getDateOfBirth());
@@ -193,6 +240,13 @@ public final class TravelRuleOriginator {
 
     /**
      * <p>Name of the financial institution.</p>
+     * <blockquote>
+     * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+     * for backward compatibility; no removal date has been announced. Replacement:
+     * <code>financialServiceProvider.name</code> with a typed <code>identifier</code> — <code>registry_id</code> on
+     * the beneficiary, <code>registry_id</code> or <code>lei</code> on the intermediary send originator.
+     * Do not send both fields for the same party.</p>
+     * </blockquote>
      */
     @JsonSetter(
         value = "financialInstitution",
@@ -209,7 +263,53 @@ public final class TravelRuleOriginator {
     }
 
     /**
-     * <p>Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.</p>
+     * <p>Structured financial service provider for this party. On the beneficiary, <code>identifier.type</code> must be <code>registry_id</code>. On the originator, either <code>registry_id</code> or <code>lei</code> is accepted, and only when <code>isIntermediary</code> is true.</p>
+     */
+    @JsonSetter(
+        value = "financialServiceProvider",
+        nulls = Nulls.SKIP
+    )
+    public Builder financialServiceProvider(
+        Optional<FinancialServiceProvider> financialServiceProvider) {
+      this.financialServiceProvider = financialServiceProvider;
+      return this;
+    }
+
+    public Builder financialServiceProvider(FinancialServiceProvider financialServiceProvider) {
+      this.financialServiceProvider = Optional.ofNullable(financialServiceProvider);
+      return this;
+    }
+
+    /**
+     * <p>The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.</p>
+     */
+    @JsonSetter(
+        value = "accountNumber",
+        nulls = Nulls.SKIP
+    )
+    public Builder accountNumber(Optional<String> accountNumber) {
+      this.accountNumber = accountNumber;
+      return this;
+    }
+
+    public Builder accountNumber(String accountNumber) {
+      this.accountNumber = Optional.ofNullable(accountNumber);
+      return this;
+    }
+
+    /**
+     * <p>Information about the originating Virtual Asset Service Provider (VASP) that
+     * handles cryptocurrency or other virtual assets on behalf of customers.</p>
+     * <blockquote>
+     * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+     * for backward compatibility; no removal date has been announced. Replacement:
+     * <code>financialServiceProvider</code> with the same <code>name</code> and <code>address</code> and a typed
+     * <code>identifier</code>. This party, the intermediary send originator, accepts
+     * <code>identifier.type</code> of <code>registry_id</code> (a UUID) or <code>lei</code>. The legacy <code>identifier</code>
+     * string is passed through unchanged and is not converted into a typed
+     * identifier. Do not send this field and <code>financialServiceProvider</code> for the
+     * same party.</p>
+     * </blockquote>
      */
     @JsonSetter(
         value = "virtualAssetServiceProvider",
@@ -262,7 +362,7 @@ public final class TravelRuleOriginator {
     }
 
     public TravelRuleOriginator build() {
-      return new TravelRuleOriginator(name, address, financialInstitution, virtualAssetServiceProvider, personalId, dateOfBirth, additionalProperties);
+      return new TravelRuleOriginator(name, address, financialInstitution, financialServiceProvider, accountNumber, virtualAssetServiceProvider, personalId, dateOfBirth, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

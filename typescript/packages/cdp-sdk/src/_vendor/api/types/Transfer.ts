@@ -28,6 +28,8 @@ export interface Transfer {
     completedAt?: string | undefined;
     /** The reason for failure, if the transfer failed. Only present when status is `failed`. */
     failureReason?: string | undefined;
+    /** Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling. */
+    failureDetails?: CoinbaseApi.TransferFailureDetails | undefined;
     /** The date and time when this transfer will expire if not executed. Only present for `quoted` status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false. */
     expiresAt?: string | undefined;
     /** The date and time the transfer was executed and moved to processing. Only present when status has progressed beyond `quoted`. */

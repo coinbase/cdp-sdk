@@ -36,7 +36,7 @@ class TestApyMetrics(unittest.TestCase):
         model = ApyMetrics()
         if include_optional:
             return ApyMetrics(
-                apy_bps = 500,
+                apy_bps = 590,
                 apy_updated_at = '2026-09-22T00:00:00Z'
             )
         else:

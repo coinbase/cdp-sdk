@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from cdp.openapi_client.models.date_of_birth import DateOfBirth
 from cdp.openapi_client.models.deposit_travel_rule_vasp import DepositTravelRuleVasp
+from cdp.openapi_client.models.financial_service_provider import FinancialServiceProvider
 from cdp.openapi_client.models.physical_address import PhysicalAddress
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,14 +31,16 @@ class DepositTravelRuleOriginator(BaseModel):
     """
     Originator information for a deposit travel rule submission.
     """ # noqa: E501
+    account_number: Optional[StrictStr] = Field(default=None, description="The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.", alias="accountNumber")
     name: Optional[StrictStr] = Field(default=None, description="Full name of the originator.")
     address: Optional[PhysicalAddress] = None
-    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.", alias="financialInstitution")
+    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.  > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted > for backward compatibility; no removal date has been announced. Replacement: > `financialServiceProvider.name` with `identifier.type: registry_id`. Do not > send both fields for the same party.", alias="financialInstitution")
     virtual_asset_service_provider: Optional[DepositTravelRuleVasp] = Field(default=None, alias="virtualAssetServiceProvider")
+    financial_service_provider: Optional[FinancialServiceProvider] = Field(default=None, description="Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions.", alias="financialServiceProvider")
     personal_id: Optional[StrictStr] = Field(default=None, description="Personal identifier for travel rule compliance. For individuals: passport number, national ID, or driver's license. For institutions: LEI (Legal Entity Identifier).", alias="personalId")
     date_of_birth: Optional[DateOfBirth] = Field(default=None, description="Date of birth of the originator.", alias="dateOfBirth")
     wallet_type: Optional[StrictStr] = Field(default=None, description="The type of the originator's wallet.", alias="walletType")
-    __properties: ClassVar[List[str]] = ["name", "address", "financialInstitution", "virtualAssetServiceProvider", "personalId", "dateOfBirth", "walletType"]
+    __properties: ClassVar[List[str]] = ["accountNumber", "name", "address", "financialInstitution", "virtualAssetServiceProvider", "financialServiceProvider", "personalId", "dateOfBirth", "walletType"]
 
     @field_validator('wallet_type')
     def wallet_type_validate_enum(cls, value):
@@ -94,6 +97,9 @@ class DepositTravelRuleOriginator(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of virtual_asset_service_provider
         if self.virtual_asset_service_provider:
             _dict['virtualAssetServiceProvider'] = self.virtual_asset_service_provider.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of financial_service_provider
+        if self.financial_service_provider:
+            _dict['financialServiceProvider'] = self.financial_service_provider.to_dict()
         # override the default output from pydantic by calling `to_dict()` of date_of_birth
         if self.date_of_birth:
             _dict['dateOfBirth'] = self.date_of_birth.to_dict()
@@ -109,10 +115,12 @@ class DepositTravelRuleOriginator(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "accountNumber": obj.get("accountNumber"),
             "name": obj.get("name"),
             "address": PhysicalAddress.from_dict(obj["address"]) if obj.get("address") is not None else None,
             "financialInstitution": obj.get("financialInstitution"),
             "virtualAssetServiceProvider": DepositTravelRuleVasp.from_dict(obj["virtualAssetServiceProvider"]) if obj.get("virtualAssetServiceProvider") is not None else None,
+            "financialServiceProvider": FinancialServiceProvider.from_dict(obj["financialServiceProvider"]) if obj.get("financialServiceProvider") is not None else None,
             "personalId": obj.get("personalId"),
             "dateOfBirth": DateOfBirth.from_dict(obj["dateOfBirth"]) if obj.get("dateOfBirth") is not None else None,
             "walletType": obj.get("walletType")

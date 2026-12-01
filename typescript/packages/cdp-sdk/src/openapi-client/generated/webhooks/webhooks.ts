@@ -6,9 +6,15 @@
  * OpenAPI spec version: 2.0.0
  */
 import type {
+  ListWebhookSubscriptionDeliveriesParams,
   ListWebhookSubscriptionEventsParams,
+  ListWebhookSubscriptionMatchesParams,
   ListWebhookSubscriptionsParams,
+  WebhookDeliveryListResponse,
+  WebhookDeliveryResponse,
   WebhookEventListResponse,
+  WebhookMatchListResponse,
+  WebhookMatchResponse,
   WebhookSubscriptionListResponse,
   WebhookSubscriptionRequest,
   WebhookSubscriptionResponse,
@@ -139,7 +145,10 @@ export const deleteWebhookSubscription = (
   );
 };
 /**
- * Retrieve webhook event delivery attempts for a specific subscription.
+ * **Deprecation Notice:** This endpoint is deprecated in favor of `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches`.
+Use `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches` for a richer history of events delivered to a webhook subscription.
+
+Retrieve webhook event delivery attempts for a specific subscription.
 Returns event deliveries in descending order by creation time (newest first),
 including delivery status, retry count, and response details.
 
@@ -157,6 +166,7 @@ Use optional query parameters to narrow results:
 
 **Note:** Results are limited to the 50 most recent events (newest first). No pagination is supported.
 
+ * @deprecated
  * @summary List webhook subscription events
  */
 export const listWebhookSubscriptionEvents = (
@@ -166,6 +176,94 @@ export const listWebhookSubscriptionEvents = (
 ) => {
   return cdpApiClient<WebhookEventListResponse>(
     { url: `/v2/data/webhooks/subscriptions/${subscriptionId}/events`, method: "GET", params },
+    options,
+  );
+};
+/**
+ * Retrieve webhook events that match the `subscriptionId` specified.
+
+Returns matches in descending order by creation time (newest first), including delivery status, retry count, next attempt time, and response details.
+
+Only matched events are returned. Matched events are events that **both**:
+  * Have the same `eventType` as defined in the subscription's list of `eventTypes`.
+  * Match all `labels` defined in the subscription's `labels`.
+
+If an event didn't match the subscription's `labels` or `eventTypes`, it will not be returned by this endpoint.
+
+### Use Cases
+
+- View all events for a subscription to inspect subscription health
+- Confirm that a `target` URL received all matched events successfully
+
+Use `eventId` to find all matches for a specific event, including replays.
+
+Use `status` to return only matches in a given delivery state, such as `retrying` matches that need attention.
+
+Use `pageSize` to control the number of matched events returned and `pageToken` to retrieve subsequent pages.
+
+ * @summary List webhook subscription matched events
+ */
+export const listWebhookSubscriptionMatches = (
+  subscriptionId: string,
+  params?: ListWebhookSubscriptionMatchesParams,
+  options?: SecondParameter<typeof cdpApiClient<WebhookMatchListResponse>>,
+) => {
+  return cdpApiClient<WebhookMatchListResponse>(
+    { url: `/v2/data/webhooks/subscriptions/${subscriptionId}/matches`, method: "GET", params },
+    options,
+  );
+};
+/**
+ * Retrieve a specific webhook matched event for a subscription, including its payload,
+delivery state, attempt count, and latest delivery attempt details.
+
+ * @summary Get webhook subscription matched event
+ */
+export const getWebhookSubscriptionMatch = (
+  subscriptionId: string,
+  matchId: string,
+  options?: SecondParameter<typeof cdpApiClient<WebhookMatchResponse>>,
+) => {
+  return cdpApiClient<WebhookMatchResponse>(
+    { url: `/v2/data/webhooks/subscriptions/${subscriptionId}/matches/${matchId}`, method: "GET" },
+    options,
+  );
+};
+/**
+ * Retrieve a paginated list of delivery attempts for a webhook subscription, ordered by `attemptedAt` in descending order (most recent first).
+
+Each delivery represents one attempt to the `target` URL, including its attempt number and outcome.
+
+Use `matchId` to filter attempts for a specific matched event.
+
+ * @summary List webhook subscription deliveries
+ */
+export const listWebhookSubscriptionDeliveries = (
+  subscriptionId: string,
+  params?: ListWebhookSubscriptionDeliveriesParams,
+  options?: SecondParameter<typeof cdpApiClient<WebhookDeliveryListResponse>>,
+) => {
+  return cdpApiClient<WebhookDeliveryListResponse>(
+    { url: `/v2/data/webhooks/subscriptions/${subscriptionId}/deliveries`, method: "GET", params },
+    options,
+  );
+};
+/**
+ * Retrieve a single webhook delivery attempt for a subscription, including its
+event ID, attempt number, and attempt details.
+
+ * @summary Get webhook subscription delivery
+ */
+export const getWebhookSubscriptionDelivery = (
+  subscriptionId: string,
+  deliveryId: string,
+  options?: SecondParameter<typeof cdpApiClient<WebhookDeliveryResponse>>,
+) => {
+  return cdpApiClient<WebhookDeliveryResponse>(
+    {
+      url: `/v2/data/webhooks/subscriptions/${subscriptionId}/deliveries/${deliveryId}`,
+      method: "GET",
+    },
     options,
   );
 };
@@ -186,4 +284,16 @@ export type DeleteWebhookSubscriptionResult = NonNullable<
 >;
 export type ListWebhookSubscriptionEventsResult = NonNullable<
   Awaited<ReturnType<typeof listWebhookSubscriptionEvents>>
+>;
+export type ListWebhookSubscriptionMatchesResult = NonNullable<
+  Awaited<ReturnType<typeof listWebhookSubscriptionMatches>>
+>;
+export type GetWebhookSubscriptionMatchResult = NonNullable<
+  Awaited<ReturnType<typeof getWebhookSubscriptionMatch>>
+>;
+export type ListWebhookSubscriptionDeliveriesResult = NonNullable<
+  Awaited<ReturnType<typeof listWebhookSubscriptionDeliveries>>
+>;
+export type GetWebhookSubscriptionDeliveryResult = NonNullable<
+  Awaited<ReturnType<typeof getWebhookSubscriptionDelivery>>
 >;

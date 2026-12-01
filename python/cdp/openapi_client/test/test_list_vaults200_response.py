@@ -48,7 +48,7 @@ class TestListVaults200Response(unittest.TestCase):
                         status = 'pending', 
                         created_at = '2026-09-15T15:39:37Z', 
                         underlying_asset = usdc, 
-                        metrics = {apyBps=500, apyUpdatedAt=2026-09-22T00:00:00Z, tvl=1000, tvlUpdatedAt=2026-09-22T00:00:00Z}, )
+                        metrics = {apyBps=590, apyUpdatedAt=2026-09-22T00:00:00Z, tvl=1000, tvlUpdatedAt=2026-09-22T00:00:00Z}, )
                     ]
             )
         else:
@@ -64,7 +64,7 @@ class TestListVaults200Response(unittest.TestCase):
                         status = 'pending', 
                         created_at = '2026-09-15T15:39:37Z', 
                         underlying_asset = usdc, 
-                        metrics = {apyBps=500, apyUpdatedAt=2026-09-22T00:00:00Z, tvl=1000, tvlUpdatedAt=2026-09-22T00:00:00Z}, )
+                        metrics = {apyBps=590, apyUpdatedAt=2026-09-22T00:00:00Z, tvl=1000, tvlUpdatedAt=2026-09-22T00:00:00Z}, )
                     ],
         )
         """

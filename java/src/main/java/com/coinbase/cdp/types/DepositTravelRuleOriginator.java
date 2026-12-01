@@ -25,6 +25,8 @@ import java.util.Optional;
     builder = DepositTravelRuleOriginator.Builder.class
 )
 public final class DepositTravelRuleOriginator {
+  private final Optional<String> accountNumber;
+
   private final Optional<String> name;
 
   private final Optional<PhysicalAddress> address;
@@ -32,6 +34,8 @@ public final class DepositTravelRuleOriginator {
   private final Optional<String> financialInstitution;
 
   private final Optional<DepositTravelRuleVasp> virtualAssetServiceProvider;
+
+  private final Optional<FinancialServiceProvider> financialServiceProvider;
 
   private final Optional<String> personalId;
 
@@ -41,19 +45,30 @@ public final class DepositTravelRuleOriginator {
 
   private final Map<String, Object> additionalProperties;
 
-  private DepositTravelRuleOriginator(Optional<String> name, Optional<PhysicalAddress> address,
-      Optional<String> financialInstitution,
-      Optional<DepositTravelRuleVasp> virtualAssetServiceProvider, Optional<String> personalId,
+  private DepositTravelRuleOriginator(Optional<String> accountNumber, Optional<String> name,
+      Optional<PhysicalAddress> address, Optional<String> financialInstitution,
+      Optional<DepositTravelRuleVasp> virtualAssetServiceProvider,
+      Optional<FinancialServiceProvider> financialServiceProvider, Optional<String> personalId,
       Optional<DateOfBirth> dateOfBirth, Optional<DepositTravelRuleOriginatorWalletType> walletType,
       Map<String, Object> additionalProperties) {
+    this.accountNumber = accountNumber;
     this.name = name;
     this.address = address;
     this.financialInstitution = financialInstitution;
     this.virtualAssetServiceProvider = virtualAssetServiceProvider;
+    this.financialServiceProvider = financialServiceProvider;
     this.personalId = personalId;
     this.dateOfBirth = dateOfBirth;
     this.walletType = walletType;
     this.additionalProperties = additionalProperties;
+  }
+
+  /**
+   * @return The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+   */
+  @JsonProperty("accountNumber")
+  public Optional<String> getAccountNumber() {
+    return accountNumber;
   }
 
   /**
@@ -71,6 +86,12 @@ public final class DepositTravelRuleOriginator {
 
   /**
    * @return Name of the financial institution.
+   * <blockquote>
+   * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+   * for backward compatibility; no removal date has been announced. Replacement:
+   * <code>financialServiceProvider.name</code> with <code>identifier.type: registry_id</code>. Do not
+   * send both fields for the same party.</p>
+   * </blockquote>
    */
   @JsonProperty("financialInstitution")
   public Optional<String> getFinancialInstitution() {
@@ -80,6 +101,14 @@ public final class DepositTravelRuleOriginator {
   @JsonProperty("virtualAssetServiceProvider")
   public Optional<DepositTravelRuleVasp> getVirtualAssetServiceProvider() {
     return virtualAssetServiceProvider;
+  }
+
+  /**
+   * @return Structured financial service provider for the originator. <code>identifier.type</code> must be <code>registry_id</code>; <code>lei</code> is not accepted on deposit submissions.
+   */
+  @JsonProperty("financialServiceProvider")
+  public Optional<FinancialServiceProvider> getFinancialServiceProvider() {
+    return financialServiceProvider;
   }
 
   /**
@@ -118,12 +147,12 @@ public final class DepositTravelRuleOriginator {
   }
 
   private boolean equalTo(DepositTravelRuleOriginator other) {
-    return name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && virtualAssetServiceProvider.equals(other.virtualAssetServiceProvider) && personalId.equals(other.personalId) && dateOfBirth.equals(other.dateOfBirth) && walletType.equals(other.walletType);
+    return accountNumber.equals(other.accountNumber) && name.equals(other.name) && address.equals(other.address) && financialInstitution.equals(other.financialInstitution) && virtualAssetServiceProvider.equals(other.virtualAssetServiceProvider) && financialServiceProvider.equals(other.financialServiceProvider) && personalId.equals(other.personalId) && dateOfBirth.equals(other.dateOfBirth) && walletType.equals(other.walletType);
   }
 
   @java.lang.Override
   public int hashCode() {
-    return Objects.hash(this.name, this.address, this.financialInstitution, this.virtualAssetServiceProvider, this.personalId, this.dateOfBirth, this.walletType);
+    return Objects.hash(this.accountNumber, this.name, this.address, this.financialInstitution, this.virtualAssetServiceProvider, this.financialServiceProvider, this.personalId, this.dateOfBirth, this.walletType);
   }
 
   @java.lang.Override
@@ -139,6 +168,8 @@ public final class DepositTravelRuleOriginator {
       ignoreUnknown = true
   )
   public static final class Builder {
+    private Optional<String> accountNumber = Optional.empty();
+
     private Optional<String> name = Optional.empty();
 
     private Optional<PhysicalAddress> address = Optional.empty();
@@ -146,6 +177,8 @@ public final class DepositTravelRuleOriginator {
     private Optional<String> financialInstitution = Optional.empty();
 
     private Optional<DepositTravelRuleVasp> virtualAssetServiceProvider = Optional.empty();
+
+    private Optional<FinancialServiceProvider> financialServiceProvider = Optional.empty();
 
     private Optional<String> personalId = Optional.empty();
 
@@ -160,13 +193,32 @@ public final class DepositTravelRuleOriginator {
     }
 
     public Builder from(DepositTravelRuleOriginator other) {
+      accountNumber(other.getAccountNumber());
       name(other.getName());
       address(other.getAddress());
       financialInstitution(other.getFinancialInstitution());
       virtualAssetServiceProvider(other.getVirtualAssetServiceProvider());
+      financialServiceProvider(other.getFinancialServiceProvider());
       personalId(other.getPersonalId());
       dateOfBirth(other.getDateOfBirth());
       walletType(other.getWalletType());
+      return this;
+    }
+
+    /**
+     * <p>The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.</p>
+     */
+    @JsonSetter(
+        value = "accountNumber",
+        nulls = Nulls.SKIP
+    )
+    public Builder accountNumber(Optional<String> accountNumber) {
+      this.accountNumber = accountNumber;
+      return this;
+    }
+
+    public Builder accountNumber(String accountNumber) {
+      this.accountNumber = Optional.ofNullable(accountNumber);
       return this;
     }
 
@@ -203,6 +255,12 @@ public final class DepositTravelRuleOriginator {
 
     /**
      * <p>Name of the financial institution.</p>
+     * <blockquote>
+     * <p><strong>Deprecation Notice:</strong> Superseded by <code>financialServiceProvider</code>. Accepted
+     * for backward compatibility; no removal date has been announced. Replacement:
+     * <code>financialServiceProvider.name</code> with <code>identifier.type: registry_id</code>. Do not
+     * send both fields for the same party.</p>
+     * </blockquote>
      */
     @JsonSetter(
         value = "financialInstitution",
@@ -230,6 +288,24 @@ public final class DepositTravelRuleOriginator {
 
     public Builder virtualAssetServiceProvider(DepositTravelRuleVasp virtualAssetServiceProvider) {
       this.virtualAssetServiceProvider = Optional.ofNullable(virtualAssetServiceProvider);
+      return this;
+    }
+
+    /**
+     * <p>Structured financial service provider for the originator. <code>identifier.type</code> must be <code>registry_id</code>; <code>lei</code> is not accepted on deposit submissions.</p>
+     */
+    @JsonSetter(
+        value = "financialServiceProvider",
+        nulls = Nulls.SKIP
+    )
+    public Builder financialServiceProvider(
+        Optional<FinancialServiceProvider> financialServiceProvider) {
+      this.financialServiceProvider = financialServiceProvider;
+      return this;
+    }
+
+    public Builder financialServiceProvider(FinancialServiceProvider financialServiceProvider) {
+      this.financialServiceProvider = Optional.ofNullable(financialServiceProvider);
       return this;
     }
 
@@ -285,7 +361,7 @@ public final class DepositTravelRuleOriginator {
     }
 
     public DepositTravelRuleOriginator build() {
-      return new DepositTravelRuleOriginator(name, address, financialInstitution, virtualAssetServiceProvider, personalId, dateOfBirth, walletType, additionalProperties);
+      return new DepositTravelRuleOriginator(accountNumber, name, address, financialInstitution, virtualAssetServiceProvider, financialServiceProvider, personalId, dateOfBirth, walletType, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

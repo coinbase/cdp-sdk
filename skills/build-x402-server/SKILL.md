@@ -8,7 +8,7 @@ description: |
 compatibility: Requires a CDP API key and wallet secret. Node.js >= 22 (TypeScript) or Python >= 3.10.
 metadata:
   author: cdp@coinbase.com
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Build an x402 server
@@ -29,9 +29,6 @@ framework subsections you resolved to in step 3.
 - **The user is charging for an MCP tool rather than an HTTP route.** See
   [Charge over MCP](https://docs.cdp.coinbase.com/x402/seller/mcp-payments).
 - **The user is the one paying.** Use the `build-x402-client` skill.
-- **The user wants a deployed money-making service with no code.** Use the agentic-wallet
-  [monetize-service](https://docs.cdp.coinbase.com/agentic-wallet/cli/skills/monetize-service)
-  skill. It is the nearest neighbour to this skill and the most likely mis-selection.
 
 ## Decisions
 
@@ -237,15 +234,22 @@ This is the cheap checkpoint before any money moves, and it needs no buyer. Do n
 
 ### 5. Take a real payment
 
-Either testing path works:
+For the default local testnet flow, build a buyer with the `build-x402-client` skill, fund it with
+testnet USDC (its step 4), and point it at `http://localhost:8402/report`. `HTTP 200` after payment
+is success.
 
-- Point the agentic-wallet
-  [pay-for-service](https://docs.cdp.coinbase.com/agentic-wallet/cli/skills/pay-for-service) skill
-  at `http://localhost:8402/report`.
-- Build a buyer with the `build-x402-client` skill and point it at the same URL.
+To test with Wallet MCP instead, follow the Wallet MCP section of
+[coinbase.com/skill.md](https://www.coinbase.com/skill.md) and its
+[guide](https://docs.cdp.coinbase.com/coinbase-for-agents/wallet-mcp/skill.md). Two limits apply:
 
-Success is `HTTP 200` on the buyer side. The buyer wallet needs testnet USDC first, which is step 4
-of the client skill — link it rather than re-teaching funding here.
+- Wallet MCP is a remote service and cannot reach `localhost`. It needs a public HTTPS endpoint,
+  which you publish only with the user's permission.
+- Its documented x402 support is USDC on Base, while this server defaults to Base Sepolia. Check
+  the live tools for supported networks. A mainnet test spends real USDC: run it only if the user
+  asks in the current turn and approves the amount, and never switch the server to mainnet on your
+  own.
+
+Verify the paid response and the settlement. An approval alone is not success.
 
 ## Troubleshooting
 

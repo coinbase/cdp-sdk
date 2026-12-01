@@ -32,14 +32,14 @@ class IneligibleWalletAuthorizationAddress(BaseModel):
     address: Annotated[str, Field(min_length=1, strict=True, max_length=128)] = Field(description="The requested payer wallet address that has no eligible authorization option.")
     code: StrictStr = Field(description="A machine-readable code indicating why this address has no eligible authorization option. The enum is closed — any value the server returns must be listed below. Adding a new code is a deliberate, coordinated API change; clients receiving an undocumented value should treat it as a server violating the spec.")
     message: StrictStr = Field(description="A human-readable, English-language description of why this address has no eligible authorization option. Suitable for surfacing in product UIs — does not contain personally identifiable information or internal infrastructure details. Clients that need localized strings should dispatch on `code` and provide their own translations.")
-    funds_required: Optional[List[WalletAuthorizationFundsRequirement]] = Field(default=None, description="The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array.", alias="fundsRequired")
+    funds_required: Optional[List[WalletAuthorizationFundsRequirement]] = Field(default=None, description="The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. Absent for every other `code`. For `option_unavailable` the address already holds enough funds. For `superseded_by_preferred_option` another option was preferred.", alias="fundsRequired")
     __properties: ClassVar[List[str]] = ["address", "code", "message", "fundsRequired"]
 
     @field_validator('code')
     def code_validate_enum(cls, value):
         """Validates the enum"""
-        if value not in set(['insufficient_funds', 'superseded_by_preferred_option']):
-            raise ValueError("must be one of enum values ('insufficient_funds', 'superseded_by_preferred_option')")
+        if value not in set(['insufficient_funds', 'superseded_by_preferred_option', 'option_unavailable']):
+            raise ValueError("must be one of enum values ('insufficient_funds', 'superseded_by_preferred_option', 'option_unavailable')")
         return value
 
     model_config = ConfigDict(

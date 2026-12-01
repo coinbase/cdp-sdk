@@ -15,10 +15,10 @@
 
 import unittest
 
-from cdp.openapi_client.models.individual_input_address import IndividualInputAddress
+from cdp.openapi_client.models.update_account_policy_request import UpdateAccountPolicyRequest
 
-class TestIndividualInputAddress(unittest.TestCase):
-    """IndividualInputAddress unit test stubs"""
+class TestUpdateAccountPolicyRequest(unittest.TestCase):
+    """UpdateAccountPolicyRequest unit test stubs"""
 
     def setUp(self):
         pass
@@ -26,30 +26,26 @@ class TestIndividualInputAddress(unittest.TestCase):
     def tearDown(self):
         pass
 
-    def make_instance(self, include_optional) -> IndividualInputAddress:
-        """Test IndividualInputAddress
+    def make_instance(self, include_optional) -> UpdateAccountPolicyRequest:
+        """Test UpdateAccountPolicyRequest
             include_optional is a boolean, when False only required
             params are included, when True both required and
             optional params are included """
-        # uncomment below to create an instance of `IndividualInputAddress`
+        # uncomment below to create an instance of `UpdateAccountPolicyRequest`
         """
-        model = IndividualInputAddress()
+        model = UpdateAccountPolicyRequest()
         if include_optional:
-            return IndividualInputAddress(
-                line1 = '123 Market St',
-                line2 = 'Suite 400',
-                city = 'San Francisco',
-                state = 'CA',
-                post_code = '94105',
-                country_code = 'US'
+            return UpdateAccountPolicyRequest(
+                account_policy_id = '123e4567-e89b-12d3-a456-426614174000'
             )
         else:
-            return IndividualInputAddress(
+            return UpdateAccountPolicyRequest(
+                account_policy_id = '123e4567-e89b-12d3-a456-426614174000',
         )
         """
 
-    def testIndividualInputAddress(self):
-        """Test IndividualInputAddress"""
+    def testUpdateAccountPolicyRequest(self):
+        """Test UpdateAccountPolicyRequest"""
         # inst_req_only = self.make_instance(include_optional=False)
         # inst_req_and_optional = self.make_instance(include_optional=True)
 

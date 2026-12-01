@@ -7,7 +7,7 @@ import type * as CoinbaseApi from "../index.js";
  */
 export interface FedwirePaymentMethod {
     paymentMethodId: CoinbaseApi.PaymentMethodId;
-    /** Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions. */
+    /** Whether the payment method is active and can be used in transfers. */
     active: boolean;
     /** The timestamp when the payment method was created. */
     createdAt: string;

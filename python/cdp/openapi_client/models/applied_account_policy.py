@@ -18,42 +18,35 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from typing_extensions import Annotated
 from typing import Optional, Set
 from typing_extensions import Self
 
-class IndividualInputAddress(BaseModel):
+class AppliedAccountPolicy(BaseModel):
     """
-    Primary residential address. Only US addresses are currently supported. Non-US `countryCode` values are rejected with a 400. 
+    The policy applied to an account, if any. `accountPolicyId` is omitted when no policy is applied.
     """ # noqa: E501
-    line1: Optional[StrictStr] = Field(default=None, description="Primary street address.")
-    line2: Optional[StrictStr] = Field(default=None, description="Secondary address information.")
-    city: Optional[StrictStr] = Field(default=None, description="City or locality.")
-    state: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="Two-letter US state or territory code (`CA`, `DC`, `PR`), without a country prefix. ")
-    post_code: Optional[StrictStr] = Field(default=None, description="Postal or ZIP code.", alias="postCode")
-    country_code: Optional[StrictStr] = Field(default=None, description="ISO 3166-1 alpha-2 country code. Only US addresses are currently supported. ", alias="countryCode")
-    __properties: ClassVar[List[str]] = ["line1", "line2", "city", "state", "postCode", "countryCode"]
+    account_id: Annotated[str, Field(strict=True)] = Field(description="The ID of the Account, which is a UUID prefixed by the string `account_`.", alias="accountId")
+    account_policy_id: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The ID of an account-scoped policy.", alias="accountPolicyId")
+    __properties: ClassVar[List[str]] = ["accountId", "accountPolicyId"]
 
-    @field_validator('state')
-    def state_validate_regular_expression(cls, value):
+    @field_validator('account_id')
+    def account_id_validate_regular_expression(cls, value):
+        """Validates the regular expression"""
+        if not re.match(r"^account_[a-f0-9\-]{36}$", value):
+            raise ValueError(r"must validate the regular expression /^account_[a-f0-9\-]{36}$/")
+        return value
+
+    @field_validator('account_policy_id')
+    def account_policy_id_validate_regular_expression(cls, value):
         """Validates the regular expression"""
         if value is None:
             return value
 
-        if not re.match(r"^[A-Z]{2}$", value):
-            raise ValueError(r"must validate the regular expression /^[A-Z]{2}$/")
-        return value
-
-    @field_validator('country_code')
-    def country_code_validate_enum(cls, value):
-        """Validates the enum"""
-        if value is None:
-            return value
-
-        if value not in set(['US']):
-            raise ValueError("must be one of enum values ('US')")
+        if not re.match(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$", value):
+            raise ValueError(r"must validate the regular expression /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/")
         return value
 
     model_config = ConfigDict(
@@ -74,7 +67,7 @@ class IndividualInputAddress(BaseModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of IndividualInputAddress from a JSON string"""
+        """Create an instance of AppliedAccountPolicy from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -99,7 +92,7 @@ class IndividualInputAddress(BaseModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of IndividualInputAddress from a dict"""
+        """Create an instance of AppliedAccountPolicy from a dict"""
         if obj is None:
             return None
 
@@ -107,12 +100,8 @@ class IndividualInputAddress(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
-            "line1": obj.get("line1"),
-            "line2": obj.get("line2"),
-            "city": obj.get("city"),
-            "state": obj.get("state"),
-            "postCode": obj.get("postCode"),
-            "countryCode": obj.get("countryCode")
+            "accountId": obj.get("accountId"),
+            "accountPolicyId": obj.get("accountPolicyId")
         })
         return _obj
 

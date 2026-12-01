@@ -30,7 +30,7 @@ class CreateRefundRequest(BaseModel):
     """
     A request to create a refund for a payment session.
     """ # noqa: E501
-    source: RefundSource = Field(description="The source from which to fund the refund. Can be a CDP account or an onchain address.")
+    source: RefundSource = Field(description="The source from which to fund the refund. Can be a CDP account, an onchain address, or a Coinbase retail account.")
     amount: Optional[StrictStr] = Field(default=None, description="A decimal representation of the amount to refund, denominated in the session's `asset`. If omitted, the full remaining refundable amount is refunded.")
     reason: Optional[StrictStr] = Field(default=None, description="The reason for the refund.")
     metadata: Optional[Dict[str, Annotated[str, Field(min_length=0, strict=True, max_length=500)]]] = Field(default=None, description="Optional metadata as key-value pairs. Use this to store additional structured information on a resource, such as customer IDs, order references, or any application-specific data. Up to 10 key/value pairs may be provided. Keys and values are both strings. Keys must be ≤ 40 characters; values must be ≤ 500 characters.")

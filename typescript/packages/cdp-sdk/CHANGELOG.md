@@ -1,5 +1,14 @@
 # CDP SDK Changelog
 
+## 1.63.0
+
+### Minor Changes
+
+- b9739af: Added `getPolicy`, `updatePolicy` and `deletePolicy` to the custodial accounts client (`GET`, `PUT` and `DELETE /v2/accounts/{accountId}/policy`), plus the `AccountPolicy` and `AppliedAccountPolicy` types.
+- b5d233b: Added an optional `groupType` (`project` or `entity`) to the policy-engine methods `createPolicy`, `listPolicies`, `getPolicyById`, `updatePolicy`, `deletePolicy`, `pausePolicy`, `resumePolicy` and `simulate`. Omitting it sends no `groupType` query parameter.
+- b5d233b: Synced the OpenAPI spec and regenerated the clients from cdp-api 2d5950f33.
+- de9371b: Added the custodial `transfer` rule to the policy schemas, so `createPolicy` and `updatePolicy` accept `transfer` rules with `evmAddress`, `evmNetwork`, `solAddress`, `solNetwork` and `transferAmount` criteria
+
 ## 1.62.0
 
 ### Minor Changes

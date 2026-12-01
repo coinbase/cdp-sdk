@@ -351,6 +351,437 @@ export class AccountsClient {
     }
 
     /**
+     * Returns the account-scoped policy applied to an account. `accountPolicyId` is omitted when no policy is applied.
+     *
+     * @param {CoinbaseApi.GetAccountPolicyRequest} request
+     * @param {AccountsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws CoinbaseApi.BadRequestError
+     * @throws CoinbaseApi.UnauthorizedError
+     * @throws CoinbaseApi.ForbiddenError
+     * @throws CoinbaseApi.NotFoundError
+     * @throws CoinbaseApi.TooManyRequestsError
+     * @throws CoinbaseApi.InternalServerError
+     * @throws CoinbaseApi.BadGatewayError
+     * @throws CoinbaseApi.ServiceUnavailableError
+     *
+     * @example
+     * ```ts
+     * await client.accounts.getPolicy({
+     *     accountId: "account_af2937b0-9846-4fe7-bfe9-ccc22d935114"
+     * })
+     * ```
+     */
+    public getPolicy(
+        request: CoinbaseApi.GetAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): core.HttpResponsePromise<CoinbaseApi.AppliedAccountPolicy> {
+        return core.HttpResponsePromise.fromPromise(this.__getPolicy(request, requestOptions));
+    }
+
+    private async __getPolicy(
+        request: CoinbaseApi.GetAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<CoinbaseApi.AppliedAccountPolicy>> {
+        const _metadata: core.EndpointMetadata = {
+            security: [{ apiKeyAuth: [] }],
+            method: "GET",
+            path: "v2/accounts/{accountId}/policy",
+            operationId: "endpoint_accounts.getPolicy",
+        };
+        const { accountId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest({
+            endpointMetadata: _metadata,
+            clientOptions: this._options,
+            request: {
+                method: "GET",
+            },
+        });
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CoinbaseApiEnvironment.Default,
+                `v2/accounts/${core.url.encodePathParam(accountId)}/policy`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            endpointMetadata: _metadata,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as CoinbaseApi.AppliedAccountPolicy, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new CoinbaseApi.BadRequestError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new CoinbaseApi.UnauthorizedError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new CoinbaseApi.ForbiddenError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new CoinbaseApi.NotFoundError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new CoinbaseApi.TooManyRequestsError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new CoinbaseApi.InternalServerError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new CoinbaseApi.BadGatewayError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new CoinbaseApi.ServiceUnavailableError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.CoinbaseApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/v2/accounts/{accountId}/policy",
+        );
+    }
+
+    /**
+     * Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use `deleteAccountPolicy`.
+     *
+     * @param {CoinbaseApi.UpdateAccountPolicyRequest} request
+     * @param {AccountsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws CoinbaseApi.BadRequestError
+     * @throws CoinbaseApi.UnauthorizedError
+     * @throws CoinbaseApi.ForbiddenError
+     * @throws CoinbaseApi.NotFoundError
+     * @throws CoinbaseApi.ConflictError
+     * @throws CoinbaseApi.UnprocessableEntityError
+     * @throws CoinbaseApi.TooManyRequestsError
+     * @throws CoinbaseApi.InternalServerError
+     * @throws CoinbaseApi.BadGatewayError
+     * @throws CoinbaseApi.ServiceUnavailableError
+     *
+     * @example
+     * ```ts
+     * await client.accounts.updatePolicy({
+     *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+     *     accountId: "account_af2937b0-9846-4fe7-bfe9-ccc22d935114",
+     *     accountPolicyId: "123e4567-e89b-12d3-a456-426614174000"
+     * })
+     * ```
+     */
+    public updatePolicy(
+        request: CoinbaseApi.UpdateAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): core.HttpResponsePromise<CoinbaseApi.AccountPolicy> {
+        return core.HttpResponsePromise.fromPromise(this.__updatePolicy(request, requestOptions));
+    }
+
+    private async __updatePolicy(
+        request: CoinbaseApi.UpdateAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<CoinbaseApi.AccountPolicy>> {
+        const _metadata: core.EndpointMetadata = {
+            security: [{ apiKeyAuth: [] }],
+            method: "PUT",
+            path: "v2/accounts/{accountId}/policy",
+            operationId: "endpoint_accounts.updatePolicy",
+            headers: ["X-Idempotency-Key"],
+        };
+        const { accountId, idempotencyKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest({
+            endpointMetadata: _metadata,
+            clientOptions: this._options,
+            request: {
+                method: "PUT",
+                body: _body,
+            },
+        });
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "X-Idempotency-Key": idempotencyKey }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CoinbaseApiEnvironment.Default,
+                `v2/accounts/${core.url.encodePathParam(accountId)}/policy`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: _body,
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            endpointMetadata: _metadata,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as CoinbaseApi.AccountPolicy, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new CoinbaseApi.BadRequestError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new CoinbaseApi.UnauthorizedError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new CoinbaseApi.ForbiddenError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new CoinbaseApi.NotFoundError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new CoinbaseApi.ConflictError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new CoinbaseApi.UnprocessableEntityError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new CoinbaseApi.TooManyRequestsError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new CoinbaseApi.InternalServerError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new CoinbaseApi.BadGatewayError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new CoinbaseApi.ServiceUnavailableError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.CoinbaseApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/v2/accounts/{accountId}/policy",
+        );
+    }
+
+    /**
+     * Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+     *
+     * @param {CoinbaseApi.DeleteAccountPolicyRequest} request
+     * @param {AccountsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws CoinbaseApi.BadRequestError
+     * @throws CoinbaseApi.UnauthorizedError
+     * @throws CoinbaseApi.ForbiddenError
+     * @throws CoinbaseApi.NotFoundError
+     * @throws CoinbaseApi.ConflictError
+     * @throws CoinbaseApi.UnprocessableEntityError
+     * @throws CoinbaseApi.TooManyRequestsError
+     * @throws CoinbaseApi.InternalServerError
+     * @throws CoinbaseApi.BadGatewayError
+     * @throws CoinbaseApi.ServiceUnavailableError
+     *
+     * @example
+     * ```ts
+     * await client.accounts.deletePolicy({
+     *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+     *     accountId: "account_af2937b0-9846-4fe7-bfe9-ccc22d935114"
+     * })
+     * ```
+     */
+    public deletePolicy(
+        request: CoinbaseApi.DeleteAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): core.HttpResponsePromise<void> {
+        return core.HttpResponsePromise.fromPromise(this.__deletePolicy(request, requestOptions));
+    }
+
+    private async __deletePolicy(
+        request: CoinbaseApi.DeleteAccountPolicyRequest,
+        requestOptions?: AccountsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<void>> {
+        const _metadata: core.EndpointMetadata = {
+            security: [{ apiKeyAuth: [] }],
+            method: "DELETE",
+            path: "v2/accounts/{accountId}/policy",
+            operationId: "endpoint_accounts.deletePolicy",
+            headers: ["X-Idempotency-Key"],
+        };
+        const { accountId, idempotencyKey } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest({
+            endpointMetadata: _metadata,
+            clientOptions: this._options,
+            request: {
+                method: "DELETE",
+            },
+        });
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            mergeOnlyDefinedHeaders({ "X-Idempotency-Key": idempotencyKey }),
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.CoinbaseApiEnvironment.Default,
+                `v2/accounts/${core.url.encodePathParam(accountId)}/policy`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            endpointMetadata: _metadata,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: undefined, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new CoinbaseApi.BadRequestError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new CoinbaseApi.UnauthorizedError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new CoinbaseApi.ForbiddenError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new CoinbaseApi.NotFoundError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new CoinbaseApi.ConflictError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 422:
+                    throw new CoinbaseApi.UnprocessableEntityError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new CoinbaseApi.TooManyRequestsError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 500:
+                    throw new CoinbaseApi.InternalServerError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 502:
+                    throw new CoinbaseApi.BadGatewayError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                case 503:
+                    throw new CoinbaseApi.ServiceUnavailableError(
+                        _response.error.body as CoinbaseApi.Error_,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.CoinbaseApiError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/v2/accounts/{accountId}/policy",
+        );
+    }
+
+    /**
      * List the balances for an account. Results are sorted by native-fiat equivalent balance in descending order.
      *
      * @param {CoinbaseApi.ListBalancesRequest} request

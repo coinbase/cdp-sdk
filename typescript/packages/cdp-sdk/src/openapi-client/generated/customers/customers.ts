@@ -65,12 +65,9 @@ requested `capabilities`, without creating a customer record.
 Partner onboarding UIs can use this to render the collection flow
 before any customer state exists.
 
-Today this endpoint only previews the Terms of Service requirement:
-the response's `RequirementsMap` will only ever contain a `tos` key.
-Other requirement families (PII / CDD inputs) are not yet available
-through this endpoint; use `POST /v2/customers` or
-`PUT /v2/customers/{customerId}` to discover those via
-`Customer.requirements`.
+The response is a `RequirementsMap`. Each field the requested
+capabilities still need is `due`. Terms of Service versions that
+still need acceptance appear on the `tos` key.
 
 Only `customerType: individual` customers resident in or citizens
 of the US are currently supported; every other combination returns

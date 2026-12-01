@@ -45,6 +45,7 @@ class TestTravelRuleBeneficiary(unittest.TestCase):
                     post_code = '94105', 
                     country_code = 'US', ),
                 financial_institution = 'PayPal, Inc.',
+                financial_service_provider = {name=Fidelity Digital Asset Services, LLC, identifier={type=lei, value=5493001KJTIIGC8Y1R17}, address={line1=123 Market St, line2=Suite 400, city=San Francisco, state=California, postCode=94105, countryCode=US}},
                 wallet_type = 'custodial'
             )
         else:

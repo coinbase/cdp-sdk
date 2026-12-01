@@ -30,6 +30,8 @@ public final class ErrorType {
 
   public static final ErrorType ASSET_MISMATCH = new ErrorType(Value.ASSET_MISMATCH, "asset_mismatch");
 
+  public static final ErrorType POLICY_NOT_APPLICABLE = new ErrorType(Value.POLICY_NOT_APPLICABLE, "policy_not_applicable");
+
   public static final ErrorType METADATA_VALUE_TOO_LONG = new ErrorType(Value.METADATA_VALUE_TOO_LONG, "metadata_value_too_long");
 
   public static final ErrorType SOURCE_ASSET_NOT_SUPPORTED = new ErrorType(Value.SOURCE_ASSET_NOT_SUPPORTED, "source_asset_not_supported");
@@ -272,6 +274,8 @@ public final class ErrorType {
         return visitor.visitPaymentSessionAlreadyCanceled();
       case ASSET_MISMATCH:
         return visitor.visitAssetMismatch();
+      case POLICY_NOT_APPLICABLE:
+        return visitor.visitPolicyNotApplicable();
       case METADATA_VALUE_TOO_LONG:
         return visitor.visitMetadataValueTooLong();
       case SOURCE_ASSET_NOT_SUPPORTED:
@@ -493,6 +497,8 @@ public final class ErrorType {
         return PAYMENT_SESSION_ALREADY_CANCELED;
       case "asset_mismatch":
         return ASSET_MISMATCH;
+      case "policy_not_applicable":
+        return POLICY_NOT_APPLICABLE;
       case "metadata_value_too_long":
         return METADATA_VALUE_TOO_LONG;
       case "source_asset_not_supported":
@@ -899,6 +905,8 @@ public final class ErrorType {
 
     MANDATE_INVALID_STATUS,
 
+    POLICY_NOT_APPLICABLE,
+
     UNKNOWN
   }
 
@@ -1112,6 +1120,8 @@ public final class ErrorType {
     T visitMandateRevoked();
 
     T visitMandateInvalidStatus();
+
+    T visitPolicyNotApplicable();
 
     T visitUnknown(String unknownType);
   }

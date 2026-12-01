@@ -10,7 +10,7 @@ export interface Vault {
     /** The 0x-prefixed onchain address of the vault. The address is deterministic and known at creation; the vault deploys at this address once the deployment user operation is included onchain. */
     address: string;
     catalogVaultId: CoinbaseApi.CatalogVaultId;
-    /** Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. */
+    /** Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards. */
     performanceFeeBps: number;
     /** The 0x-prefixed address that receives the vault's performance fees. */
     feeRecipientAddress: string;

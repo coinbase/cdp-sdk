@@ -151,7 +151,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, "idem-key");
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, "idem-key");
     });
 
     it("should create a policy without idempotency key", async () => {
@@ -182,7 +182,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should throw a ZodError for invalid policy with missing scope", async () => {
@@ -396,7 +396,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(solanaPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with signSolTransaction rule using splAddress criterion", async () => {
@@ -436,7 +436,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedSolanaPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using mintAddress criterion", async () => {
@@ -476,7 +476,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedUsdcPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using splValue criterion", async () => {
@@ -516,7 +516,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedSplValuePolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with signSolTransaction rule using multiple criteria", async () => {
@@ -565,7 +565,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedComplexPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should throw ZodError for invalid solValue format in signSolTransaction rule", async () => {
@@ -713,7 +713,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedSolDataPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with signSolTransaction rule using solData criterion with custom IDLs", async () => {
@@ -809,7 +809,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedCustomIdlPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using solData criterion with mixed IDL types", async () => {
@@ -881,7 +881,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedMixedIdlPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with solData criterion using list parameter conditions", async () => {
@@ -937,7 +937,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedListConditionPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with solData criterion without parameter conditions", async () => {
@@ -984,7 +984,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedNoParamPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should validate solData policy with invalid IDL structure", async () => {
@@ -1063,7 +1063,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedProgramIdPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using programId criterion", async () => {
@@ -1103,7 +1103,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedSendProgramIdPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using solNetwork criterion", async () => {
@@ -1143,7 +1143,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedNetworkPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with signSolMessage rule using solMessage criterion", async () => {
@@ -1182,7 +1182,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedMessagePolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should create a policy with sendSolTransaction rule using multiple new criteria", async () => {
@@ -1227,7 +1227,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedComplexNewPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined);
+      expect(createPolicyMock).toHaveBeenCalledWith(policyToCreate, undefined, undefined);
     });
 
     it("should throw ZodError for invalid programId format in signSolTransaction rule", async () => {
@@ -1319,7 +1319,7 @@ describe("PoliciesClient", () => {
 
       const result = await client.getPolicyById({ id: "policy-123" });
       expect(result).toEqual(mockPolicy);
-      expect(getPolicyByIdMock).toHaveBeenCalledWith("policy-123");
+      expect(getPolicyByIdMock).toHaveBeenCalledWith("policy-123", undefined);
     });
 
     it("should throw an error when policy is not found", async () => {
@@ -1331,7 +1331,7 @@ describe("PoliciesClient", () => {
       await expect(client.getPolicyById({ id: "non-existent" })).rejects.toThrow(
         "Policy not found",
       );
-      expect(getPolicyByIdMock).toHaveBeenCalledWith("non-existent");
+      expect(getPolicyByIdMock).toHaveBeenCalledWith("non-existent", undefined);
     });
   });
 
@@ -1391,8 +1391,17 @@ describe("PoliciesClient", () => {
       await client.simulate(options);
 
       expect(simulatePoliciesMock).toHaveBeenCalledTimes(1);
-      expect(simulatePoliciesMock).toHaveBeenCalledWith(options);
-      expect(simulatePoliciesMock.mock.calls[0][0]).toBe(options);
+      expect(simulatePoliciesMock).toHaveBeenCalledWith(options, undefined);
+      expect(simulatePoliciesMock.mock.calls[0][0]).toStrictEqual(options);
+    });
+
+    it("should send groupType as a query param and not in the body", async () => {
+      const simulatePoliciesMock = vi.mocked(CdpOpenApiClient.simulatePolicies);
+      simulatePoliciesMock.mockResolvedValue(acceptedResult);
+
+      await client.simulate({ ...options, groupType: "entity" });
+
+      expect(simulatePoliciesMock).toHaveBeenCalledWith(options, { groupType: "entity" });
     });
 
     it("should track and propagate an API error", async () => {
@@ -1417,7 +1426,7 @@ describe("PoliciesClient", () => {
       deletePolicyMock.mockResolvedValue(undefined);
 
       await client.deletePolicy({ id: "policy-123", idempotencyKey: "idem-key" });
-      expect(deletePolicyMock).toHaveBeenCalledWith("policy-123", "idem-key");
+      expect(deletePolicyMock).toHaveBeenCalledWith("policy-123", undefined, "idem-key");
     });
 
     it("should delete a policy without idempotency key", async () => {
@@ -1427,7 +1436,7 @@ describe("PoliciesClient", () => {
       deletePolicyMock.mockResolvedValue(undefined);
 
       await client.deletePolicy({ id: "policy-123" });
-      expect(deletePolicyMock).toHaveBeenCalledWith("policy-123", undefined);
+      expect(deletePolicyMock).toHaveBeenCalledWith("policy-123", undefined, undefined);
     });
   });
 
@@ -1462,7 +1471,12 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(updatePolicyMock).toHaveBeenCalledWith("policy-123", policyUpdate, "idem-key");
+      expect(updatePolicyMock).toHaveBeenCalledWith(
+        "policy-123",
+        policyUpdate,
+        undefined,
+        "idem-key",
+      );
     });
 
     it("should update a policy without idempotency key", async () => {
@@ -1493,7 +1507,12 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(updatePolicyMock).toHaveBeenCalledWith("policy-123", policyUpdate, undefined);
+      expect(updatePolicyMock).toHaveBeenCalledWith(
+        "policy-123",
+        policyUpdate,
+        undefined,
+        undefined,
+      );
     });
 
     it("should update a policy with Solana sendSolTransaction rules", async () => {
@@ -1539,7 +1558,12 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(expectedUpdatedPolicy);
-      expect(updatePolicyMock).toHaveBeenCalledWith("policy-123", solanaUpdate, undefined);
+      expect(updatePolicyMock).toHaveBeenCalledWith(
+        "policy-123",
+        solanaUpdate,
+        undefined,
+        undefined,
+      );
     });
 
     it("should throw a ZodError for invalid policy with invalid description format", async () => {
@@ -2069,7 +2093,11 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyWithUserOperations, "idem-key");
+      expect(createPolicyMock).toHaveBeenCalledWith(
+        policyWithUserOperations,
+        undefined,
+        "idem-key",
+      );
     });
 
     it("should throw ZodError for invalid netUSDChange criteria", async () => {
@@ -2179,7 +2207,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyWithUSDChange, "idem-key");
+      expect(createPolicyMock).toHaveBeenCalledWith(policyWithUSDChange, undefined, "idem-key");
     });
 
     it("should throw ZodError for invalid evmNetwork criteria", async () => {
@@ -2296,7 +2324,7 @@ describe("PoliciesClient", () => {
       });
 
       expect(result).toEqual(mockPolicy);
-      expect(createPolicyMock).toHaveBeenCalledWith(policyWithEvmNetwork, "idem-key");
+      expect(createPolicyMock).toHaveBeenCalledWith(policyWithEvmNetwork, undefined, "idem-key");
     });
   });
 
@@ -2343,7 +2371,12 @@ describe("PoliciesClient", () => {
       await expect(client.pausePolicy(options)).resolves.toBe(pausedPolicy);
 
       expect(pausePolicyMock).toHaveBeenCalledTimes(1);
-      expect(pausePolicyMock).toHaveBeenCalledWith("policy-123", body, options.idempotencyKey);
+      expect(pausePolicyMock).toHaveBeenCalledWith(
+        "policy-123",
+        body,
+        undefined,
+        options.idempotencyKey,
+      );
       expect(pausePolicyMock.mock.calls[0][1]).toStrictEqual(body);
     });
 
@@ -2386,7 +2419,11 @@ describe("PoliciesClient", () => {
       await expect(client.resumePolicy(options)).resolves.toBe(mockPolicy);
 
       expect(resumePolicyMock).toHaveBeenCalledTimes(1);
-      expect(resumePolicyMock).toHaveBeenCalledWith("policy-123", options.idempotencyKey);
+      expect(resumePolicyMock).toHaveBeenCalledWith(
+        "policy-123",
+        undefined,
+        options.idempotencyKey,
+      );
     });
 
     it("tracks and propagates an API error", async () => {

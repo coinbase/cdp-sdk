@@ -47,7 +47,6 @@ class TestHealthMaintenanceStartedEventAllOfData(unittest.TestCase):
             return HealthMaintenanceStartedEventAllOfData(
                 service = 'payments_acceptance',
                 starts_at = '2026-04-22T02:00:00.000Z',
-                expected_duration_seconds = 7200,
                 status = 'started',
         )
         """

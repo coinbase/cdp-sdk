@@ -120,6 +120,8 @@ Provide one or more payer wallet addresses as query parameters. Each option spec
 This is a stateless read operation — the session is not modified.
 
 If a requested address has no eligible authorization options (e.g. insufficient funds), it appears in `ineligibleAddresses` with a `code` and `message` instead of being absent from `options`. When an address is ineligible because of `insufficient_funds`, its `fundsRequired` array lists, per enabled (network, asset) combination, the current balance and required balance the payer needs to become eligible.
+
+Only the preferred funding route for each asset is quoted. When an address holds enough funds but that route cannot be quoted, for example because the quote rejected the amount, the address appears with `code: option_unavailable` and no `fundsRequired`. A same-network route on the settlement network does not need a cross-chain quote, so it stays available when the quote provider is unavailable.
  * @summary Get wallet authorization options
  */
 export const getWalletAuthorizationOptions = (

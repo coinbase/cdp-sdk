@@ -7,13 +7,20 @@
  */
 import type {
   CreatePolicyBody,
+  CreatePolicyParams,
+  DeletePolicyParams,
+  GetPolicyByIdParams,
   ListPolicies200,
   ListPoliciesParams,
+  PausePolicyParams,
   PausePolicyRequest,
   Policy,
   PolicySimulationResult,
+  ResumePolicyParams,
+  SimulatePoliciesParams,
   SimulatePoliciesRequest,
   UpdatePolicyBody,
+  UpdatePolicyParams,
 } from "../coinbaseDeveloperPlatformAPIs.schemas.js";
 
 import { cdpApiClient } from "../../cdpApiClient.js";
@@ -21,7 +28,7 @@ import { cdpApiClient } from "../../cdpApiClient.js";
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 /**
- * Lists the policies belonging to the developer's CDP Project. Use the `scope` parameter to filter the policies by scope.
+ * Lists the project's policies by default, or the entity's policies when `groupType=entity`. Use the `scope` parameter to filter the policies by scope.
 The response is paginated, and by default, returns 20 policies per page.
  * @summary List policies
  */
@@ -40,6 +47,7 @@ export const listPolicies = (
  */
 export const createPolicy = (
   createPolicyBody: CreatePolicyBody,
+  params?: CreatePolicyParams,
   options?: SecondParameter<typeof cdpApiClient<Policy>>,
 ) => {
   return cdpApiClient<Policy>(
@@ -48,6 +56,7 @@ export const createPolicy = (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       data: createPolicyBody,
+      params,
     },
     options,
   );
@@ -61,6 +70,7 @@ A policy rejection returns `200` with `action: reject`; this endpoint never retu
  */
 export const simulatePolicies = (
   simulatePoliciesRequest: SimulatePoliciesRequest,
+  params?: SimulatePoliciesParams,
   options?: SecondParameter<typeof cdpApiClient<PolicySimulationResult>>,
 ) => {
   return cdpApiClient<PolicySimulationResult>(
@@ -69,6 +79,7 @@ export const simulatePolicies = (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       data: simulatePoliciesRequest,
+      params,
     },
     options,
   );
@@ -79,10 +90,11 @@ export const simulatePolicies = (
  */
 export const getPolicyById = (
   policyId: string,
+  params?: GetPolicyByIdParams,
   options?: SecondParameter<typeof cdpApiClient<Policy>>,
 ) => {
   return cdpApiClient<Policy>(
-    { url: `/v2/policy-engine/policies/${policyId}`, method: "GET" },
+    { url: `/v2/policy-engine/policies/${policyId}`, method: "GET", params },
     options,
   );
 };
@@ -92,10 +104,11 @@ export const getPolicyById = (
  */
 export const deletePolicy = (
   policyId: string,
+  params?: DeletePolicyParams,
   options?: SecondParameter<typeof cdpApiClient<void>>,
 ) => {
   return cdpApiClient<void>(
-    { url: `/v2/policy-engine/policies/${policyId}`, method: "DELETE" },
+    { url: `/v2/policy-engine/policies/${policyId}`, method: "DELETE", params },
     options,
   );
 };
@@ -106,6 +119,7 @@ export const deletePolicy = (
 export const updatePolicy = (
   policyId: string,
   updatePolicyBody: UpdatePolicyBody,
+  params?: UpdatePolicyParams,
   options?: SecondParameter<typeof cdpApiClient<Policy>>,
 ) => {
   return cdpApiClient<Policy>(
@@ -114,6 +128,7 @@ export const updatePolicy = (
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       data: updatePolicyBody,
+      params,
     },
     options,
   );
@@ -125,6 +140,7 @@ export const updatePolicy = (
 export const pausePolicy = (
   policyId: string,
   pausePolicyRequest?: PausePolicyRequest,
+  params?: PausePolicyParams,
   options?: SecondParameter<typeof cdpApiClient<Policy>>,
 ) => {
   return cdpApiClient<Policy>(
@@ -133,6 +149,7 @@ export const pausePolicy = (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       data: pausePolicyRequest,
+      params,
     },
     options,
   );
@@ -143,10 +160,11 @@ export const pausePolicy = (
  */
 export const resumePolicy = (
   policyId: string,
+  params?: ResumePolicyParams,
   options?: SecondParameter<typeof cdpApiClient<Policy>>,
 ) => {
   return cdpApiClient<Policy>(
-    { url: `/v2/policy-engine/policies/${policyId}/resume`, method: "POST" },
+    { url: `/v2/policy-engine/policies/${policyId}/resume`, method: "POST", params },
     options,
   );
 };

@@ -100,6 +100,7 @@ async def test_create_policy(openapi_policy_model_factory, policy_model_factory)
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -151,6 +152,7 @@ async def test_create_policy_with_sign_end_user_evm_transaction_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -207,6 +209,7 @@ async def test_create_policy_with_send_end_user_evm_transaction_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -263,6 +266,7 @@ async def test_create_policy_with_sign_end_user_sol_transaction_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -313,6 +317,7 @@ async def test_create_policy_with_sign_end_user_sol_message_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -385,6 +390,7 @@ async def test_create_policy_with_multiple_end_user_rules(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -421,6 +427,7 @@ async def test_update_policy(openapi_policy_model_factory, policy_model_factory)
             rules=map_request_rules_to_openapi_format(update_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id == policy_model.id
     assert result.scope == policy_model.scope
@@ -463,6 +470,7 @@ async def test_pause_policy(openapi_policy_model_factory, resume_at_format):
             else None
         ),
         x_idempotency_key="pause-key",
+        group_type=None,
     )
     assert result.status == "paused"
     assert result.paused_at == paused_at.isoformat()
@@ -510,7 +518,9 @@ async def test_resume_policy(openapi_policy_model_factory):
 
     track_action.assert_called_once_with(action="resume_policy")
     mock_api_clients.policies.resume_policy.assert_awaited_once_with(
-        policy_id=openapi_policy_model.id, x_idempotency_key="resume-key"
+        policy_id=openapi_policy_model.id,
+        x_idempotency_key="resume-key",
+        group_type=None,
     )
     assert result.status == "active"
     assert result.paused_at is None
@@ -606,6 +616,7 @@ async def test_delete_policy():
     mock_policies_api.delete_policy.assert_called_once_with(
         policy_id="123",
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result is None
 
@@ -625,7 +636,10 @@ async def test_get_policy_by_id(openapi_policy_model_factory, policy_model_facto
 
     result = await client.get_policy_by_id(openapi_policy_model.id)
 
-    mock_policies_api.get_policy_by_id.assert_called_once_with(policy_id=openapi_policy_model.id)
+    mock_policies_api.get_policy_by_id.assert_called_once_with(
+        policy_id=openapi_policy_model.id,
+        group_type=None,
+    )
     assert result.id == policy_model.id
     assert result.scope == policy_model.scope
     assert result.description == policy_model.description
@@ -685,7 +699,8 @@ async def test_simulate(simulation_input, wrapped, action, reason):
     track_action.assert_called_once_with(action="simulate_policies")
     assert result is expected
     mock_policies_api.simulate_policies.assert_awaited_once_with(
-        simulate_policies_request=SimulatePoliciesRequest(actual_instance=simulation_input)
+        simulate_policies_request=SimulatePoliciesRequest(actual_instance=simulation_input),
+        group_type=None,
     )
     forwarded = mock_policies_api.simulate_policies.call_args.kwargs["simulate_policies_request"]
     assert isinstance(forwarded, SimulatePoliciesRequest)
@@ -749,6 +764,7 @@ async def test_list_policies(openapi_policy_model_factory, policy_model_factory)
         page_size=None,
         page_token=None,
         scope=None,
+        group_type=None,
     )
     assert result.policies == [policy_model]
     assert result.next_page_token is None
@@ -760,6 +776,7 @@ async def test_list_policies(openapi_policy_model_factory, policy_model_factory)
         page_size=None,
         page_token=None,
         scope="account",
+        group_type=None,
     )
     assert result.policies == [policy_model]
     assert result.next_page_token is None
@@ -811,6 +828,7 @@ async def test_create_policy_with_sol_address_and_value_criteria(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -871,6 +889,7 @@ async def test_create_policy_with_spl_address_value_and_mint_criteria(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -932,6 +951,7 @@ async def test_create_policy_with_netusdchange_criteria(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1013,6 +1033,7 @@ async def test_create_policy_with_evmnetwork_criteria(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1074,6 +1095,7 @@ async def test_create_policy_with_send_end_user_operation_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1157,6 +1179,7 @@ async def test_create_policy_with_sol_data_known_idls(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1263,6 +1286,7 @@ async def test_create_policy_with_sol_data_custom_idls(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1329,6 +1353,7 @@ async def test_create_policy_with_sol_data_list_parameter_conditions(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1386,6 +1411,7 @@ async def test_create_policy_with_sol_data_no_params(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1439,6 +1465,7 @@ async def test_create_policy_with_sign_sol_transaction_program_id_criterion(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1489,6 +1516,7 @@ async def test_create_policy_with_send_sol_transaction_program_id_criterion(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1539,6 +1567,7 @@ async def test_create_policy_with_send_sol_transaction_network_criterion(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1588,6 +1617,7 @@ async def test_create_policy_with_sign_sol_message_rule(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1646,6 +1676,7 @@ async def test_create_policy_with_multiple_new_criteria(
             rules=map_request_rules_to_openapi_format(create_options.rules),
         ),
         x_idempotency_key=None,
+        group_type=None,
     )
     assert result.id is not None
     assert result.scope == policy_model.scope
@@ -1653,3 +1684,90 @@ async def test_create_policy_with_multiple_new_criteria(
     assert result.rules == policy_model.rules
     assert result.created_at == policy_model.created_at
     assert result.updated_at == policy_model.updated_at
+
+
+class _RequestCapturedError(Exception):
+    pass
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method", "args", "http_method", "path"),
+    [
+        ("list_policies", (), "GET", "/v2/policy-engine/policies"),
+        ("get_policy_by_id", ("pid",), "GET", "/v2/policy-engine/policies/pid"),
+        ("delete_policy", ("pid",), "DELETE", "/v2/policy-engine/policies/pid"),
+        ("resume_policy", ("pid",), "POST", "/v2/policy-engine/policies/pid/resume"),
+        ("pause_policy", ("pid",), "POST", "/v2/policy-engine/policies/pid/pause"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("group_type", "query"),
+    [(None, ""), ("entity", "?groupType=entity"), ("project", "?groupType=project")],
+)
+async def test_group_type_query_on_request_url(method, args, http_method, path, group_type, query):
+    """Test groupType is sent as a query parameter only when provided."""
+    cdp_client = CdpApiClient(api_key_id="id", api_key_secret="secret", wallet_secret="wallet")
+    client = PoliciesClient(api_clients=ApiClients(cdp_client))
+    captured = {}
+
+    async def fake_call_api(method_, url, *a, **kw):
+        captured["method"] = method_
+        captured["url"] = url
+        raise _RequestCapturedError
+
+    kwargs = {} if group_type is None else {"group_type": group_type}
+    with (
+        patch.object(cdp_client, "call_api", side_effect=fake_call_api),
+        patch("cdp.policies_client.track_action"),
+        patch("cdp.policies_client.track_error"),
+        pytest.raises(_RequestCapturedError),
+    ):
+        await getattr(client, method)(*args, **kwargs)
+
+    assert captured["method"] == http_method
+    assert captured["url"] == f"{cdp_client.configuration.host}{path}{query}"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("method", "http_method", "path"),
+    [
+        ("create_policy", "POST", "/v2/policy-engine/policies"),
+        ("update_policy", "PUT", "/v2/policy-engine/policies/pid"),
+        ("simulate", "POST", "/v2/policy-engine/simulate"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("group_type", "query"),
+    [(None, ""), ("entity", "?groupType=entity")],
+)
+async def test_group_type_query_on_body_request_url(
+    simulation_input, method, http_method, path, group_type, query
+):
+    """Test groupType is sent as a query parameter on requests with a body."""
+    cdp_client = CdpApiClient(api_key_id="id", api_key_secret="secret", wallet_secret="wallet")
+    client = PoliciesClient(api_clients=ApiClients(cdp_client))
+    captured = {}
+
+    async def fake_call_api(method_, url, *a, **kw):
+        captured["method"] = method_
+        captured["url"] = url
+        raise _RequestCapturedError
+
+    args = {
+        "create_policy": (CreatePolicyOptions(scope="account", rules=[]),),
+        "update_policy": ("pid", UpdatePolicyOptions(rules=[])),
+        "simulate": (simulation_input,),
+    }[method]
+    kwargs = {} if group_type is None else {"group_type": group_type}
+    with (
+        patch.object(cdp_client, "call_api", side_effect=fake_call_api),
+        patch("cdp.policies_client.track_action"),
+        patch("cdp.policies_client.track_error"),
+        pytest.raises(_RequestCapturedError),
+    ):
+        await getattr(client, method)(*args, **kwargs)
+
+    assert captured["method"] == http_method
+    assert captured["url"] == f"{cdp_client.configuration.host}{path}{query}"

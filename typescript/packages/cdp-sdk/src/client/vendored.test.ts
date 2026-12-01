@@ -293,6 +293,44 @@ describe("custodial request bodies and idempotency headers", () => {
     expect(request.mock.calls[0][0].data).toEqual({});
   });
 
+  it("reads the account policy with GET /v2/accounts/{accountId}/policy", async () => {
+    const cdp = newClient();
+
+    await cdp.accounts.getPolicy({ accountId: "account_x" });
+
+    const cfg = request.mock.calls[0][0];
+    expect(cfg.method).toBe("GET");
+    expect(cfg.url).toBe("/v2/accounts/account_x/policy");
+  });
+
+  it("applies an account policy with PUT and an idempotency key", async () => {
+    const cdp = newClient();
+    const accountPolicyId = "123e4567-e89b-12d3-a456-426614174000";
+
+    await cdp.accounts.updatePolicy({
+      accountId: "account_x",
+      accountPolicyId,
+      idempotencyKey,
+    });
+
+    const cfg = request.mock.calls[0][0];
+    expect(cfg.method).toBe("PUT");
+    expect(cfg.url).toBe("/v2/accounts/account_x/policy");
+    expect(cfg.data).toEqual({ accountPolicyId });
+    expect(cfg.headers["x-idempotency-key"]).toBe(idempotencyKey);
+  });
+
+  it("removes an account policy with DELETE and an idempotency key", async () => {
+    const cdp = newClient();
+
+    await cdp.accounts.deletePolicy({ accountId: "account_x", idempotencyKey });
+
+    const cfg = request.mock.calls[0][0];
+    expect(cfg.method).toBe("DELETE");
+    expect(cfg.url).toBe("/v2/accounts/account_x/policy");
+    expect(cfg.headers["x-idempotency-key"]).toBe(idempotencyKey);
+  });
+
   it("sends X-Idempotency-Key when transfers.createTransfer is given an idempotencyKey", async () => {
     const cdp = newClient();
 

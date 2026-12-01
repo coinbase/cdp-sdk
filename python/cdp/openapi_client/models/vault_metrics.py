@@ -29,7 +29,7 @@ class VaultMetrics(BaseModel):
     """
     The current performance metrics of a vault.
     """ # noqa: E501
-    apy_bps: Optional[StrictInt] = Field(default=None, description="The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.", alias="apyBps")
+    apy_bps: Optional[StrictInt] = Field(default=None, description="The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.", alias="apyBps")
     apy_updated_at: Optional[datetime] = Field(default=None, description="The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present.", alias="apyUpdatedAt")
     tvl: Optional[Annotated[str, Field(strict=True)]] = Field(default=None, description="The total value locked in the vault, equivalent to the amount of funds deposited. It is expressed as a decimal string in standard unit denomination of the underlying asset. For example, `1000` equates to 1000 USDC. Only present once a TVL snapshot has been observed for the vault.")
     tvl_updated_at: Optional[datetime] = Field(default=None, description="The time the TVL metrics were last updated, in RFC 3339 format. Only present when `tvl` is present.", alias="tvlUpdatedAt")

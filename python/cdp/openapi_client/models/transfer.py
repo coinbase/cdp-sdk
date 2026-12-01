@@ -25,6 +25,7 @@ from typing_extensions import Annotated
 from cdp.openapi_client.models.transfer_details import TransferDetails
 from cdp.openapi_client.models.transfer_estimate import TransferEstimate
 from cdp.openapi_client.models.transfer_exchange_rate import TransferExchangeRate
+from cdp.openapi_client.models.transfer_failure_details import TransferFailureDetails
 from cdp.openapi_client.models.transfer_fee import TransferFee
 from cdp.openapi_client.models.transfer_source import TransferSource
 from cdp.openapi_client.models.transfer_status import TransferStatus
@@ -49,13 +50,14 @@ class Transfer(BaseModel):
     estimate: Optional[TransferEstimate] = None
     completed_at: Optional[datetime] = Field(default=None, description="The date and time the transfer was completed.", alias="completedAt")
     failure_reason: Optional[StrictStr] = Field(default=None, description="The reason for failure, if the transfer failed. Only present when status is `failed`.", alias="failureReason")
+    failure_details: Optional[TransferFailureDetails] = Field(default=None, description="Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling.", alias="failureDetails")
     expires_at: Optional[datetime] = Field(default=None, description="The date and time when this transfer will expire if not executed. Only present for `quoted` status. A new transfer must be created to obtain an updated quote after expiration. Required when validateOnly is false.", alias="expiresAt")
     executed_at: Optional[datetime] = Field(default=None, description="The date and time the transfer was executed and moved to processing. Only present when status has progressed beyond `quoted`.", alias="executedAt")
     created_at: Optional[datetime] = Field(default=None, description="The date and time the transfer was created. Required when validateOnly is false.", alias="createdAt")
     updated_at: Optional[datetime] = Field(default=None, description="The date and time the transfer was last updated. Required when validateOnly is false.", alias="updatedAt")
     metadata: Optional[Dict[str, Annotated[str, Field(min_length=0, strict=True, max_length=500)]]] = Field(default=None, description="Optional metadata as key-value pairs. Use this to store additional structured information on a resource, such as customer IDs, order references, or any application-specific data. Up to 10 key/value pairs may be provided. Keys and values are both strings. Keys must be ≤ 40 characters; values must be ≤ 500 characters.")
     details: Optional[TransferDetails] = None
-    __properties: ClassVar[List[str]] = ["transferId", "status", "source", "target", "sourceAmount", "sourceAsset", "targetAmount", "targetAsset", "exchangeRate", "fees", "estimate", "completedAt", "failureReason", "expiresAt", "executedAt", "createdAt", "updatedAt", "metadata", "details"]
+    __properties: ClassVar[List[str]] = ["transferId", "status", "source", "target", "sourceAmount", "sourceAsset", "targetAmount", "targetAsset", "exchangeRate", "fees", "estimate", "completedAt", "failureReason", "failureDetails", "expiresAt", "executedAt", "createdAt", "updatedAt", "metadata", "details"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -115,6 +117,9 @@ class Transfer(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of estimate
         if self.estimate:
             _dict['estimate'] = self.estimate.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of failure_details
+        if self.failure_details:
+            _dict['failureDetails'] = self.failure_details.to_dict()
         # override the default output from pydantic by calling `to_dict()` of details
         if self.details:
             _dict['details'] = self.details.to_dict()
@@ -143,6 +148,7 @@ class Transfer(BaseModel):
             "estimate": TransferEstimate.from_dict(obj["estimate"]) if obj.get("estimate") is not None else None,
             "completedAt": obj.get("completedAt"),
             "failureReason": obj.get("failureReason"),
+            "failureDetails": TransferFailureDetails.from_dict(obj["failureDetails"]) if obj.get("failureDetails") is not None else None,
             "expiresAt": obj.get("expiresAt"),
             "executedAt": obj.get("executedAt"),
             "createdAt": obj.get("createdAt"),

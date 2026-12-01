@@ -6,7 +6,7 @@ import type * as CoinbaseApi from "../index.js";
  * The current performance metrics of a vault.
  */
 export interface VaultMetrics {
-    /** The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed. */
+    /** The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed. */
     apyBps?: number | undefined;
     /** The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present. */
     apyUpdatedAt?: string | undefined;

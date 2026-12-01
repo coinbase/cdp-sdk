@@ -49,6 +49,7 @@ class TestTransfer(unittest.TestCase):
                 estimate = {exchangeRate={sourceAsset=usdc, targetAsset=eur, rate=0.85}, targetAmount=85.00, targetAsset=eur, fees=[{type=conversion, amount=0.01, asset=usdc}], estimatedAt=2023-10-08T14:30:00Z},
                 completed_at = '2025-01-01T00:05:00Z',
                 failure_reason = 'Insufficient balance to complete this transfer.',
+                failure_details = {failureCode=insufficient_balance, failureMessage=Insufficient balance to complete this transfer., failureLink=https://docs.cdp.coinbase.com/api-reference/v2/failures#insufficient_balance},
                 expires_at = '2025-01-01T00:15:00Z',
                 executed_at = '2025-01-01T00:01:30Z',
                 created_at = '2025-01-01T00:00:00Z',

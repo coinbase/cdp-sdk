@@ -246,7 +246,7 @@ export class TransfersClient {
     /**
      * Create a new transfer to move funds from a source to a target.
      * All transfers first transition to `quoted`. If `execute: false`, the transfer stays quoted until you call `/v2/transfers/{transferId}/execute`.
-     * If `execute: true`, quoted status emits momentarily before the transfer moves to `processing`, where execution proceeds. Subscribe to the transfers webhook to  follow progress in real time instead of polling.
+     * If `execute: true`, quoted status emits momentarily before the transfer moves to `processing`, where execution proceeds. Subscribe to the transfers webhook to follow progress in real time instead of polling.
      *
      * @param {CoinbaseApi.TransferRequest} request
      * @param {TransfersClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -290,10 +290,12 @@ export class TransfersClient {
      *                 postCode: "94105",
      *                 countryCode: "US"
      *             },
-     *             financialInstitution: "PayPal, Inc.",
-     *             virtualAssetServiceProvider: {
-     *                 identifier: "5493001KJTIIGC8Y1R17",
+     *             financialServiceProvider: {
      *                 name: "Fidelity Digital Asset Services, LLC",
+     *                 identifier: {
+     *                     type: "lei",
+     *                     value: "5493001KJTIIGC8Y1R17"
+     *                 },
      *                 address: {
      *                     line1: "123 Market St",
      *                     line2: "Suite 400",
@@ -302,6 +304,70 @@ export class TransfersClient {
      *                     postCode: "94105",
      *                     countryCode: "US"
      *                 }
+     *             },
+     *             accountNumber: "123456789",
+     *             personalId: "123-45-6789",
+     *             dateOfBirth: {
+     *                 day: "15",
+     *                 month: "08",
+     *                 year: "1990"
+     *             }
+     *         },
+     *         beneficiary: {
+     *             name: "Jane Smith",
+     *             address: {
+     *                 line1: "456 Oak Ave",
+     *                 city: "Paris",
+     *                 postCode: "75001",
+     *                 countryCode: "FR"
+     *             },
+     *             financialServiceProvider: {
+     *                 name: "Example Beneficiary VASP",
+     *                 identifier: {
+     *                     type: "registry_id",
+     *                     value: "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+     *                 }
+     *             },
+     *             walletType: "custodial"
+     *         }
+     *     }
+     * })
+     * ```
+     *
+     * @example
+     * ```ts
+     * await client.transfers.createTransfer({
+     *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+     *     source: {
+     *         accountId: "account_af2937b0-9846-4fe7-bfe9-ccc22d935114",
+     *         asset: "usd"
+     *     },
+     *     target: {
+     *         address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+     *         network: "base",
+     *         asset: "usdc"
+     *     },
+     *     amount: "100.00",
+     *     asset: "usd",
+     *     validateOnly: false,
+     *     execute: false,
+     *     metadata: {
+     *         "invoiceId": "12345",
+     *         "reference": "Payment for invoice #12345"
+     *     },
+     *     travelRule: {
+     *         isSelf: false,
+     *         isIntermediary: true,
+     *         attestVerifiedWalletOwnership: true,
+     *         originator: {
+     *             name: "John Doe",
+     *             address: {
+     *                 line1: "123 Main St",
+     *                 line2: "Unit 201",
+     *                 city: "San Francisco",
+     *                 state: "California",
+     *                 postCode: "94105",
+     *                 countryCode: "US"
      *             },
      *             personalId: "123-45-6789",
      *             dateOfBirth: {
@@ -645,7 +711,7 @@ export class TransfersClient {
     /**
      * Submit travel rule information for a deposit transfer held pending compliance review.
      *
-     * Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.
+     * Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, `accountNumber`, and `financialServiceProvider`.
      *
      * If the submitted information satisfies all jurisdictional requirements, `status` will be `completed` and the transfer will proceed. Otherwise, `status` will be `incomplete` and `missingFields` will indicate which fields still need to be provided.
      *
@@ -665,6 +731,7 @@ export class TransfersClient {
      *     isIntermediary: true,
      *     attestVerifiedWalletOwnership: true,
      *     originator: {
+     *         accountNumber: "123456789",
      *         name: "John Doe",
      *         address: {
      *             line1: "123 Main St",
@@ -673,7 +740,44 @@ export class TransfersClient {
      *             postCode: "94105",
      *             countryCode: "US"
      *         },
-     *         financialInstitution: "PayPal, Inc.",
+     *         financialServiceProvider: {
+     *             name: "Fidelity Digital Asset Services, LLC",
+     *             identifier: {
+     *                 type: "registry_id",
+     *                 value: "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+     *             }
+     *         },
+     *         personalId: "123-45-6789",
+     *         dateOfBirth: {
+     *             day: "15",
+     *             month: "08",
+     *             year: "1990"
+     *         },
+     *         walletType: "custodial"
+     *     },
+     *     beneficiary: {
+     *         name: "Jane Smith"
+     *     }
+     * })
+     * ```
+     *
+     * @example
+     * ```ts
+     * await client.transfers.submitDepositTravelRule({
+     *     idempotencyKey: "8e03978e-40d5-43e8-bc93-6894a57f9324",
+     *     transferId: "transfer_af2937b0-9846-4fe7-bfe9-ccc22d935114",
+     *     isSelf: false,
+     *     isIntermediary: true,
+     *     attestVerifiedWalletOwnership: true,
+     *     originator: {
+     *         name: "John Doe",
+     *         address: {
+     *             line1: "123 Main St",
+     *             city: "San Francisco",
+     *             state: "CA",
+     *             postCode: "94105",
+     *             countryCode: "US"
+     *         },
      *         virtualAssetServiceProvider: {
      *             identifier: "5493001KJTIIGC8Y1R17",
      *             name: "Fidelity Digital Asset Services, LLC"

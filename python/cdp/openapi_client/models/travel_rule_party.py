@@ -20,6 +20,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from cdp.openapi_client.models.financial_service_provider import FinancialServiceProvider
 from cdp.openapi_client.models.physical_address import PhysicalAddress
 from typing import Optional, Set
 from typing_extensions import Self
@@ -30,8 +31,9 @@ class TravelRuleParty(BaseModel):
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="Full name of the party.")
     address: Optional[PhysicalAddress] = None
-    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.", alias="financialInstitution")
-    __properties: ClassVar[List[str]] = ["name", "address", "financialInstitution"]
+    financial_institution: Optional[StrictStr] = Field(default=None, description="Name of the financial institution.  > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted > for backward compatibility; no removal date has been announced. Replacement: > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on > the beneficiary, `registry_id` or `lei` on the intermediary send originator. > Do not send both fields for the same party.", alias="financialInstitution")
+    financial_service_provider: Optional[FinancialServiceProvider] = Field(default=None, description="Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.", alias="financialServiceProvider")
+    __properties: ClassVar[List[str]] = ["name", "address", "financialInstitution", "financialServiceProvider"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +77,9 @@ class TravelRuleParty(BaseModel):
         # override the default output from pydantic by calling `to_dict()` of address
         if self.address:
             _dict['address'] = self.address.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of financial_service_provider
+        if self.financial_service_provider:
+            _dict['financialServiceProvider'] = self.financial_service_provider.to_dict()
         return _dict
 
     @classmethod
@@ -89,7 +94,8 @@ class TravelRuleParty(BaseModel):
         _obj = cls.model_validate({
             "name": obj.get("name"),
             "address": PhysicalAddress.from_dict(obj["address"]) if obj.get("address") is not None else None,
-            "financialInstitution": obj.get("financialInstitution")
+            "financialInstitution": obj.get("financialInstitution"),
+            "financialServiceProvider": FinancialServiceProvider.from_dict(obj["financialServiceProvider"]) if obj.get("financialServiceProvider") is not None else None
         })
         return _obj
 

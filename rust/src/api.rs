@@ -5950,6 +5950,134 @@ pub mod types {
                 })
         }
     }
+    ///The policy applied to an account.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The policy applied to an account.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "accountId",
+    ///    "accountPolicyId"
+    ///  ],
+    ///  "properties": {
+    ///    "accountId": {
+    ///      "$ref": "#/components/schemas/AccountId"
+    ///    },
+    ///    "accountPolicyId": {
+    ///      "$ref": "#/components/schemas/AccountPolicyId"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct AccountPolicy {
+        #[serde(rename = "accountId")]
+        pub account_id: AccountId,
+        #[serde(rename = "accountPolicyId")]
+        pub account_policy_id: AccountPolicyId,
+    }
+    impl ::std::convert::From<&AccountPolicy> for AccountPolicy {
+        fn from(value: &AccountPolicy) -> Self {
+            value.clone()
+        }
+    }
+    impl AccountPolicy {
+        pub fn builder() -> builder::AccountPolicy {
+            Default::default()
+        }
+    }
+    ///The ID of an account-scoped policy.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of an account-scoped policy.",
+    ///  "examples": [
+    ///    "123e4567-e89b-12d3-a456-426614174000"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct AccountPolicyId(::std::string::String);
+    impl ::std::ops::Deref for AccountPolicyId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<AccountPolicyId> for ::std::string::String {
+        fn from(value: AccountPolicyId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&AccountPolicyId> for AccountPolicyId {
+        fn from(value: &AccountPolicyId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for AccountPolicyId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> = ::std::sync::LazyLock::new(
+                || {
+                    ::regress::Regex::new(
+                        "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    )
+                    .unwrap()
+                },
+            );
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for AccountPolicyId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for AccountPolicyId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for AccountPolicyId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for AccountPolicyId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///Response containing token addresses that an account has received.
     ///
     /// <details><summary>JSON schema</summary>
@@ -7744,7 +7872,7 @@ pub mod types {
     ///  ],
     ///  "properties": {
     ///    "integrityToken": {
-    ///      "description": "Play Integrity token (JWT) obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. The token must have been requested with `requestHash = base64url(SHA256(challenge))`, where `challenge` is the opaque token issued by the [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge) endpoint.",
+    ///      "description": "Play Integrity token obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. Request the token with `requestHash` set to the challenge string returned by [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge). Pass that string through unchanged. Do not hash it.",
     ///      "examples": [
     ///        "eyJhbGci..."
     ///      ],
@@ -7757,7 +7885,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct AndroidIntegrityPayload {
-        ///Play Integrity token (JWT) obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. The token must have been requested with `requestHash = base64url(SHA256(challenge))`, where `challenge` is the opaque token issued by the [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge) endpoint.
+        ///Play Integrity token obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. Request the token with `requestHash` set to the challenge string returned by [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge). Pass that string through unchanged. Do not hash it.
         #[serde(rename = "integrityToken")]
         pub integrity_token: ::std::string::String,
     }
@@ -7768,6 +7896,49 @@ pub mod types {
     }
     impl AndroidIntegrityPayload {
         pub fn builder() -> builder::AndroidIntegrityPayload {
+            Default::default()
+        }
+    }
+    ///The policy applied to an account, if any. `accountPolicyId` is omitted when no policy is applied.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The policy applied to an account, if any. `accountPolicyId` is omitted when no policy is applied.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "accountId"
+    ///  ],
+    ///  "properties": {
+    ///    "accountId": {
+    ///      "$ref": "#/components/schemas/AccountId"
+    ///    },
+    ///    "accountPolicyId": {
+    ///      "$ref": "#/components/schemas/AccountPolicyId"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct AppliedAccountPolicy {
+        #[serde(rename = "accountId")]
+        pub account_id: AccountId,
+        #[serde(
+            rename = "accountPolicyId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub account_policy_id: ::std::option::Option<AccountPolicyId>,
+    }
+    impl ::std::convert::From<&AppliedAccountPolicy> for AppliedAccountPolicy {
+        fn from(value: &AppliedAccountPolicy) -> Self {
+            value.clone()
+        }
+    }
+    impl AppliedAccountPolicy {
+        pub fn builder() -> builder::AppliedAccountPolicy {
             Default::default()
         }
     }
@@ -8273,9 +8444,9 @@ pub mod types {
     ///  "type": "object",
     ///  "properties": {
     ///    "apyBps": {
-    ///      "description": "The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.",
+    ///      "description": "The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.",
     ///      "examples": [
-    ///        500
+    ///        590
     ///      ],
     ///      "type": "integer"
     ///    },
@@ -8293,7 +8464,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct ApyMetrics {
-        ///The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.
+        ///The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.
         #[serde(
             rename = "apyBps",
             default,
@@ -22772,7 +22943,7 @@ pub mod types {
     ///      "type": "string"
     ///    },
     ///    "source": {
-    ///      "description": "The source from which to fund the refund. Can be a CDP account or an onchain address.",
+    ///      "description": "The source from which to fund the refund. Can be a CDP account, an onchain address, or a Coinbase retail account.",
     ///      "examples": [
     ///        {
     ///          "accountId": "account_af2937b0-9846-4fe7-bfe9-ccc22d935114",
@@ -22813,7 +22984,7 @@ pub mod types {
         ///The reason for the refund.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub reason: ::std::option::Option<::std::string::String>,
-        ///The source from which to fund the refund. Can be a CDP account or an onchain address.
+        ///The source from which to fund the refund. Can be a CDP account, an onchain address, or a Coinbase retail account.
         pub source: RefundSource,
     }
     impl ::std::convert::From<&CreateRefundRequest> for CreateRefundRequest {
@@ -25563,6 +25734,562 @@ pub mod types {
             Default::default()
         }
     }
+    /**A US customer address. `line1` and `line2` are each at most 35
+    characters, `city` is at most 40 characters, and `postCode` is at
+    most 16 characters. `state` is a two-letter US state or territory
+    code. Non-US `countryCode` values are rejected with a 400. A value
+    over the maximum is rejected, not truncated.
+    Shorten a long street the way IRS Publication 4164 shortens
+    electronic `AddressLine1Txt` (35 characters). Use a postal suffix
+    (`Street` as `St`, `Avenue` as `Ave`, `Boulevard` as `Blvd`, `Road`
+    as `Rd`), write a half as `1/2` with no spaces, replace each period
+    with a single space, and do not use two spaces in a row. Do not
+    prefix a house, apartment, route, or PO Box number with `No.`,
+    `Num`, `#`, or `Number` (`859 Adams Avenue No 7` fits as
+    `859 Adams Ave 7`). Keep the apartment, suite, or box number, and
+    put it on `line2` when it does not fit on `line1`.
+    */
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "A US customer address. `line1` and `line2` are each at most 35\ncharacters, `city` is at most 40 characters, and `postCode` is at\nmost 16 characters. `state` is a two-letter US state or territory\ncode. Non-US `countryCode` values are rejected with a 400. A value\nover the maximum is rejected, not truncated.\nShorten a long street the way IRS Publication 4164 shortens\nelectronic `AddressLine1Txt` (35 characters). Use a postal suffix\n(`Street` as `St`, `Avenue` as `Ave`, `Boulevard` as `Blvd`, `Road`\nas `Rd`), write a half as `1/2` with no spaces, replace each period\nwith a single space, and do not use two spaces in a row. Do not\nprefix a house, apartment, route, or PO Box number with `No.`,\n`Num`, `#`, or `Number` (`859 Adams Avenue No 7` fits as\n`859 Adams Ave 7`). Keep the apartment, suite, or box number, and\nput it on `line2` when it does not fit on `line1`.\n",
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/PhysicalAddress"
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "properties": {
+    ///        "city": {
+    ///          "description": "City or locality. At most 40 characters.\n",
+    ///          "maxLength": 40
+    ///        },
+    ///        "countryCode": {
+    ///          "description": "ISO 3166-1 alpha-2 country code. Only US addresses\nare currently supported.\n",
+    ///          "enum": [
+    ///            "US"
+    ///          ]
+    ///        },
+    ///        "line1": {
+    ///          "description": "Number and street. At most 35 characters. Abbreviate a long\nstreet with a postal suffix (`St`, `Ave`, `Blvd`, `Rd`) and\ndrop periods so the unit number still fits.\n",
+    ///          "maxLength": 35
+    ///        },
+    ///        "line2": {
+    ///          "description": "Apartment, suite, or other secondary line. At most 35\ncharacters. Abbreviate the same way as `line1`. Omit this\nfield when there is no second line.\n",
+    ///          "maxLength": 35
+    ///        },
+    ///        "postCode": {
+    ///          "description": "Postal or ZIP code. At most 16 characters.\n",
+    ///          "maxLength": 16
+    ///        },
+    ///        "state": {
+    ///          "description": "Two-letter US state or territory code (`CA`, `DC`, `PR`),\nwithout a country prefix.\n",
+    ///          "maxLength": 2,
+    ///          "minLength": 2,
+    ///          "pattern": "^[A-Z]{2}$"
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct CustomerAddress {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub city: ::std::option::Option<CustomerAddressCity>,
+        #[serde(
+            rename = "countryCode",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub country_code: ::std::option::Option<CustomerAddressCountryCode>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub line1: ::std::option::Option<CustomerAddressLine1>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub line2: ::std::option::Option<CustomerAddressLine2>,
+        #[serde(
+            rename = "postCode",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub post_code: ::std::option::Option<CustomerAddressPostCode>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub state: ::std::option::Option<CustomerAddressState>,
+    }
+    impl ::std::convert::From<&CustomerAddress> for CustomerAddress {
+        fn from(value: &CustomerAddress) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for CustomerAddress {
+        fn default() -> Self {
+            Self {
+                city: Default::default(),
+                country_code: Default::default(),
+                line1: Default::default(),
+                line2: Default::default(),
+                post_code: Default::default(),
+                state: Default::default(),
+            }
+        }
+    }
+    impl CustomerAddress {
+        pub fn builder() -> builder::CustomerAddress {
+            Default::default()
+        }
+    }
+    ///`CustomerAddressCity`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 40
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct CustomerAddressCity(::std::string::String);
+    impl ::std::ops::Deref for CustomerAddressCity {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<CustomerAddressCity> for ::std::string::String {
+        fn from(value: CustomerAddressCity) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&CustomerAddressCity> for CustomerAddressCity {
+        fn from(value: &CustomerAddressCity) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressCity {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 40usize {
+                return Err("longer than 40 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressCity {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressCity {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressCity {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CustomerAddressCity {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`CustomerAddressCountryCode`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "US"
+    ///  ],
+    ///  "maxLength": 2,
+    ///  "minLength": 2
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum CustomerAddressCountryCode {
+        #[serde(rename = "US")]
+        Us,
+    }
+    impl ::std::convert::From<&Self> for CustomerAddressCountryCode {
+        fn from(value: &CustomerAddressCountryCode) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for CustomerAddressCountryCode {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Us => f.write_str("US"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressCountryCode {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "US" => Ok(Self::Us),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressCountryCode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressCountryCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressCountryCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///`CustomerAddressLine1`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 35
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct CustomerAddressLine1(::std::string::String);
+    impl ::std::ops::Deref for CustomerAddressLine1 {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<CustomerAddressLine1> for ::std::string::String {
+        fn from(value: CustomerAddressLine1) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&CustomerAddressLine1> for CustomerAddressLine1 {
+        fn from(value: &CustomerAddressLine1) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressLine1 {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 35usize {
+                return Err("longer than 35 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressLine1 {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressLine1 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressLine1 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CustomerAddressLine1 {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`CustomerAddressLine2`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 35
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct CustomerAddressLine2(::std::string::String);
+    impl ::std::ops::Deref for CustomerAddressLine2 {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<CustomerAddressLine2> for ::std::string::String {
+        fn from(value: CustomerAddressLine2) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&CustomerAddressLine2> for CustomerAddressLine2 {
+        fn from(value: &CustomerAddressLine2) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressLine2 {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 35usize {
+                return Err("longer than 35 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressLine2 {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressLine2 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressLine2 {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CustomerAddressLine2 {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`CustomerAddressPostCode`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 16
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct CustomerAddressPostCode(::std::string::String);
+    impl ::std::ops::Deref for CustomerAddressPostCode {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<CustomerAddressPostCode> for ::std::string::String {
+        fn from(value: CustomerAddressPostCode) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&CustomerAddressPostCode> for CustomerAddressPostCode {
+        fn from(value: &CustomerAddressPostCode) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressPostCode {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 16usize {
+                return Err("longer than 16 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressPostCode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressPostCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressPostCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CustomerAddressPostCode {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`CustomerAddressState`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 2,
+    ///  "minLength": 2,
+    ///  "pattern": "^[A-Z]{2}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct CustomerAddressState(::std::string::String);
+    impl ::std::ops::Deref for CustomerAddressState {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<CustomerAddressState> for ::std::string::String {
+        fn from(value: CustomerAddressState) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&CustomerAddressState> for CustomerAddressState {
+        fn from(value: &CustomerAddressState) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for CustomerAddressState {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 2usize {
+                return Err("longer than 2 characters".into());
+            }
+            if value.chars().count() < 2usize {
+                return Err("shorter than 2 characters".into());
+            }
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| ::regress::Regex::new("^[A-Z]{2}$").unwrap());
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[A-Z]{2}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for CustomerAddressState {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for CustomerAddressState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for CustomerAddressState {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for CustomerAddressState {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///Merchant-provided display data shown to the payer during checkout. All fields are informational only — stored and returned as-is, with no effect on payment processing, settlement, or validation.
     ///
     /// <details><summary>JSON schema</summary>
@@ -28244,6 +28971,85 @@ pub mod types {
                 })
         }
     }
+    ///`DeleteAccountPolicyXIdempotencyKey`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 128,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct DeleteAccountPolicyXIdempotencyKey(::std::string::String);
+    impl ::std::ops::Deref for DeleteAccountPolicyXIdempotencyKey {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DeleteAccountPolicyXIdempotencyKey> for ::std::string::String {
+        fn from(value: DeleteAccountPolicyXIdempotencyKey) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DeleteAccountPolicyXIdempotencyKey>
+        for DeleteAccountPolicyXIdempotencyKey
+    {
+        fn from(value: &DeleteAccountPolicyXIdempotencyKey) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for DeleteAccountPolicyXIdempotencyKey {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 128usize {
+                return Err("longer than 128 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for DeleteAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for DeleteAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for DeleteAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for DeleteAccountPolicyXIdempotencyKey {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///`DeleteCustomerByIdXIdempotencyKey`
     ///
     /// <details><summary>JSON schema</summary>
@@ -29197,6 +30003,352 @@ pub mod types {
             Default::default()
         }
     }
+    ///`DepositToVaultWithEndUserAccountProjectId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "examples": [
+    ///    "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct DepositToVaultWithEndUserAccountProjectId(::std::string::String);
+    impl ::std::ops::Deref for DepositToVaultWithEndUserAccountProjectId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DepositToVaultWithEndUserAccountProjectId> for ::std::string::String {
+        fn from(value: DepositToVaultWithEndUserAccountProjectId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DepositToVaultWithEndUserAccountProjectId>
+        for DepositToVaultWithEndUserAccountProjectId
+    {
+        fn from(value: &DepositToVaultWithEndUserAccountProjectId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for DepositToVaultWithEndUserAccountProjectId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new(
+                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    )
+                    .unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for DepositToVaultWithEndUserAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for DepositToVaultWithEndUserAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for DepositToVaultWithEndUserAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for DepositToVaultWithEndUserAccountProjectId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`DepositToVaultWithEndUserAccountUserId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct DepositToVaultWithEndUserAccountUserId(::std::string::String);
+    impl ::std::ops::Deref for DepositToVaultWithEndUserAccountUserId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DepositToVaultWithEndUserAccountUserId> for ::std::string::String {
+        fn from(value: DepositToVaultWithEndUserAccountUserId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DepositToVaultWithEndUserAccountUserId>
+        for DepositToVaultWithEndUserAccountUserId
+    {
+        fn from(value: &DepositToVaultWithEndUserAccountUserId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for DepositToVaultWithEndUserAccountUserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for DepositToVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for DepositToVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for DepositToVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for DepositToVaultWithEndUserAccountUserId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`DepositToVaultWithEndUserEvmSmartAccountProjectId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "examples": [
+    ///    "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct DepositToVaultWithEndUserEvmSmartAccountProjectId(::std::string::String);
+    impl ::std::ops::Deref for DepositToVaultWithEndUserEvmSmartAccountProjectId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DepositToVaultWithEndUserEvmSmartAccountProjectId>
+        for ::std::string::String
+    {
+        fn from(value: DepositToVaultWithEndUserEvmSmartAccountProjectId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DepositToVaultWithEndUserEvmSmartAccountProjectId>
+        for DepositToVaultWithEndUserEvmSmartAccountProjectId
+    {
+        fn from(value: &DepositToVaultWithEndUserEvmSmartAccountProjectId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for DepositToVaultWithEndUserEvmSmartAccountProjectId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new(
+                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    )
+                    .unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for DepositToVaultWithEndUserEvmSmartAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for DepositToVaultWithEndUserEvmSmartAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for DepositToVaultWithEndUserEvmSmartAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for DepositToVaultWithEndUserEvmSmartAccountProjectId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`DepositToVaultWithEndUserEvmSmartAccountUserId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct DepositToVaultWithEndUserEvmSmartAccountUserId(::std::string::String);
+    impl ::std::ops::Deref for DepositToVaultWithEndUserEvmSmartAccountUserId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DepositToVaultWithEndUserEvmSmartAccountUserId>
+        for ::std::string::String
+    {
+        fn from(value: DepositToVaultWithEndUserEvmSmartAccountUserId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DepositToVaultWithEndUserEvmSmartAccountUserId>
+        for DepositToVaultWithEndUserEvmSmartAccountUserId
+    {
+        fn from(value: &DepositToVaultWithEndUserEvmSmartAccountUserId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for DepositToVaultWithEndUserEvmSmartAccountUserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for DepositToVaultWithEndUserEvmSmartAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for DepositToVaultWithEndUserEvmSmartAccountUserId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for DepositToVaultWithEndUserEvmSmartAccountUserId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for DepositToVaultWithEndUserEvmSmartAccountUserId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///`DepositToVaultWithEvmAccountAddress`
     ///
     /// <details><summary>JSON schema</summary>
@@ -29295,10 +30447,6 @@ pub mod types {
     ///        }
     ///      ],
     ///      "type": "object",
-    ///      "required": [
-    ///        "amount",
-    ///        "vaultId"
-    ///      ],
     ///      "properties": {
     ///        "maxSlippageBps": {
     ///          "$ref": "#/components/schemas/VaultDepositMaxSlippageBps"
@@ -29311,7 +30459,8 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct DepositToVaultWithEvmAccountRequest {
-        pub amount: VaultDepositAmount,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultDepositAmount>,
         #[serde(
             rename = "maxSlippageBps",
             default,
@@ -29320,14 +30469,28 @@ pub mod types {
         pub max_slippage_bps: ::std::option::Option<VaultDepositMaxSlippageBps>,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub receiver: ::std::option::Option<VaultDepositReceiver>,
-        #[serde(rename = "vaultId")]
-        pub vault_id: VaultId,
+        #[serde(
+            rename = "vaultId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub vault_id: ::std::option::Option<VaultId>,
     }
     impl ::std::convert::From<&DepositToVaultWithEvmAccountRequest>
         for DepositToVaultWithEvmAccountRequest
     {
         fn from(value: &DepositToVaultWithEvmAccountRequest) -> Self {
             value.clone()
+        }
+    }
+    impl ::std::default::Default for DepositToVaultWithEvmAccountRequest {
+        fn default() -> Self {
+            Self {
+                amount: Default::default(),
+                max_slippage_bps: Default::default(),
+                receiver: Default::default(),
+                vault_id: Default::default(),
+            }
         }
     }
     impl DepositToVaultWithEvmAccountRequest {
@@ -29517,10 +30680,6 @@ pub mod types {
     ///        }
     ///      ],
     ///      "type": "object",
-    ///      "required": [
-    ///        "amount",
-    ///        "vaultId"
-    ///      ],
     ///      "properties": {
     ///        "paymasterContext": {
     ///          "$ref": "#/components/schemas/PaymasterContext"
@@ -29539,7 +30698,8 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct DepositToVaultWithEvmSmartAccountRequest {
-        pub amount: VaultDepositAmount,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultDepositAmount>,
         #[serde(
             rename = "paymasterContext",
             default,
@@ -29560,14 +30720,30 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub use_cdp_paymaster: ::std::option::Option<VaultDepositUseCdpPaymaster>,
-        #[serde(rename = "vaultId")]
-        pub vault_id: VaultId,
+        #[serde(
+            rename = "vaultId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub vault_id: ::std::option::Option<VaultId>,
     }
     impl ::std::convert::From<&DepositToVaultWithEvmSmartAccountRequest>
         for DepositToVaultWithEvmSmartAccountRequest
     {
         fn from(value: &DepositToVaultWithEvmSmartAccountRequest) -> Self {
             value.clone()
+        }
+    }
+    impl ::std::default::Default for DepositToVaultWithEvmSmartAccountRequest {
+        fn default() -> Self {
+            Self {
+                amount: Default::default(),
+                paymaster_context: Default::default(),
+                paymaster_url: Default::default(),
+                receiver: Default::default(),
+                use_cdp_paymaster: Default::default(),
+                vault_id: Default::default(),
+            }
         }
     }
     impl DepositToVaultWithEvmSmartAccountRequest {
@@ -29717,6 +30893,7 @@ pub mod types {
     ///  "description": "Originator information for a deposit travel rule submission.",
     ///  "examples": [
     ///    {
+    ///      "accountNumber": "123456789",
     ///      "address": {
     ///        "city": "San Francisco",
     ///        "countryCode": "US",
@@ -29729,18 +30906,28 @@ pub mod types {
     ///        "month": "08",
     ///        "year": "1990"
     ///      },
-    ///      "financialInstitution": "PayPal, Inc.",
-    ///      "name": "John Doe",
-    ///      "personalId": "123-45-6789",
-    ///      "virtualAssetServiceProvider": {
-    ///        "identifier": "5493001KJTIIGC8Y1R17",
+    ///      "financialServiceProvider": {
+    ///        "identifier": {
+    ///          "type": "registry_id",
+    ///          "value": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+    ///        },
     ///        "name": "Fidelity Digital Asset Services, LLC"
     ///      },
+    ///      "name": "John Doe",
+    ///      "personalId": "123-45-6789",
     ///      "walletType": "custodial"
     ///    }
     ///  ],
     ///  "type": "object",
     ///  "properties": {
+    ///    "accountNumber": {
+    ///      "description": "The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.",
+    ///      "examples": [
+    ///        "123456789"
+    ///      ],
+    ///      "type": "string",
+    ///      "x-audience": "public"
+    ///    },
     ///    "address": {
     ///      "$ref": "#/components/schemas/PhysicalAddress"
     ///    },
@@ -29753,11 +30940,30 @@ pub mod types {
     ///      ]
     ///    },
     ///    "financialInstitution": {
-    ///      "description": "Name of the financial institution.",
+    ///      "description": "Name of the financial institution.\n\n> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted\n> for backward compatibility; no removal date has been announced. Replacement:\n> `financialServiceProvider.name` with `identifier.type: registry_id`. Do not\n> send both fields for the same party.",
+    ///      "deprecated": true,
     ///      "examples": [
     ///        "PayPal, Inc."
     ///      ],
     ///      "type": "string"
+    ///    },
+    ///    "financialServiceProvider": {
+    ///      "description": "Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions.",
+    ///      "examples": [
+    ///        {
+    ///          "identifier": {
+    ///            "type": "registry_id",
+    ///            "value": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+    ///          },
+    ///          "name": "Fidelity Digital Asset Services, LLC"
+    ///        }
+    ///      ],
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/FinancialServiceProvider"
+    ///        }
+    ///      ],
+    ///      "x-audience": "public"
     ///    },
     ///    "name": {
     ///      "description": "Full name of the originator.",
@@ -29797,6 +31003,13 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct DepositTravelRuleOriginator {
+        ///The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+        #[serde(
+            rename = "accountNumber",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub account_number: ::std::option::Option<::std::string::String>,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub address: ::std::option::Option<PhysicalAddress>,
         ///Date of birth of the originator.
@@ -29806,13 +31019,25 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub date_of_birth: ::std::option::Option<DateOfBirth>,
-        ///Name of the financial institution.
+        /**Name of the financial institution.
+
+        > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+        > for backward compatibility; no removal date has been announced. Replacement:
+        > `financialServiceProvider.name` with `identifier.type: registry_id`. Do not
+        > send both fields for the same party.*/
         #[serde(
             rename = "financialInstitution",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub financial_institution: ::std::option::Option<::std::string::String>,
+        ///Structured financial service provider for the originator. `identifier.type` must be `registry_id`; `lei` is not accepted on deposit submissions.
+        #[serde(
+            rename = "financialServiceProvider",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub financial_service_provider: ::std::option::Option<FinancialServiceProvider>,
         ///Full name of the originator.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub name: ::std::option::Option<::std::string::String>,
@@ -29845,9 +31070,11 @@ pub mod types {
     impl ::std::default::Default for DepositTravelRuleOriginator {
         fn default() -> Self {
             Self {
+                account_number: Default::default(),
                 address: Default::default(),
                 date_of_birth: Default::default(),
                 financial_institution: Default::default(),
+                financial_service_provider: Default::default(),
                 name: Default::default(),
                 personal_id: Default::default(),
                 virtual_asset_service_provider: Default::default(),
@@ -29961,6 +31188,7 @@ pub mod types {
     ///      "isIntermediary": true,
     ///      "isSelf": false,
     ///      "originator": {
+    ///        "accountNumber": "123456789",
     ///        "address": {
     ///          "city": "San Francisco",
     ///          "countryCode": "US",
@@ -29973,13 +31201,15 @@ pub mod types {
     ///          "month": "08",
     ///          "year": "1990"
     ///        },
-    ///        "financialInstitution": "PayPal, Inc.",
-    ///        "name": "John Doe",
-    ///        "personalId": "123-45-6789",
-    ///        "virtualAssetServiceProvider": {
-    ///          "identifier": "5493001KJTIIGC8Y1R17",
+    ///        "financialServiceProvider": {
+    ///          "identifier": {
+    ///            "type": "registry_id",
+    ///            "value": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+    ///          },
     ///          "name": "Fidelity Digital Asset Services, LLC"
     ///        },
+    ///        "name": "John Doe",
+    ///        "personalId": "123-45-6789",
     ///        "walletType": "custodial"
     ///      }
     ///    }
@@ -30148,13 +31378,23 @@ pub mod types {
             Default::default()
         }
     }
-    ///Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.
+    /**Information about the Virtual Asset Service Provider (VASP) for a deposit
+    travel rule submission.
+
+    > **Deprecation Notice:** Superseded by
+    > `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward
+    > compatibility; no removal date has been announced. The deposit originator
+    > accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The
+    > legacy `identifier` string is passed through unchanged and is not a substitute
+    > for a registry ID. Do not send this field and `financialServiceProvider` for the
+    > same party.*/
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "Information about the Virtual Asset Service Provider (VASP) for a deposit travel rule submission.",
+    ///  "description": "Information about the Virtual Asset Service Provider (VASP) for a deposit\ntravel rule submission.\n\n> **Deprecation Notice:** Superseded by\n> `DepositTravelRuleOriginator.financialServiceProvider`. Accepted for backward\n> compatibility; no removal date has been announced. The deposit originator\n> accepts `identifier.type: registry_id` only, as a UUID; `lei` is rejected. The\n> legacy `identifier` string is passed through unchanged and is not a substitute\n> for a registry ID. Do not send this field and `financialServiceProvider` for the\n> same party.",
+    ///  "deprecated": true,
     ///  "examples": [
     ///    {
     ///      "identifier": "5493001KJTIIGC8Y1R17",
@@ -30164,7 +31404,7 @@ pub mod types {
     ///  "type": "object",
     ///  "properties": {
     ///    "identifier": {
-    ///      "description": "The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).",
+    ///      "description": "Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.",
     ///      "examples": [
     ///        "5493001KJTIIGC8Y1R17"
     ///      ],
@@ -30183,7 +31423,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct DepositTravelRuleVasp {
-        ///The Legal Entity Identifier (LEI) of the Virtual Asset Service Provider (VASP).
+        ///Identifier of the Virtual Asset Service Provider (VASP), passed through as provided.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub identifier: ::std::option::Option<::std::string::String>,
         ///The name of the Virtual Asset Service Provider (VASP).
@@ -30283,6 +31523,66 @@ pub mod types {
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+    /**The destination tag of the onchain address. Destination tags are used by certain networks
+    (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
+    The tag ensures funds are credited to the correct account within the shared address.
+
+    Examples by network:
+    - XRP/Ripple: Numeric values like "1234567890" or "123456"
+    - Stellar (XLM): Memos which can be text, ID, or hash format
+
+    Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+    */
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The destination tag of the onchain address. Destination tags are used by certain networks\n(primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.\nThe tag ensures funds are credited to the correct account within the shared address.\n\nExamples by network:\n- XRP/Ripple: Numeric values like \"1234567890\" or \"123456\"\n- Stellar (XLM): Memos which can be text, ID, or hash format\n\nNote: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.\n",
+    ///  "examples": [
+    ///    "1234567890"
+    ///  ],
+    ///  "type": "string"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize, ::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd,
+    )]
+    #[serde(transparent)]
+    pub struct DestinationTag(pub ::std::string::String);
+    impl ::std::ops::Deref for DestinationTag {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<DestinationTag> for ::std::string::String {
+        fn from(value: DestinationTag) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&DestinationTag> for DestinationTag {
+        fn from(value: &DestinationTag) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::convert::From<::std::string::String> for DestinationTag {
+        fn from(value: ::std::string::String) -> Self {
+            Self(value)
+        }
+    }
+    impl ::std::str::FromStr for DestinationTag {
+        type Err = ::std::convert::Infallible;
+        fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::fmt::Display for DestinationTag {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            self.0.fmt(f)
         }
     }
     ///Information about an end user who authenticates using a JWT issued by the developer.
@@ -33764,6 +35064,166 @@ pub mod types {
             Default::default()
         }
     }
+    ///`EoaVaultDepositRequest`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/VaultDepositRequest"
+    ///    },
+    ///    {
+    ///      "description": "A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an end user's EVM account (EOA). The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.",
+    ///      "examples": [
+    ///        {
+    ///          "amount": "25.50",
+    ///          "vaultId": "vault_019f5f10-096a-7a23-86df-f479650d813f",
+    ///          "walletSecretId": "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///        }
+    ///      ],
+    ///      "type": "object",
+    ///      "properties": {
+    ///        "maxSlippageBps": {
+    ///          "$ref": "#/components/schemas/VaultDepositMaxSlippageBps"
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct EoaVaultDepositRequest {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultDepositAmount>,
+        #[serde(
+            rename = "maxSlippageBps",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub max_slippage_bps: ::std::option::Option<VaultDepositMaxSlippageBps>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub receiver: ::std::option::Option<VaultDepositReceiver>,
+        #[serde(
+            rename = "vaultId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub vault_id: ::std::option::Option<VaultId>,
+        ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+        #[serde(
+            rename = "walletSecretId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub wallet_secret_id: ::std::option::Option<EoaVaultDepositRequestWalletSecretId>,
+    }
+    impl ::std::convert::From<&EoaVaultDepositRequest> for EoaVaultDepositRequest {
+        fn from(value: &EoaVaultDepositRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for EoaVaultDepositRequest {
+        fn default() -> Self {
+            Self {
+                amount: Default::default(),
+                max_slippage_bps: Default::default(),
+                receiver: Default::default(),
+                vault_id: Default::default(),
+                wallet_secret_id: Default::default(),
+            }
+        }
+    }
+    impl EoaVaultDepositRequest {
+        pub fn builder() -> builder::EoaVaultDepositRequest {
+            Default::default()
+        }
+    }
+    ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///  "examples": [
+    ///    "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct EoaVaultDepositRequestWalletSecretId(::std::string::String);
+    impl ::std::ops::Deref for EoaVaultDepositRequestWalletSecretId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<EoaVaultDepositRequestWalletSecretId> for ::std::string::String {
+        fn from(value: EoaVaultDepositRequestWalletSecretId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&EoaVaultDepositRequestWalletSecretId>
+        for EoaVaultDepositRequestWalletSecretId
+    {
+        fn from(value: &EoaVaultDepositRequestWalletSecretId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for EoaVaultDepositRequestWalletSecretId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for EoaVaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for EoaVaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for EoaVaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for EoaVaultDepositRequestWalletSecretId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///The result of a vault deposit from an EOA after broadcast.
     ///
     /// <details><summary>JSON schema</summary>
@@ -34042,6 +35502,40 @@ pub mod types {
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+    ///`EoaVaultWithdrawRequest`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "$ref": "#/components/schemas/VaultWithdrawRequest"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(transparent)]
+    pub struct EoaVaultWithdrawRequest(pub VaultWithdrawRequest);
+    impl ::std::ops::Deref for EoaVaultWithdrawRequest {
+        type Target = VaultWithdrawRequest;
+        fn deref(&self) -> &VaultWithdrawRequest {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<EoaVaultWithdrawRequest> for VaultWithdrawRequest {
+        fn from(value: EoaVaultWithdrawRequest) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&EoaVaultWithdrawRequest> for EoaVaultWithdrawRequest {
+        fn from(value: &EoaVaultWithdrawRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::convert::From<VaultWithdrawRequest> for EoaVaultWithdrawRequest {
+        fn from(value: VaultWithdrawRequest) -> Self {
+            Self(value)
         }
     }
     ///The result of a vault withdrawal from an EOA after broadcast.
@@ -34813,7 +36307,8 @@ pub mod types {
     ///    "mandate_expired",
     ///    "mandate_canceled",
     ///    "mandate_revoked",
-    ///    "mandate_invalid_status"
+    ///    "mandate_invalid_status",
+    ///    "policy_not_applicable"
     ///  ],
     ///  "x-error-instructions": {
     ///    "account_not_ready": "This error occurs when an operation is attempted on an account that is still being provisioned.\n\n**Steps to resolve:**\n1. Wait a few moments and retry the request\n2. If the error persists, the account may still be completing setup — retry with exponential backoff",
@@ -34893,6 +36388,8 @@ pub mod types {
     ///    "payment_session_already_canceled": "This error occurs when an action is attempted on a payment session that has already been canceled.\n\n**Steps to resolve:**\n1. Create a new payment session to proceed with the payment flow",
     ///    "phone_number_verification_expired": "This error occurs when the user's phone number verification has expired. Use of guest Onramp requires the user's\nphone number to be verified every 60 days.\n\n**Steps to resolve:**\n1. Re-verify the user's phone number via OTP.\n2. Retry the request with the phoneNumberVerifiedAt field set to new verification timestamp.",
     ///    "policy_in_use": "This error occurs when trying to delete a Policy that is currently in use by at least one project or account.\n\n**Steps to resolve:**\n1. Update project or accounts to remove references to the Policy in question.\n2. Retry your delete request.",
+    ///    "policy_not_applicable": "This error occurs when a policy cannot be applied to the requested resource. For example, applying a policy to an account fails when the policy does not exist, belongs to another Entity, does not have scope `account`, or has no custodial rules.\n\n**Steps to resolve:**\n1. Read `errorMessage` to see which requirement failed.\n2. Fix the policy or choose a resource that supports it, then retry.",
+    ///    "policy_violation": "This error occurs when the request violates at least one configured policy. The rejected request is final. Don't resend a rejected request unchanged as it will fail again.\n\n**Steps to resolve:**\n1. Review the policies that apply to the account or project.\n2. Update the policy or the request, then submit a new request with a new idempotency key.",
     ///    "rate_limit_exceeded": "This error occurs when you've exceeded the API rate limits.\n\n**Steps to resolve:**\n1. Implement exponential backoff\n2. Cache responses where possible\n3. Wait for rate limit window to reset\n\n**Best practices:**\n```typescript lines wrap\nasync function withRetry(fn: () => Promise<any>) {\n  let delay = 1000;\n  while (true) {\n    try {\n      return await fn();\n    } catch (e) {\n      if (e.errorType === \"rate_limit_exceeded\") {\n        await sleep(delay);\n        delay *= 2;\n        continue;\n      }\n      throw e;\n    }\n  }\n}\n```",
     ///    "recipient_allowlist_pending": "This error occurs when the user is not allowed to receive funds at this address, because changes to their coinbase account allowlist are pending.\n**Steps to resolve:**\n1. Wait approximately 2 days for updates to take effect.",
     ///    "recipient_allowlist_violation": "This error occurs when the user is not allowed to receive funds at this address, according to their coinbase account allowlist.\n**Steps to resolve:**\n1. Either disable the allowlist or add the wallet address at https://www.coinbase.com/settings/allowlist\n2. Wait approximately 2 days for updates to take effect.",
@@ -35146,6 +36643,8 @@ pub mod types {
         MandateRevoked,
         #[serde(rename = "mandate_invalid_status")]
         MandateInvalidStatus,
+        #[serde(rename = "policy_not_applicable")]
+        PolicyNotApplicable,
     }
     impl ::std::convert::From<&Self> for ErrorType {
         fn from(value: &ErrorType) -> Self {
@@ -35276,6 +36775,7 @@ pub mod types {
                 Self::MandateCanceled => f.write_str("mandate_canceled"),
                 Self::MandateRevoked => f.write_str("mandate_revoked"),
                 Self::MandateInvalidStatus => f.write_str("mandate_invalid_status"),
+                Self::PolicyNotApplicable => f.write_str("policy_not_applicable"),
             }
         }
     }
@@ -35392,6 +36892,7 @@ pub mod types {
                 "mandate_canceled" => Ok(Self::MandateCanceled),
                 "mandate_revoked" => Ok(Self::MandateRevoked),
                 "mandate_invalid_status" => Ok(Self::MandateInvalidStatus),
+                "policy_not_applicable" => Ok(Self::PolicyNotApplicable),
                 _ => Err("invalid value".into()),
             }
         }
@@ -36396,6 +37897,9 @@ pub mod types {
     ///    "payments.transfers.expired",
     ///    "payments.transfers.travel_rule_incomplete",
     ///    "payments.transfers.travel_rule_completed",
+    ///    "payments.deposit_destinations.initiated",
+    ///    "payments.deposit_destinations.activated",
+    ///    "payments.deposit_destinations.deactivated",
     ///    "onramp.transaction.created",
     ///    "onramp.transaction.updated",
     ///    "onramp.transaction.success",
@@ -36500,6 +38004,12 @@ pub mod types {
         PaymentsTransfersTravelRuleIncomplete,
         #[serde(rename = "payments.transfers.travel_rule_completed")]
         PaymentsTransfersTravelRuleCompleted,
+        #[serde(rename = "payments.deposit_destinations.initiated")]
+        PaymentsDepositDestinationsInitiated,
+        #[serde(rename = "payments.deposit_destinations.activated")]
+        PaymentsDepositDestinationsActivated,
+        #[serde(rename = "payments.deposit_destinations.deactivated")]
+        PaymentsDepositDestinationsDeactivated,
         #[serde(rename = "onramp.transaction.created")]
         OnrampTransactionCreated,
         #[serde(rename = "onramp.transaction.updated")]
@@ -36620,6 +38130,15 @@ pub mod types {
                 }
                 Self::PaymentsTransfersTravelRuleCompleted => {
                     f.write_str("payments.transfers.travel_rule_completed")
+                }
+                Self::PaymentsDepositDestinationsInitiated => {
+                    f.write_str("payments.deposit_destinations.initiated")
+                }
+                Self::PaymentsDepositDestinationsActivated => {
+                    f.write_str("payments.deposit_destinations.activated")
+                }
+                Self::PaymentsDepositDestinationsDeactivated => {
+                    f.write_str("payments.deposit_destinations.deactivated")
                 }
                 Self::OnrampTransactionCreated => f.write_str("onramp.transaction.created"),
                 Self::OnrampTransactionUpdated => f.write_str("onramp.transaction.updated"),
@@ -36742,6 +38261,15 @@ pub mod types {
                 }
                 "payments.transfers.travel_rule_completed" => {
                     Ok(Self::PaymentsTransfersTravelRuleCompleted)
+                }
+                "payments.deposit_destinations.initiated" => {
+                    Ok(Self::PaymentsDepositDestinationsInitiated)
+                }
+                "payments.deposit_destinations.activated" => {
+                    Ok(Self::PaymentsDepositDestinationsActivated)
+                }
+                "payments.deposit_destinations.deactivated" => {
+                    Ok(Self::PaymentsDepositDestinationsDeactivated)
                 }
                 "onramp.transaction.created" => Ok(Self::OnrampTransactionCreated),
                 "onramp.transaction.updated" => Ok(Self::OnrampTransactionUpdated),
@@ -43222,14 +44750,14 @@ pub mod types {
                 })
         }
     }
-    ///The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.
+    ///The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
     ///  "title": "Fedwire Deposit Source",
-    ///  "description": "The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination.",
+    ///  "description": "The originating Fedwire deposit details for the transfer source. Present when funds were deposited via Fedwire into a deposit destination. Sender details (`omad`, `accountNumber`, `originatorName`, and `originatorToBeneficiary`) are not captured for entity-owned Fedwire deposits: the first three are returned empty and `originatorToBeneficiary` may be absent. Match those deposits by deposit destination and reference code rather than by sender.",
     ///  "examples": [
     ///    {
     ///      "accountNumber": "89770098",
@@ -43251,7 +44779,7 @@ pub mod types {
     ///  ],
     ///  "properties": {
     ///    "accountNumber": {
-    ///      "description": "The originator's bank account number. Masked on webhook payloads.",
+    ///      "description": "The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.",
     ///      "examples": [
     ///        "89770098"
     ///      ],
@@ -43271,7 +44799,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "omad": {
-    ///      "description": "The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.",
+    ///      "description": "The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.",
     ///      "examples": [
     ///        "20240101MMQFMP2P000001"
     ///      ],
@@ -43279,7 +44807,7 @@ pub mod types {
     ///      "maxLength": 22
     ///    },
     ///    "originatorName": {
-    ///      "description": "The name of the originator. Masked on webhook payloads.",
+    ///      "description": "The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.",
     ///      "examples": [
     ///        "Acme Corp"
     ///      ],
@@ -43287,7 +44815,7 @@ pub mod types {
     ///      "maxLength": 35
     ///    },
     ///    "originatorToBeneficiary": {
-    ///      "description": "The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.",
+    ///      "description": "The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.",
     ///      "examples": [
     ///        [
     ///          "Invoice 1234",
@@ -43308,17 +44836,17 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct FedwireDepositSource {
-        ///The originator's bank account number. Masked on webhook payloads.
+        ///The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
         #[serde(rename = "accountNumber")]
         pub account_number: FedwireDepositSourceAccountNumber,
         ///The fiat currency of the Fedwire deposit (e.g., `usd`).
         pub currency: Asset,
-        ///The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.
+        ///The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.
         pub omad: FedwireDepositSourceOmad,
-        ///The name of the originator. Masked on webhook payloads.
+        ///The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
         #[serde(rename = "originatorName")]
         pub originator_name: FedwireDepositSourceOriginatorName,
-        ///The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.
+        ///The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.
         #[serde(
             rename = "originatorToBeneficiary",
             default,
@@ -43337,13 +44865,13 @@ pub mod types {
             Default::default()
         }
     }
-    ///The originator's bank account number. Masked on webhook payloads.
+    ///The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The originator's bank account number. Masked on webhook payloads.",
+    ///  "description": "The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.",
     ///  "examples": [
     ///    "89770098"
     ///  ],
@@ -43420,13 +44948,13 @@ pub mod types {
                 })
         }
     }
-    ///The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.
+    ///The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.",
+    ///  "description": "The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.",
     ///  "examples": [
     ///    "20240101MMQFMP2P000001"
     ///  ],
@@ -43497,13 +45025,13 @@ pub mod types {
                 })
         }
     }
-    ///The name of the originator. Masked on webhook payloads.
+    ///The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The name of the originator. Masked on webhook payloads.",
+    ///  "description": "The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.",
     ///  "examples": [
     ///    "Acme Corp"
     ///  ],
@@ -43957,7 +45485,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct FedwirePaymentMethod {
-        ///Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+        ///Whether the payment method is active and can be used in transfers.
         pub active: bool,
         ///The timestamp when the payment method was created.
         #[serde(rename = "createdAt")]
@@ -44339,6 +45867,224 @@ pub mod types {
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for FiatDepositDestinationType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///A financial service provider associated with a travel rule party: the institution that holds the party's account and moves funds on their behalf. Use this instead of the deprecated `financialInstitution` and `virtualAssetServiceProvider` inputs.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "A financial service provider associated with a travel rule party: the institution that holds the party's account and moves funds on their behalf. Use this instead of the deprecated `financialInstitution` and `virtualAssetServiceProvider` inputs.",
+    ///  "examples": [
+    ///    {
+    ///      "address": {
+    ///        "city": "San Francisco",
+    ///        "countryCode": "US",
+    ///        "line1": "123 Market St",
+    ///        "line2": "Suite 400",
+    ///        "postCode": "94105",
+    ///        "state": "California"
+    ///      },
+    ///      "identifier": {
+    ///        "type": "lei",
+    ///        "value": "5493001KJTIIGC8Y1R17"
+    ///      },
+    ///      "name": "Fidelity Digital Asset Services, LLC"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "properties": {
+    ///    "address": {
+    ///      "$ref": "#/components/schemas/PhysicalAddress"
+    ///    },
+    ///    "identifier": {
+    ///      "$ref": "#/components/schemas/FinancialServiceProviderIdentifier"
+    ///    },
+    ///    "name": {
+    ///      "description": "Display name of the financial service provider.",
+    ///      "examples": [
+    ///        "Fidelity Digital Asset Services, LLC"
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct FinancialServiceProvider {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub address: ::std::option::Option<PhysicalAddress>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub identifier: ::std::option::Option<FinancialServiceProviderIdentifier>,
+        ///Display name of the financial service provider.
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub name: ::std::option::Option<::std::string::String>,
+    }
+    impl ::std::convert::From<&FinancialServiceProvider> for FinancialServiceProvider {
+        fn from(value: &FinancialServiceProvider) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for FinancialServiceProvider {
+        fn default() -> Self {
+            Self {
+                address: Default::default(),
+                identifier: Default::default(),
+                name: Default::default(),
+            }
+        }
+    }
+    impl FinancialServiceProvider {
+        pub fn builder() -> builder::FinancialServiceProvider {
+            Default::default()
+        }
+    }
+    ///Identifier for a financial service provider. The scheme in `type` determines how `value` is interpreted and validated.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Identifier for a financial service provider. The scheme in `type` determines how `value` is interpreted and validated.",
+    ///  "examples": [
+    ///    {
+    ///      "type": "lei",
+    ///      "value": "5493001KJTIIGC8Y1R17"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "type",
+    ///    "value"
+    ///  ],
+    ///  "properties": {
+    ///    "type": {
+    ///      "description": "The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.",
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "registry_id",
+    ///        "lei"
+    ///      ],
+    ///      "x-enum-descriptions": [
+    ///        "Registry ID of a registered counterparty VASP. `value` must be a UUID.",
+    ///        "ISO 17442 Legal Entity Identifier (LEI) of an institution that is not a registered VASP. `value` must be 20 characters: 18 uppercase letters or digits followed by 2 check digits."
+    ///      ]
+    ///    },
+    ///    "value": {
+    ///      "description": "The identifier value, in the scheme declared by `type`: a UUID for `registry_id`, or a 20-character ISO 17442 LEI for `lei`.",
+    ///      "examples": [
+    ///        "5493001KJTIIGC8Y1R17"
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct FinancialServiceProviderIdentifier {
+        ///The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.
+        #[serde(rename = "type")]
+        pub type_: FinancialServiceProviderIdentifierType,
+        ///The identifier value, in the scheme declared by `type`: a UUID for `registry_id`, or a 20-character ISO 17442 LEI for `lei`.
+        pub value: ::std::string::String,
+    }
+    impl ::std::convert::From<&FinancialServiceProviderIdentifier>
+        for FinancialServiceProviderIdentifier
+    {
+        fn from(value: &FinancialServiceProviderIdentifier) -> Self {
+            value.clone()
+        }
+    }
+    impl FinancialServiceProviderIdentifier {
+        pub fn builder() -> builder::FinancialServiceProviderIdentifier {
+            Default::default()
+        }
+    }
+    ///The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The identifier scheme used by `value`. Accepted schemes depend on the party; see the `financialServiceProvider` property on each party.",
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "registry_id",
+    ///    "lei"
+    ///  ],
+    ///  "x-enum-descriptions": [
+    ///    "Registry ID of a registered counterparty VASP. `value` must be a UUID.",
+    ///    "ISO 17442 Legal Entity Identifier (LEI) of an institution that is not a registered VASP. `value` must be 20 characters: 18 uppercase letters or digits followed by 2 check digits."
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum FinancialServiceProviderIdentifierType {
+        #[serde(rename = "registry_id")]
+        RegistryId,
+        #[serde(rename = "lei")]
+        Lei,
+    }
+    impl ::std::convert::From<&Self> for FinancialServiceProviderIdentifierType {
+        fn from(value: &FinancialServiceProviderIdentifierType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for FinancialServiceProviderIdentifierType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::RegistryId => f.write_str("registry_id"),
+                Self::Lei => f.write_str("lei"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for FinancialServiceProviderIdentifierType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "registry_id" => Ok(Self::RegistryId),
+                "lei" => Ok(Self::Lei),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for FinancialServiceProviderIdentifierType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for FinancialServiceProviderIdentifierType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for FinancialServiceProviderIdentifierType {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
@@ -47983,9 +49729,6 @@ pub mod types {
     ///            },
     ///            {
     ///              "type": "object",
-    ///              "required": [
-    ///                "expectedDurationSeconds"
-    ///              ],
     ///              "properties": {
     ///                "status": {
     ///                  "type": "string",
@@ -48049,9 +49792,6 @@ pub mod types {
     ///    },
     ///    {
     ///      "type": "object",
-    ///      "required": [
-    ///        "expectedDurationSeconds"
-    ///      ],
     ///      "properties": {
     ///        "status": {
     ///          "type": "string",
@@ -48068,8 +49808,12 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct HealthMaintenanceScheduledEventData {
         ///The expected duration of the maintenance window, in seconds.
-        #[serde(rename = "expectedDurationSeconds")]
-        pub expected_duration_seconds: u64,
+        #[serde(
+            rename = "expectedDurationSeconds",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub expected_duration_seconds: ::std::option::Option<u64>,
         ///A human-readable description of the maintenance window.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub message: ::std::option::Option<::std::string::String>,
@@ -48283,9 +50027,6 @@ pub mod types {
     ///            },
     ///            {
     ///              "type": "object",
-    ///              "required": [
-    ///                "expectedDurationSeconds"
-    ///              ],
     ///              "properties": {
     ///                "status": {
     ///                  "type": "string",
@@ -48349,9 +50090,6 @@ pub mod types {
     ///    },
     ///    {
     ///      "type": "object",
-    ///      "required": [
-    ///        "expectedDurationSeconds"
-    ///      ],
     ///      "properties": {
     ///        "status": {
     ///          "type": "string",
@@ -48368,8 +50106,12 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct HealthMaintenanceStartedEventData {
         ///The expected duration of the maintenance window, in seconds.
-        #[serde(rename = "expectedDurationSeconds")]
-        pub expected_duration_seconds: u64,
+        #[serde(
+            rename = "expectedDurationSeconds",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub expected_duration_seconds: ::std::option::Option<u64>,
         ///A human-readable description of the maintenance window.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub message: ::std::option::Option<::std::string::String>,
@@ -50779,29 +52521,10 @@ pub mod types {
     ///  "type": "object",
     ///  "properties": {
     ///    "address": {
-    ///      "description": "Primary residential address. Only US addresses are currently\nsupported. Non-US `countryCode` values are rejected with a 400.\n",
+    ///      "description": "Primary residential address. Only US addresses are currently\nsupported. Non-US `countryCode` values are rejected with a 400.\n`line1` and `line2` are each at most 35 characters, `city` at\nmost 40, and `postCode` at most 16. Abbreviate a long street\nas described on `CustomerAddress`.\n",
     ///      "allOf": [
     ///        {
-    ///          "$ref": "#/components/schemas/PhysicalAddress"
-    ///        },
-    ///        {
-    ///          "type": "object",
-    ///          "properties": {
-    ///            "countryCode": {
-    ///              "description": "ISO 3166-1 alpha-2 country code. Only US addresses\nare currently supported.\n",
-    ///              "enum": [
-    ///                "US"
-    ///              ]
-    ///            },
-    ///            "state": {
-    ///              "description": "Two-letter US state or territory code (`CA`, `DC`, `PR`),\nwithout a country prefix.\n",
-    ///              "examples": [
-    ///                "CA"
-    ///              ],
-    ///              "type": "string",
-    ///              "pattern": "^[A-Z]{2}$"
-    ///            }
-    ///          }
+    ///          "$ref": "#/components/schemas/CustomerAddress"
     ///        }
     ///      ]
     ///    },
@@ -50871,11 +52594,12 @@ pub mod types {
     ///      ]
     ///    },
     ///    "firstName": {
-    ///      "description": "First name (given name).",
+    ///      "description": "First name (given name). At most 60 characters.",
     ///      "examples": [
     ///        "Jane"
     ///      ],
-    ///      "type": "string"
+    ///      "type": "string",
+    ///      "maxLength": 60
     ///    },
     ///    "fullSsn": {
     ///      "description": "Full Social Security Number (US only).\n",
@@ -50886,11 +52610,12 @@ pub mod types {
     ///      "pattern": "^([0-9]{3}-[0-9]{2}-[0-9]{4}|\\*\\*\\*-\\*\\*-[0-9]{4})$"
     ///    },
     ///    "lastName": {
-    ///      "description": "Last name (family name/surname).",
+    ///      "description": "Last name (family name/surname). At most 60 characters.",
     ///      "examples": [
     ///        "Doe"
     ///      ],
-    ///      "type": "string"
+    ///      "type": "string",
+    ///      "maxLength": 60
     ///    },
     ///    "occupation": {
     ///      "description": "Industry or occupation.\n",
@@ -51025,8 +52750,14 @@ pub mod types {
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     #[serde(deny_unknown_fields)]
     pub struct IndividualInput {
+        /**Primary residential address. Only US addresses are currently
+        supported. Non-US `countryCode` values are rejected with a 400.
+        `line1` and `line2` are each at most 35 characters, `city` at
+        most 40, and `postCode` at most 16. Abbreviate a long street
+        as described on `CustomerAddress`.
+        */
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub address: ::std::option::Option<IndividualInputAddress>,
+        pub address: ::std::option::Option<CustomerAddress>,
         /**ISO 3166-1 alpha-2 country code representing the customer's citizenship.
         */
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -51066,13 +52797,13 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub expected_volume: ::std::option::Option<IndividualInputExpectedVolume>,
-        ///First name (given name).
+        ///First name (given name). At most 60 characters.
         #[serde(
             rename = "firstName",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub first_name: ::std::option::Option<::std::string::String>,
+        pub first_name: ::std::option::Option<IndividualInputFirstName>,
         /**Full Social Security Number (US only).
         */
         #[serde(
@@ -51081,13 +52812,13 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub full_ssn: ::std::option::Option<IndividualInputFullSsn>,
-        ///Last name (family name/surname).
+        ///Last name (family name/surname). At most 60 characters.
         #[serde(
             rename = "lastName",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub last_name: ::std::option::Option<::std::string::String>,
+        pub last_name: ::std::option::Option<IndividualInputLastName>,
         /**Industry or occupation.
         */
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
@@ -51153,240 +52884,6 @@ pub mod types {
     impl IndividualInput {
         pub fn builder() -> builder::IndividualInput {
             Default::default()
-        }
-    }
-    /**Primary residential address. Only US addresses are currently
-    supported. Non-US `countryCode` values are rejected with a 400.
-    */
-    ///
-    /// <details><summary>JSON schema</summary>
-    ///
-    /// ```json
-    ///{
-    ///  "description": "Primary residential address. Only US addresses are currently\nsupported. Non-US `countryCode` values are rejected with a 400.\n",
-    ///  "allOf": [
-    ///    {
-    ///      "$ref": "#/components/schemas/PhysicalAddress"
-    ///    },
-    ///    {
-    ///      "type": "object",
-    ///      "properties": {
-    ///        "countryCode": {
-    ///          "description": "ISO 3166-1 alpha-2 country code. Only US addresses\nare currently supported.\n",
-    ///          "enum": [
-    ///            "US"
-    ///          ]
-    ///        },
-    ///        "state": {
-    ///          "description": "Two-letter US state or territory code (`CA`, `DC`, `PR`),\nwithout a country prefix.\n",
-    ///          "examples": [
-    ///            "CA"
-    ///          ],
-    ///          "type": "string",
-    ///          "pattern": "^[A-Z]{2}$"
-    ///        }
-    ///      }
-    ///    }
-    ///  ]
-    ///}
-    /// ```
-    /// </details>
-    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
-    pub struct IndividualInputAddress {
-        ///City or locality.
-        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub city: ::std::option::Option<::std::string::String>,
-        #[serde(
-            rename = "countryCode",
-            default,
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
-        pub country_code: ::std::option::Option<IndividualInputAddressCountryCode>,
-        ///Primary street address.
-        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub line1: ::std::option::Option<::std::string::String>,
-        ///Secondary address information.
-        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub line2: ::std::option::Option<::std::string::String>,
-        ///Postal or ZIP code.
-        #[serde(
-            rename = "postCode",
-            default,
-            skip_serializing_if = "::std::option::Option::is_none"
-        )]
-        pub post_code: ::std::option::Option<::std::string::String>,
-        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub state: ::std::option::Option<IndividualInputAddressState>,
-    }
-    impl ::std::convert::From<&IndividualInputAddress> for IndividualInputAddress {
-        fn from(value: &IndividualInputAddress) -> Self {
-            value.clone()
-        }
-    }
-    impl ::std::default::Default for IndividualInputAddress {
-        fn default() -> Self {
-            Self {
-                city: Default::default(),
-                country_code: Default::default(),
-                line1: Default::default(),
-                line2: Default::default(),
-                post_code: Default::default(),
-                state: Default::default(),
-            }
-        }
-    }
-    impl IndividualInputAddress {
-        pub fn builder() -> builder::IndividualInputAddress {
-            Default::default()
-        }
-    }
-    ///`IndividualInputAddressCountryCode`
-    ///
-    /// <details><summary>JSON schema</summary>
-    ///
-    /// ```json
-    ///{
-    ///  "type": "string",
-    ///  "enum": [
-    ///    "US"
-    ///  ],
-    ///  "maxLength": 2,
-    ///  "minLength": 2
-    ///}
-    /// ```
-    /// </details>
-    #[derive(
-        ::serde::Deserialize,
-        ::serde::Serialize,
-        Clone,
-        Copy,
-        Debug,
-        Eq,
-        Hash,
-        Ord,
-        PartialEq,
-        PartialOrd,
-    )]
-    pub enum IndividualInputAddressCountryCode {
-        #[serde(rename = "US")]
-        Us,
-    }
-    impl ::std::convert::From<&Self> for IndividualInputAddressCountryCode {
-        fn from(value: &IndividualInputAddressCountryCode) -> Self {
-            value.clone()
-        }
-    }
-    impl ::std::fmt::Display for IndividualInputAddressCountryCode {
-        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-            match *self {
-                Self::Us => f.write_str("US"),
-            }
-        }
-    }
-    impl ::std::str::FromStr for IndividualInputAddressCountryCode {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            match value {
-                "US" => Ok(Self::Us),
-                _ => Err("invalid value".into()),
-            }
-        }
-    }
-    impl ::std::convert::TryFrom<&str> for IndividualInputAddressCountryCode {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<&::std::string::String> for IndividualInputAddressCountryCode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: &::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<::std::string::String> for IndividualInputAddressCountryCode {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    ///`IndividualInputAddressState`
-    ///
-    /// <details><summary>JSON schema</summary>
-    ///
-    /// ```json
-    ///{
-    ///  "type": "string",
-    ///  "pattern": "^[A-Z]{2}$"
-    ///}
-    /// ```
-    /// </details>
-    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
-    #[serde(transparent)]
-    pub struct IndividualInputAddressState(::std::string::String);
-    impl ::std::ops::Deref for IndividualInputAddressState {
-        type Target = ::std::string::String;
-        fn deref(&self) -> &::std::string::String {
-            &self.0
-        }
-    }
-    impl ::std::convert::From<IndividualInputAddressState> for ::std::string::String {
-        fn from(value: IndividualInputAddressState) -> Self {
-            value.0
-        }
-    }
-    impl ::std::convert::From<&IndividualInputAddressState> for IndividualInputAddressState {
-        fn from(value: &IndividualInputAddressState) -> Self {
-            value.clone()
-        }
-    }
-    impl ::std::str::FromStr for IndividualInputAddressState {
-        type Err = self::error::ConversionError;
-        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
-                ::std::sync::LazyLock::new(|| ::regress::Regex::new("^[A-Z]{2}$").unwrap());
-            if PATTERN.find(value).is_none() {
-                return Err("doesn't match pattern \"^[A-Z]{2}$\"".into());
-            }
-            Ok(Self(value.to_string()))
-        }
-    }
-    impl ::std::convert::TryFrom<&str> for IndividualInputAddressState {
-        type Error = self::error::ConversionError;
-        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<&::std::string::String> for IndividualInputAddressState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: &::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl ::std::convert::TryFrom<::std::string::String> for IndividualInputAddressState {
-        type Error = self::error::ConversionError;
-        fn try_from(
-            value: ::std::string::String,
-        ) -> ::std::result::Result<Self, self::error::ConversionError> {
-            value.parse()
-        }
-    }
-    impl<'de> ::serde::Deserialize<'de> for IndividualInputAddressState {
-        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
-        where
-            D: ::serde::Deserializer<'de>,
-        {
-            ::std::string::String::deserialize(deserializer)?
-                .parse()
-                .map_err(|e: self::error::ConversionError| {
-                    <D::Error as ::serde::de::Error>::custom(e.to_string())
-                })
         }
     }
     /**Current employment status.
@@ -51650,6 +53147,83 @@ pub mod types {
             value.parse()
         }
     }
+    ///First name (given name). At most 60 characters.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "First name (given name). At most 60 characters.",
+    ///  "examples": [
+    ///    "Jane"
+    ///  ],
+    ///  "type": "string",
+    ///  "maxLength": 60
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct IndividualInputFirstName(::std::string::String);
+    impl ::std::ops::Deref for IndividualInputFirstName {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<IndividualInputFirstName> for ::std::string::String {
+        fn from(value: IndividualInputFirstName) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&IndividualInputFirstName> for IndividualInputFirstName {
+        fn from(value: &IndividualInputFirstName) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for IndividualInputFirstName {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 60usize {
+                return Err("longer than 60 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for IndividualInputFirstName {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for IndividualInputFirstName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for IndividualInputFirstName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for IndividualInputFirstName {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     /**Full Social Security Number (US only).
     */
     ///
@@ -51727,6 +53301,83 @@ pub mod types {
         }
     }
     impl<'de> ::serde::Deserialize<'de> for IndividualInputFullSsn {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///Last name (family name/surname). At most 60 characters.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Last name (family name/surname). At most 60 characters.",
+    ///  "examples": [
+    ///    "Doe"
+    ///  ],
+    ///  "type": "string",
+    ///  "maxLength": 60
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct IndividualInputLastName(::std::string::String);
+    impl ::std::ops::Deref for IndividualInputLastName {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<IndividualInputLastName> for ::std::string::String {
+        fn from(value: IndividualInputLastName) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&IndividualInputLastName> for IndividualInputLastName {
+        fn from(value: &IndividualInputLastName) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for IndividualInputLastName {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 60usize {
+                return Err("longer than 60 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for IndividualInputLastName {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for IndividualInputLastName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for IndividualInputLastName {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for IndividualInputLastName {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -52505,15 +54156,17 @@ pub mod types {
     ///      "type": "string",
     ///      "enum": [
     ///        "insufficient_funds",
-    ///        "superseded_by_preferred_option"
+    ///        "superseded_by_preferred_option",
+    ///        "option_unavailable"
     ///      ],
     ///      "x-enum-descriptions": [
     ///        "The address does not hold enough of the session asset on a supported source network to cover the session amount.",
-    ///        "The address was superseded because a preferred funding option was selected instead."
+    ///        "The address was superseded because a preferred funding option was selected instead.",
+    ///        "The address holds enough funds on a supported source network, but no quote could be issued for that funding route, for example because the quote rejected the amount. Only the preferred funding route is quoted, so the address is not retried on another funded network. Retrying later, or with a different `network` filter or amount, can succeed."
     ///      ]
     ///    },
     ///    "fundsRequired": {
-    ///      "description": "The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array.",
+    ///      "description": "The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. Absent for every other `code`. For `option_unavailable` the address already holds enough funds. For `superseded_by_preferred_option` another option was preferred.",
     ///      "examples": [
     ///        [
     ///          {
@@ -52552,7 +54205,7 @@ pub mod types {
         pub address: BlockchainAddress,
         ///A machine-readable code indicating why this address has no eligible authorization option. The enum is closed — any value the server returns must be listed below. Adding a new code is a deliberate, coordinated API change; clients receiving an undocumented value should treat it as a server violating the spec.
         pub code: IneligibleWalletAuthorizationAddressCode,
-        ///The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array.
+        ///The funding options for this address, one entry per (network, asset) combination the payer could fund to become eligible. Only present when `code` is `insufficient_funds`, and honors the request's `network` and `asset` filters. May be an empty array. Absent for every other `code`. For `option_unavailable` the address already holds enough funds. For `superseded_by_preferred_option` another option was preferred.
         #[serde(
             rename = "fundsRequired",
             default,
@@ -52587,11 +54240,13 @@ pub mod types {
     ///  "type": "string",
     ///  "enum": [
     ///    "insufficient_funds",
-    ///    "superseded_by_preferred_option"
+    ///    "superseded_by_preferred_option",
+    ///    "option_unavailable"
     ///  ],
     ///  "x-enum-descriptions": [
     ///    "The address does not hold enough of the session asset on a supported source network to cover the session amount.",
-    ///    "The address was superseded because a preferred funding option was selected instead."
+    ///    "The address was superseded because a preferred funding option was selected instead.",
+    ///    "The address holds enough funds on a supported source network, but no quote could be issued for that funding route, for example because the quote rejected the amount. Only the preferred funding route is quoted, so the address is not retried on another funded network. Retrying later, or with a different `network` filter or amount, can succeed."
     ///  ]
     ///}
     /// ```
@@ -52613,6 +54268,8 @@ pub mod types {
         InsufficientFunds,
         #[serde(rename = "superseded_by_preferred_option")]
         SupersededByPreferredOption,
+        #[serde(rename = "option_unavailable")]
+        OptionUnavailable,
     }
     impl ::std::convert::From<&Self> for IneligibleWalletAuthorizationAddressCode {
         fn from(value: &IneligibleWalletAuthorizationAddressCode) -> Self {
@@ -52624,6 +54281,7 @@ pub mod types {
             match *self {
                 Self::InsufficientFunds => f.write_str("insufficient_funds"),
                 Self::SupersededByPreferredOption => f.write_str("superseded_by_preferred_option"),
+                Self::OptionUnavailable => f.write_str("option_unavailable"),
             }
         }
     }
@@ -52633,6 +54291,7 @@ pub mod types {
             match value {
                 "insufficient_funds" => Ok(Self::InsufficientFunds),
                 "superseded_by_preferred_option" => Ok(Self::SupersededByPreferredOption),
+                "option_unavailable" => Ok(Self::OptionUnavailable),
                 _ => Err("invalid value".into()),
             }
         }
@@ -53857,7 +55516,8 @@ pub mod types {
     When `isIntermediary` is `true`, you must provide the `originator` object with the following details:
     - The originator's (i.e. your end customer's) name
     - The originator's address
-    - Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)
+    - The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)
+    - The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise
 
     In certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.
     */
@@ -53866,7 +55526,7 @@ pub mod types {
     ///
     /// ```json
     ///{
-    ///  "description": "Indicates whether **Coinbase is acting as the intermediary Virtual Asset Service Provider (VASP)**, and your organization is acting as an originating VASP on behalf of your own end customer.\n\n**Background:**\n\nThe Travel Rule (FATF Recommendation 16) requires VASPs to collect and share certain information about virtual asset transfers. If your organization is a VASP, and you are acting on behalf of your end customer, you must provide additional Travel Rule data to satisfy compliance requirements.\n\n**Set to `true` when** your organization is itself a VASP acting on behalf of your own end customer (the true originator).\n\n**Set to `false` (or omit) when** your organization is not itself a VASP acting on behalf of an end customer — for example, if the virtual assets involved are your organization's own funds.\n\n**Impact on required fields:**\n\nWhen `isIntermediary` is `true`, you must provide the `originator` object with the following details:\n- The originator's (i.e. your end customer's) name\n- The originator's address\n- Your organization's VASP information (`virtualAssetServiceProvider` object with `identifier`, `name`, and `address`)\n\nIn certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.\n",
+    ///  "description": "Indicates whether **Coinbase is acting as the intermediary Virtual Asset Service Provider (VASP)**, and your organization is acting as an originating VASP on behalf of your own end customer.\n\n**Background:**\n\nThe Travel Rule (FATF Recommendation 16) requires VASPs to collect and share certain information about virtual asset transfers. If your organization is a VASP, and you are acting on behalf of your end customer, you must provide additional Travel Rule data to satisfy compliance requirements.\n\n**Set to `true` when** your organization is itself a VASP acting on behalf of your own end customer (the true originator).\n\n**Set to `false` (or omit) when** your organization is not itself a VASP acting on behalf of an end customer — for example, if the virtual assets involved are your organization's own funds.\n\n**Impact on required fields:**\n\nWhen `isIntermediary` is `true`, you must provide the `originator` object with the following details:\n- The originator's (i.e. your end customer's) name\n- The originator's address\n- The originating institution (`financialServiceProvider` object with `name`, `address`, and `identifier`)\n- The originator's `accountNumber` at that institution when the originator is not directly custodied; omit otherwise\n\nIn certain jurisdictions, `personalId` and `dateOfBirth` must also reflect the **original sender's** identity — not your organization's. These fields will not be auto-populated from any internal KYC data when `isIntermediary` is `true`.\n",
     ///  "examples": [
     ///    true
     ///  ],
@@ -55855,6 +57515,313 @@ pub mod types {
     impl ListLendPositionsResponse {
         pub fn builder() -> builder::ListLendPositionsResponse {
             Default::default()
+        }
+    }
+    ///`ListLendPositionsWithEndUserAccountAddress`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^0x[0-9a-fA-F]{40}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListLendPositionsWithEndUserAccountAddress(::std::string::String);
+    impl ::std::ops::Deref for ListLendPositionsWithEndUserAccountAddress {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListLendPositionsWithEndUserAccountAddress> for ::std::string::String {
+        fn from(value: ListLendPositionsWithEndUserAccountAddress) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&ListLendPositionsWithEndUserAccountAddress>
+        for ListLendPositionsWithEndUserAccountAddress
+    {
+        fn from(value: &ListLendPositionsWithEndUserAccountAddress) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for ListLendPositionsWithEndUserAccountAddress {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^0x[0-9a-fA-F]{40}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^0x[0-9a-fA-F]{40}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListLendPositionsWithEndUserAccountAddress {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for ListLendPositionsWithEndUserAccountAddress
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListLendPositionsWithEndUserAccountAddress {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListLendPositionsWithEndUserAccountAddress {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListLendPositionsWithEndUserAccountProjectId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "examples": [
+    ///    "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListLendPositionsWithEndUserAccountProjectId(::std::string::String);
+    impl ::std::ops::Deref for ListLendPositionsWithEndUserAccountProjectId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListLendPositionsWithEndUserAccountProjectId> for ::std::string::String {
+        fn from(value: ListLendPositionsWithEndUserAccountProjectId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&ListLendPositionsWithEndUserAccountProjectId>
+        for ListLendPositionsWithEndUserAccountProjectId
+    {
+        fn from(value: &ListLendPositionsWithEndUserAccountProjectId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for ListLendPositionsWithEndUserAccountProjectId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new(
+                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    )
+                    .unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListLendPositionsWithEndUserAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for ListLendPositionsWithEndUserAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for ListLendPositionsWithEndUserAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListLendPositionsWithEndUserAccountProjectId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`ListLendPositionsWithEndUserAccountResponse`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "description": "The account's non-zero lend positions in project-owned vaults.",
+    ///      "type": "object",
+    ///      "required": [
+    ///        "lendPositions"
+    ///      ],
+    ///      "properties": {
+    ///        "lendPositions": {
+    ///          "description": "The lend positions on this page. Empty when no matching positions remain.",
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/LendPosition"
+    ///          }
+    ///        }
+    ///      }
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/ListResponse"
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct ListLendPositionsWithEndUserAccountResponse {
+        ///The lend positions on this page. Empty when no matching positions remain.
+        #[serde(rename = "lendPositions")]
+        pub lend_positions: ::std::vec::Vec<LendPosition>,
+        ///The token for the next page of items, if any.
+        #[serde(
+            rename = "nextPageToken",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_page_token: ::std::option::Option<::std::string::String>,
+    }
+    impl ::std::convert::From<&ListLendPositionsWithEndUserAccountResponse>
+        for ListLendPositionsWithEndUserAccountResponse
+    {
+        fn from(value: &ListLendPositionsWithEndUserAccountResponse) -> Self {
+            value.clone()
+        }
+    }
+    impl ListLendPositionsWithEndUserAccountResponse {
+        pub fn builder() -> builder::ListLendPositionsWithEndUserAccountResponse {
+            Default::default()
+        }
+    }
+    ///`ListLendPositionsWithEndUserAccountUserId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct ListLendPositionsWithEndUserAccountUserId(::std::string::String);
+    impl ::std::ops::Deref for ListLendPositionsWithEndUserAccountUserId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<ListLendPositionsWithEndUserAccountUserId> for ::std::string::String {
+        fn from(value: ListLendPositionsWithEndUserAccountUserId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&ListLendPositionsWithEndUserAccountUserId>
+        for ListLendPositionsWithEndUserAccountUserId
+    {
+        fn from(value: &ListLendPositionsWithEndUserAccountUserId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for ListLendPositionsWithEndUserAccountUserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for ListLendPositionsWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for ListLendPositionsWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for ListLendPositionsWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for ListLendPositionsWithEndUserAccountUserId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`ListMandateApprovalsResponse`
@@ -63814,7 +65781,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "asset": {
-    ///      "description": "Asset symbol of the payment received by the recipient. Supported values are `usdc` and `eurc`.",
+    ///      "description": "Asset symbol of the payment received by the recipient.\n\n- Supported: `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`.\n",
     ///      "examples": [
     ///        "usdc"
     ///      ],
@@ -63825,8 +65792,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "destinationTag": {
-    ///      "description": "The destination tag of the onchain address. Destination tags are used by certain networks\n(primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.\nThe tag ensures funds are credited to the correct account within the shared address.\n\nExamples by network:\n- XRP/Ripple: Numeric values like \"1234567890\" or \"123456\"\n- Stellar (XLM): Memos which can be text, ID, or hash format\n\nNote: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.\n",
-    ///      "type": "string"
+    ///      "$ref": "#/components/schemas/DestinationTag"
     ///    },
     ///    "network": {
     ///      "$ref": "#/components/schemas/PaymentNetwork"
@@ -63845,24 +65811,17 @@ pub mod types {
         - XRP address: rhccc5p23aKiCGFcEqqnjEfLRZ6xEvfy3s
         */
         pub address: BlockchainAddress,
-        ///Asset symbol of the payment received by the recipient. Supported values are `usdc` and `eurc`.
-        pub asset: Asset,
-        /**The destination tag of the onchain address. Destination tags are used by certain networks
-        (primarily XRP/Ripple) to identify specific recipients when multiple users share a single address.
-        The tag ensures funds are credited to the correct account within the shared address.
+        /**Asset symbol of the payment received by the recipient.
 
-        Examples by network:
-        - XRP/Ripple: Numeric values like "1234567890" or "123456"
-        - Stellar (XLM): Memos which can be text, ID, or hash format
-
-        Note: Most networks (Ethereum, Bitcoin, Solana) do not use destination tags.
+        - Supported: `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`.
         */
+        pub asset: Asset,
         #[serde(
             rename = "destinationTag",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub destination_tag: ::std::option::Option<::std::string::String>,
+        pub destination_tag: ::std::option::Option<DestinationTag>,
         pub network: PaymentNetwork,
     }
     impl ::std::convert::From<&OnchainAddress> for OnchainAddress {
@@ -65775,7 +67734,7 @@ pub mod types {
     ///  ],
     ///  "properties": {
     ///    "challenge": {
-    ///      "description": "An opaque server-issued token to be used with platform attestation (iOS App Attest or Android Play Integrity Standard). Treat it as an opaque string — do not attempt to parse its contents. Pass this value along with the attestation payload to the [Create Onramp Mobile Session](#operation/createOnrampMobileSession) endpoint to complete the App2App handoff.\n\n**iOS**: pass this value directly to `DCAppAttestService.generateAssertion(keyId, clientDataHash: SHA256(challenge))`.\n\n**Android**: compute `requestHash = base64url(SHA256(challenge))` and pass it to `StandardIntegrityManager.requestToken(requestHash)`.",
+    ///      "description": "An opaque server-issued token to be used with platform attestation (iOS App Attest or Android Play Integrity Standard). Treat it as an opaque string — do not attempt to parse its contents. Pass this value along with the attestation payload to the [Create Onramp Mobile Session](#operation/createOnrampMobileSession) endpoint to complete the App2App handoff.\n\n**iOS**: pass this value directly to `DCAppAttestService.generateAssertion(keyId, clientDataHash: SHA256(challenge))`.\n\n**Android**: pass this value unchanged as `requestHash` to `StandardIntegrityManager.requestToken(requestHash)`. Do not hash it.",
     ///      "examples": [
     ///        "MWYwNWQwODktZTZlYy02OTdlLTgzZTYtMTI3NzcyOWJhNjM3"
     ///      ],
@@ -65803,7 +67762,7 @@ pub mod types {
 
         **iOS**: pass this value directly to `DCAppAttestService.generateAssertion(keyId, clientDataHash: SHA256(challenge))`.
 
-        **Android**: compute `requestHash = base64url(SHA256(challenge))` and pass it to `StandardIntegrityManager.requestToken(requestHash)`.*/
+        **Android**: pass this value unchanged as `requestHash` to `StandardIntegrityManager.requestToken(requestHash)`. Do not hash it.*/
         pub challenge: OnrampMobileChallengeToken,
         ///The time at which the challenge expires. Challenges are short-lived; submit the attestation to [Create Onramp Mobile Session](#operation/createOnrampMobileSession) before this time or request a new challenge.
         #[serde(rename = "expiresAt")]
@@ -67320,6 +69279,7 @@ pub mod types {
     ///    "CARD",
     ///    "ACH",
     ///    "APPLE_PAY",
+    ///    "GOOGLE_PAY",
     ///    "PAYPAL",
     ///    "FIAT_WALLET",
     ///    "CRYPTO_WALLET"
@@ -67346,6 +69306,8 @@ pub mod types {
         Ach,
         #[serde(rename = "APPLE_PAY")]
         ApplePay,
+        #[serde(rename = "GOOGLE_PAY")]
+        GooglePay,
         #[serde(rename = "PAYPAL")]
         Paypal,
         #[serde(rename = "FIAT_WALLET")]
@@ -67364,6 +69326,7 @@ pub mod types {
                 Self::Card => f.write_str("CARD"),
                 Self::Ach => f.write_str("ACH"),
                 Self::ApplePay => f.write_str("APPLE_PAY"),
+                Self::GooglePay => f.write_str("GOOGLE_PAY"),
                 Self::Paypal => f.write_str("PAYPAL"),
                 Self::FiatWallet => f.write_str("FIAT_WALLET"),
                 Self::CryptoWallet => f.write_str("CRYPTO_WALLET"),
@@ -67377,6 +69340,7 @@ pub mod types {
                 "CARD" => Ok(Self::Card),
                 "ACH" => Ok(Self::Ach),
                 "APPLE_PAY" => Ok(Self::ApplePay),
+                "GOOGLE_PAY" => Ok(Self::GooglePay),
                 "PAYPAL" => Ok(Self::Paypal),
                 "FIAT_WALLET" => Ok(Self::FiatWallet),
                 "CRYPTO_WALLET" => Ok(Self::CryptoWallet),
@@ -70052,7 +72016,7 @@ pub mod types {
     ///  ],
     ///  "properties": {
     ///    "active": {
-    ///      "description": "Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.",
+    ///      "description": "Whether the payment method is active and can be used in transfers.",
     ///      "examples": [
     ///        true
     ///      ],
@@ -70083,7 +72047,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct PaymentMethodBase {
-        ///Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+        ///Whether the payment method is active and can be used in transfers.
         pub active: bool,
         ///The timestamp when the payment method was created.
         #[serde(rename = "createdAt")]
@@ -70252,6 +72216,7 @@ pub mod types {
     ///    "solana",
     ///    "arbitrum",
     ///    "optimism",
+    ///    "polygon",
     ///    "monad",
     ///    "sui",
     ///    "avacchain",
@@ -70283,6 +72248,8 @@ pub mod types {
         Arbitrum,
         #[serde(rename = "optimism")]
         Optimism,
+        #[serde(rename = "polygon")]
+        Polygon,
         #[serde(rename = "monad")]
         Monad,
         #[serde(rename = "sui")]
@@ -70305,6 +72272,7 @@ pub mod types {
                 Self::Solana => f.write_str("solana"),
                 Self::Arbitrum => f.write_str("arbitrum"),
                 Self::Optimism => f.write_str("optimism"),
+                Self::Polygon => f.write_str("polygon"),
                 Self::Monad => f.write_str("monad"),
                 Self::Sui => f.write_str("sui"),
                 Self::Avacchain => f.write_str("avacchain"),
@@ -70321,6 +72289,7 @@ pub mod types {
                 "solana" => Ok(Self::Solana),
                 "arbitrum" => Ok(Self::Arbitrum),
                 "optimism" => Ok(Self::Optimism),
+                "polygon" => Ok(Self::Polygon),
                 "monad" => Ok(Self::Monad),
                 "sui" => Ok(Self::Sui),
                 "avacchain" => Ok(Self::Avacchain),
@@ -73573,6 +75542,531 @@ pub mod types {
             Default::default()
         }
     }
+    ///`PaymentsDepositDestinationsActivatedEvent`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/PaymentsDepositDestinationsEventBase"
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "eventType"
+    ///      ],
+    ///      "properties": {
+    ///        "eventType": {
+    ///          "description": "The type of webhook event.",
+    ///          "examples": [
+    ///            "payments.deposit_destinations.activated"
+    ///          ],
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "payments.deposit_destinations.activated"
+    ///          ]
+    ///        }
+    ///      }
+    ///    }
+    ///  ],
+    ///  "x-audience": "public",
+    ///  "x-event-type": "payments.deposit_destinations.activated"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PaymentsDepositDestinationsActivatedEvent {
+        pub data: PaymentsDepositDestinationsEventData,
+        ///Unique identifier for this webhook event. Use this for idempotency.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        #[serde(rename = "eventType")]
+        pub event_type: PaymentsDepositDestinationsActivatedEventEventType,
+        ///The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered.
+        pub timestamp: ::chrono::DateTime<::chrono::offset::Utc>,
+    }
+    impl ::std::convert::From<&PaymentsDepositDestinationsActivatedEvent>
+        for PaymentsDepositDestinationsActivatedEvent
+    {
+        fn from(value: &PaymentsDepositDestinationsActivatedEvent) -> Self {
+            value.clone()
+        }
+    }
+    impl PaymentsDepositDestinationsActivatedEvent {
+        pub fn builder() -> builder::PaymentsDepositDestinationsActivatedEvent {
+            Default::default()
+        }
+    }
+    ///`PaymentsDepositDestinationsActivatedEventEventType`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "payments.deposit_destinations.activated"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum PaymentsDepositDestinationsActivatedEventEventType {
+        #[serde(rename = "payments.deposit_destinations.activated")]
+        PaymentsDepositDestinationsActivated,
+    }
+    impl ::std::convert::From<&Self> for PaymentsDepositDestinationsActivatedEventEventType {
+        fn from(value: &PaymentsDepositDestinationsActivatedEventEventType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for PaymentsDepositDestinationsActivatedEventEventType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::PaymentsDepositDestinationsActivated => {
+                    f.write_str("payments.deposit_destinations.activated")
+                }
+            }
+        }
+    }
+    impl ::std::str::FromStr for PaymentsDepositDestinationsActivatedEventEventType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "payments.deposit_destinations.activated" => {
+                    Ok(Self::PaymentsDepositDestinationsActivated)
+                }
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PaymentsDepositDestinationsActivatedEventEventType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for PaymentsDepositDestinationsActivatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for PaymentsDepositDestinationsActivatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///`PaymentsDepositDestinationsDeactivatedEvent`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/PaymentsDepositDestinationsEventBase"
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "eventType"
+    ///      ],
+    ///      "properties": {
+    ///        "eventType": {
+    ///          "description": "The type of webhook event.",
+    ///          "examples": [
+    ///            "payments.deposit_destinations.deactivated"
+    ///          ],
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "payments.deposit_destinations.deactivated"
+    ///          ]
+    ///        }
+    ///      }
+    ///    }
+    ///  ],
+    ///  "x-audience": "public",
+    ///  "x-event-type": "payments.deposit_destinations.deactivated"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PaymentsDepositDestinationsDeactivatedEvent {
+        pub data: PaymentsDepositDestinationsEventData,
+        ///Unique identifier for this webhook event. Use this for idempotency.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        #[serde(rename = "eventType")]
+        pub event_type: PaymentsDepositDestinationsDeactivatedEventEventType,
+        ///The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered.
+        pub timestamp: ::chrono::DateTime<::chrono::offset::Utc>,
+    }
+    impl ::std::convert::From<&PaymentsDepositDestinationsDeactivatedEvent>
+        for PaymentsDepositDestinationsDeactivatedEvent
+    {
+        fn from(value: &PaymentsDepositDestinationsDeactivatedEvent) -> Self {
+            value.clone()
+        }
+    }
+    impl PaymentsDepositDestinationsDeactivatedEvent {
+        pub fn builder() -> builder::PaymentsDepositDestinationsDeactivatedEvent {
+            Default::default()
+        }
+    }
+    ///`PaymentsDepositDestinationsDeactivatedEventEventType`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "payments.deposit_destinations.deactivated"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum PaymentsDepositDestinationsDeactivatedEventEventType {
+        #[serde(rename = "payments.deposit_destinations.deactivated")]
+        PaymentsDepositDestinationsDeactivated,
+    }
+    impl ::std::convert::From<&Self> for PaymentsDepositDestinationsDeactivatedEventEventType {
+        fn from(value: &PaymentsDepositDestinationsDeactivatedEventEventType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for PaymentsDepositDestinationsDeactivatedEventEventType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::PaymentsDepositDestinationsDeactivated => {
+                    f.write_str("payments.deposit_destinations.deactivated")
+                }
+            }
+        }
+    }
+    impl ::std::str::FromStr for PaymentsDepositDestinationsDeactivatedEventEventType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "payments.deposit_destinations.deactivated" => {
+                    Ok(Self::PaymentsDepositDestinationsDeactivated)
+                }
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PaymentsDepositDestinationsDeactivatedEventEventType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for PaymentsDepositDestinationsDeactivatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for PaymentsDepositDestinationsDeactivatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Common envelope fields included in every payments deposit destinations webhook event payload.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Common envelope fields included in every payments deposit destinations webhook event payload.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "data",
+    ///    "eventId",
+    ///    "eventType",
+    ///    "timestamp"
+    ///  ],
+    ///  "properties": {
+    ///    "data": {
+    ///      "$ref": "#/components/schemas/PaymentsDepositDestinationsEventData"
+    ///    },
+    ///    "eventId": {
+    ///      "description": "Unique identifier for this webhook event. Use this for idempotency.",
+    ///      "examples": [
+    ///        "123e4567-e89b-42d3-a456-426614174000"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "eventType": {
+    ///      "description": "The type of webhook event.",
+    ///      "examples": [
+    ///        "payments.deposit_destinations.initiated"
+    ///      ],
+    ///      "type": "string"
+    ///    },
+    ///    "timestamp": {
+    ///      "description": "The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered.",
+    ///      "examples": [
+    ///        "2026-01-01T00:05:00Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PaymentsDepositDestinationsEventBase {
+        pub data: PaymentsDepositDestinationsEventData,
+        ///Unique identifier for this webhook event. Use this for idempotency.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        ///The type of webhook event.
+        #[serde(rename = "eventType")]
+        pub event_type: ::std::string::String,
+        ///The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered.
+        pub timestamp: ::chrono::DateTime<::chrono::offset::Utc>,
+    }
+    impl ::std::convert::From<&PaymentsDepositDestinationsEventBase>
+        for PaymentsDepositDestinationsEventBase
+    {
+        fn from(value: &PaymentsDepositDestinationsEventBase) -> Self {
+            value.clone()
+        }
+    }
+    impl PaymentsDepositDestinationsEventBase {
+        pub fn builder() -> builder::PaymentsDepositDestinationsEventBase {
+            Default::default()
+        }
+    }
+    ///The ID of the deposit destination associated with this event. Use the ID to retrieve the full destination details.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the deposit destination associated with this event. Use the ID to retrieve the full destination details.",
+    ///  "examples": [
+    ///    {
+    ///      "depositDestinationId": "depositDestination_af2937b0-9846-4fe7-bfe9-ccc22d935114"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "depositDestinationId"
+    ///  ],
+    ///  "properties": {
+    ///    "depositDestinationId": {
+    ///      "$ref": "#/components/schemas/DepositDestinationId"
+    ///    }
+    ///  },
+    ///  "additionalProperties": false,
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct PaymentsDepositDestinationsEventData {
+        #[serde(rename = "depositDestinationId")]
+        pub deposit_destination_id: DepositDestinationId,
+    }
+    impl ::std::convert::From<&PaymentsDepositDestinationsEventData>
+        for PaymentsDepositDestinationsEventData
+    {
+        fn from(value: &PaymentsDepositDestinationsEventData) -> Self {
+            value.clone()
+        }
+    }
+    impl PaymentsDepositDestinationsEventData {
+        pub fn builder() -> builder::PaymentsDepositDestinationsEventData {
+            Default::default()
+        }
+    }
+    ///`PaymentsDepositDestinationsInitiatedEvent`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/PaymentsDepositDestinationsEventBase"
+    ///    },
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "eventType"
+    ///      ],
+    ///      "properties": {
+    ///        "eventType": {
+    ///          "description": "The type of webhook event.",
+    ///          "examples": [
+    ///            "payments.deposit_destinations.initiated"
+    ///          ],
+    ///          "type": "string",
+    ///          "enum": [
+    ///            "payments.deposit_destinations.initiated"
+    ///          ]
+    ///        }
+    ///      }
+    ///    }
+    ///  ],
+    ///  "x-audience": "public",
+    ///  "x-event-type": "payments.deposit_destinations.initiated"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct PaymentsDepositDestinationsInitiatedEvent {
+        pub data: PaymentsDepositDestinationsEventData,
+        ///Unique identifier for this webhook event. Use this for idempotency.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        #[serde(rename = "eventType")]
+        pub event_type: PaymentsDepositDestinationsInitiatedEventEventType,
+        ///The UTC ISO 8601 timestamp at which the underlying lifecycle transition occurred, not the time at which this webhook was delivered.
+        pub timestamp: ::chrono::DateTime<::chrono::offset::Utc>,
+    }
+    impl ::std::convert::From<&PaymentsDepositDestinationsInitiatedEvent>
+        for PaymentsDepositDestinationsInitiatedEvent
+    {
+        fn from(value: &PaymentsDepositDestinationsInitiatedEvent) -> Self {
+            value.clone()
+        }
+    }
+    impl PaymentsDepositDestinationsInitiatedEvent {
+        pub fn builder() -> builder::PaymentsDepositDestinationsInitiatedEvent {
+            Default::default()
+        }
+    }
+    ///`PaymentsDepositDestinationsInitiatedEventEventType`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "payments.deposit_destinations.initiated"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum PaymentsDepositDestinationsInitiatedEventEventType {
+        #[serde(rename = "payments.deposit_destinations.initiated")]
+        PaymentsDepositDestinationsInitiated,
+    }
+    impl ::std::convert::From<&Self> for PaymentsDepositDestinationsInitiatedEventEventType {
+        fn from(value: &PaymentsDepositDestinationsInitiatedEventEventType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for PaymentsDepositDestinationsInitiatedEventEventType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::PaymentsDepositDestinationsInitiated => {
+                    f.write_str("payments.deposit_destinations.initiated")
+                }
+            }
+        }
+    }
+    impl ::std::str::FromStr for PaymentsDepositDestinationsInitiatedEventEventType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "payments.deposit_destinations.initiated" => {
+                    Ok(Self::PaymentsDepositDestinationsInitiated)
+                }
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PaymentsDepositDestinationsInitiatedEventEventType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for PaymentsDepositDestinationsInitiatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for PaymentsDepositDestinationsInitiatedEventEventType
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
     ///`PaymentsTransfersCompletedEvent`
     ///
     /// <details><summary>JSON schema</summary>
@@ -76062,6 +78556,94 @@ pub mod types {
                 .map_err(|e: self::error::ConversionError| {
                     <D::Error as ::serde::de::Error>::custom(e.to_string())
                 })
+        }
+    }
+    ///Whether policy operations use the entity ID or the project ID from the caller's credential.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Whether policy operations use the entity ID or the project ID from the caller's credential.",
+    ///  "default": "project",
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "project",
+    ///    "entity"
+    ///  ],
+    ///  "x-enum-varnames": [
+    ///    "PolicyGroupTypeProject",
+    ///    "PolicyGroupTypeEntity"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum PolicyGroupType {
+        #[serde(rename = "project")]
+        Project,
+        #[serde(rename = "entity")]
+        Entity,
+    }
+    impl ::std::convert::From<&Self> for PolicyGroupType {
+        fn from(value: &PolicyGroupType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for PolicyGroupType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Project => f.write_str("project"),
+                Self::Entity => f.write_str("entity"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for PolicyGroupType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "project" => Ok(Self::Project),
+                "entity" => Ok(Self::Entity),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for PolicyGroupType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for PolicyGroupType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for PolicyGroupType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::default::Default for PolicyGroupType {
+        fn default() -> Self {
+            PolicyGroupType::Project
         }
     }
     ///The unique identifier for the policy.
@@ -79729,7 +82311,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "source": {
-    ///      "description": "The source from which the refund is funded. Can be a CDP account or an onchain address.",
+    ///      "description": "The source from which the refund is funded. Can be a CDP account, an onchain address, or a Coinbase retail account.",
     ///      "examples": [
     ///        {
     ///          "accountId": "account_af2937b0-9846-4fe7-bfe9-ccc22d935114",
@@ -79819,7 +82401,7 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub refund_id: ::std::option::Option<RefundId>,
-        ///The source from which the refund is funded. Can be a CDP account or an onchain address.
+        ///The source from which the refund is funded. Can be a CDP account, an onchain address, or a Coinbase retail account.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub source: ::std::option::Option<RefundSource>,
         ///The current status of the refund.
@@ -79859,6 +82441,66 @@ pub mod types {
     }
     impl Refund {
         pub fn builder() -> builder::Refund {
+            Default::default()
+        }
+    }
+    ///The merchant's Coinbase retail account the refund is paid from, identified by `coinbaseUserId`.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "title": "Refund Coinbase",
+    ///  "description": "The merchant's Coinbase retail account the refund is paid from, identified by `coinbaseUserId`.",
+    ///  "examples": [
+    ///    {
+    ///      "asset": "usdc",
+    ///      "coinbaseUserId": "coinbase_user_abc123"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "asset",
+    ///    "coinbaseUserId"
+    ///  ],
+    ///  "properties": {
+    ///    "asset": {
+    ///      "description": "The asset to refund. Currently only `usdc` is supported.",
+    ///      "examples": [
+    ///        "usdc"
+    ///      ],
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/Asset"
+    ///        }
+    ///      ]
+    ///    },
+    ///    "coinbaseUserId": {
+    ///      "description": "The unique identifier of the Coinbase retail account.",
+    ///      "examples": [
+    ///        "coinbase_user_abc123"
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct RefundCoinbase {
+        ///The asset to refund. Currently only `usdc` is supported.
+        pub asset: Asset,
+        ///The unique identifier of the Coinbase retail account.
+        #[serde(rename = "coinbaseUserId")]
+        pub coinbase_user_id: ::std::string::String,
+    }
+    impl ::std::convert::From<&RefundCoinbase> for RefundCoinbase {
+        fn from(value: &RefundCoinbase) -> Self {
+            value.clone()
+        }
+    }
+    impl RefundCoinbase {
+        pub fn builder() -> builder::RefundCoinbase {
             Default::default()
         }
     }
@@ -80022,21 +82664,25 @@ pub mod types {
                 })
         }
     }
-    ///The source from which a refund is funded.
+    ///The source from which a refund is funded: a CDP account (`accountId`), an onchain address (`address`), or a Coinbase retail account (`coinbaseUserId`).
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The source from which a refund is funded.",
+    ///  "description": "The source from which a refund is funded: a CDP account (`accountId`), an onchain address (`address`), or a Coinbase retail account (`coinbaseUserId`).",
     ///  "oneOf": [
     ///    {
     ///      "$ref": "#/components/schemas/transfers_Account"
     ///    },
     ///    {
     ///      "$ref": "#/components/schemas/RefundWallet"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/RefundCoinbase"
     ///    }
-    ///  ]
+    ///  ],
+    ///  "x-oneof-no-discriminator": "Field-presence union: each variant is identified by its own required field; the variants share no discriminator property."
     ///}
     /// ```
     /// </details>
@@ -80045,6 +82691,7 @@ pub mod types {
     pub enum RefundSource {
         TransfersAccount(TransfersAccount),
         RefundWallet(RefundWallet),
+        RefundCoinbase(RefundCoinbase),
     }
     impl ::std::convert::From<&Self> for RefundSource {
         fn from(value: &RefundSource) -> Self {
@@ -80059,6 +82706,11 @@ pub mod types {
     impl ::std::convert::From<RefundWallet> for RefundSource {
         fn from(value: RefundWallet) -> Self {
             Self::RefundWallet(value)
+        }
+    }
+    impl ::std::convert::From<RefundCoinbase> for RefundSource {
+        fn from(value: RefundCoinbase) -> Self {
+            Self::RefundCoinbase(value)
         }
     }
     ///An onchain address from which funds are pulled to fund the refund. Network and asset are inferred from the payment session.
@@ -80773,7 +83425,7 @@ pub mod types {
     ///      "$ref": "#/components/schemas/RequirementStatus"
     ///    },
     ///    "taxForms": {
-    ///      "description": "Required tax attestation forms the Customer has not yet completed.\nThis field appears only under the requirement key `taxAttestation`.\nSubmit each `form` back via `taxAttestations[].form` on\n`Update Customer` (or `Create Customer`) together with the other\nfields required for that form to clear the requirement.\n",
+    ///      "description": "Required tax attestation forms the Customer has not yet completed.\nThis field appears only under the requirement key `taxAttestation`.\nSubmit each `form` back via `taxAttestations[].form` on\n`Update Customer` (or `Create Customer`) together with the other\nfields required for that form to clear the requirement.\n\nA recorded form stays valid while the name and taxpayer identification\nnumber it certified stay the same. Changing `firstName`, `lastName`,\nor `fullSsn` afterwards voids it: this requirement returns as `due`\nwith the form listed again and the capabilities in `impact[]` move\nback to `pending` until a new attestation for that form is recorded.\nSending the new attestation in the same update as the change keeps\nthe capabilities active.\n",
     ///      "examples": [
     ///        [
     ///          "us_w9"
@@ -80829,6 +83481,14 @@ pub mod types {
         Submit each `form` back via `taxAttestations[].form` on
         `Update Customer` (or `Create Customer`) together with the other
         fields required for that form to clear the requirement.
+
+        A recorded form stays valid while the name and taxpayer identification
+        number it certified stay the same. Changing `firstName`, `lastName`,
+        or `fullSsn` afterwards voids it: this requirement returns as `due`
+        with the form listed again and the capabilities in `impact[]` move
+        back to `pending` until a new attestation for that form is recorded.
+        Sending the new attestation in the same update as the change keeps
+        the capabilities active.
         */
         #[serde(
             rename = "taxForms",
@@ -83382,6 +86042,9 @@ pub mod types {
     ///    },
     ///    {
     ///      "$ref": "#/components/schemas/CreateEndUserEvmSwapRule"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/TransferRule"
     ///    }
     ///  ]
     ///}
@@ -83412,6 +86075,7 @@ pub mod types {
         SendEndUserSolAssetRule(SendEndUserSolAssetRule),
         SendEndUserOperationRule(SendEndUserOperationRule),
         CreateEndUserEvmSwapRule(CreateEndUserEvmSwapRule),
+        TransferRule(TransferRule),
     }
     impl ::std::convert::From<&Self> for Rule {
         fn from(value: &Rule) -> Self {
@@ -83526,6 +86190,11 @@ pub mod types {
     impl ::std::convert::From<CreateEndUserEvmSwapRule> for Rule {
         fn from(value: CreateEndUserEvmSwapRule) -> Self {
             Self::CreateEndUserEvmSwapRule(value)
+        }
+    }
+    impl ::std::convert::From<TransferRule> for Rule {
+        fn from(value: TransferRule) -> Self {
+            Self::TransferRule(value)
         }
     }
     ///`SearchX402ResourcesBundleSlugsItem`
@@ -94589,7 +97258,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct SepaPaymentMethod {
-        ///Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+        ///Whether the payment method is active and can be used in transfers.
         pub active: bool,
         ///The timestamp when the payment method was created.
         #[serde(rename = "createdAt")]
@@ -108490,6 +111159,191 @@ pub mod types {
             self.0.fmt(f)
         }
     }
+    ///`SmartAccountVaultDepositRequest`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/VaultDepositRequest"
+    ///    },
+    ///    {
+    ///      "description": "A request to deposit the vault's underlying asset (e.g. USDC) into a vault from an end user's EVM Smart Account. The token approval and deposit are batched into a single user operation.",
+    ///      "examples": [
+    ///        {
+    ///          "amount": "25.50",
+    ///          "useCdpPaymaster": true,
+    ///          "vaultId": "vault_019f5f10-096a-7a23-86df-f479650d813f",
+    ///          "walletSecretId": "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///        }
+    ///      ],
+    ///      "type": "object",
+    ///      "properties": {
+    ///        "paymasterContext": {
+    ///          "$ref": "#/components/schemas/PaymasterContext"
+    ///        },
+    ///        "paymasterUrl": {
+    ///          "$ref": "#/components/schemas/VaultDepositPaymasterUrl"
+    ///        },
+    ///        "useCdpPaymaster": {
+    ///          "$ref": "#/components/schemas/VaultDepositUseCdpPaymaster"
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct SmartAccountVaultDepositRequest {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultDepositAmount>,
+        #[serde(
+            rename = "paymasterContext",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub paymaster_context: ::std::option::Option<PaymasterContext>,
+        #[serde(
+            rename = "paymasterUrl",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub paymaster_url: ::std::option::Option<VaultDepositPaymasterUrl>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub receiver: ::std::option::Option<VaultDepositReceiver>,
+        #[serde(
+            rename = "useCdpPaymaster",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub use_cdp_paymaster: ::std::option::Option<VaultDepositUseCdpPaymaster>,
+        #[serde(
+            rename = "vaultId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub vault_id: ::std::option::Option<VaultId>,
+        ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+        #[serde(
+            rename = "walletSecretId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub wallet_secret_id: ::std::option::Option<SmartAccountVaultDepositRequestWalletSecretId>,
+    }
+    impl ::std::convert::From<&SmartAccountVaultDepositRequest> for SmartAccountVaultDepositRequest {
+        fn from(value: &SmartAccountVaultDepositRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for SmartAccountVaultDepositRequest {
+        fn default() -> Self {
+            Self {
+                amount: Default::default(),
+                paymaster_context: Default::default(),
+                paymaster_url: Default::default(),
+                receiver: Default::default(),
+                use_cdp_paymaster: Default::default(),
+                vault_id: Default::default(),
+                wallet_secret_id: Default::default(),
+            }
+        }
+    }
+    impl SmartAccountVaultDepositRequest {
+        pub fn builder() -> builder::SmartAccountVaultDepositRequest {
+            Default::default()
+        }
+    }
+    ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///  "examples": [
+    ///    "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SmartAccountVaultDepositRequestWalletSecretId(::std::string::String);
+    impl ::std::ops::Deref for SmartAccountVaultDepositRequestWalletSecretId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SmartAccountVaultDepositRequestWalletSecretId> for ::std::string::String {
+        fn from(value: SmartAccountVaultDepositRequestWalletSecretId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SmartAccountVaultDepositRequestWalletSecretId>
+        for SmartAccountVaultDepositRequestWalletSecretId
+    {
+        fn from(value: &SmartAccountVaultDepositRequestWalletSecretId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for SmartAccountVaultDepositRequestWalletSecretId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for SmartAccountVaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for SmartAccountVaultDepositRequestWalletSecretId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for SmartAccountVaultDepositRequestWalletSecretId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for SmartAccountVaultDepositRequestWalletSecretId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///The result of a vault deposit from an EVM Smart Account after broadcast.
     ///
     /// <details><summary>JSON schema</summary>
@@ -108824,6 +111678,188 @@ pub mod types {
         }
     }
     impl<'de> ::serde::Deserialize<'de> for SmartAccountVaultRedeemFeesResponseUserOpHash {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`SmartAccountVaultWithdrawRequest`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "allOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/VaultWithdrawRequest"
+    ///    },
+    ///    {
+    ///      "description": "A request to withdraw the vault's underlying asset (e.g. USDC) from a vault position held by an end user's EVM Smart Account. The share approval and withdrawal are batched into a single user operation.",
+    ///      "examples": [
+    ///        {
+    ///          "useCdpPaymaster": true,
+    ///          "vaultId": "vault_019f5f10-096a-7a23-86df-f479650d813f",
+    ///          "walletSecretId": "e051beeb-7163-4527-a5b6-35e301529ff2",
+    ///          "withdrawAll": true
+    ///        }
+    ///      ],
+    ///      "type": "object",
+    ///      "properties": {
+    ///        "paymasterContext": {
+    ///          "$ref": "#/components/schemas/PaymasterContext"
+    ///        },
+    ///        "paymasterUrl": {
+    ///          "$ref": "#/components/schemas/VaultWithdrawPaymasterUrl"
+    ///        },
+    ///        "useCdpPaymaster": {
+    ///          "$ref": "#/components/schemas/VaultWithdrawUseCdpPaymaster"
+    ///        }
+    ///      }
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct SmartAccountVaultWithdrawRequest {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultWithdrawAmount>,
+        #[serde(
+            rename = "maxSlippageBps",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub max_slippage_bps: ::std::option::Option<VaultWithdrawMaxSlippageBps>,
+        #[serde(
+            rename = "paymasterContext",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub paymaster_context: ::std::option::Option<PaymasterContext>,
+        #[serde(
+            rename = "paymasterUrl",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub paymaster_url: ::std::option::Option<VaultWithdrawPaymasterUrl>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub receiver: ::std::option::Option<VaultWithdrawReceiver>,
+        #[serde(
+            rename = "useCdpPaymaster",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub use_cdp_paymaster: ::std::option::Option<VaultWithdrawUseCdpPaymaster>,
+        #[serde(rename = "vaultId")]
+        pub vault_id: VaultId,
+        ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+        #[serde(
+            rename = "walletSecretId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub wallet_secret_id: ::std::option::Option<SmartAccountVaultWithdrawRequestWalletSecretId>,
+        #[serde(
+            rename = "withdrawAll",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub withdraw_all: ::std::option::Option<VaultWithdrawAll>,
+    }
+    impl ::std::convert::From<&SmartAccountVaultWithdrawRequest> for SmartAccountVaultWithdrawRequest {
+        fn from(value: &SmartAccountVaultWithdrawRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl SmartAccountVaultWithdrawRequest {
+        pub fn builder() -> builder::SmartAccountVaultWithdrawRequest {
+            Default::default()
+        }
+    }
+    ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///  "examples": [
+    ///    "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct SmartAccountVaultWithdrawRequestWalletSecretId(::std::string::String);
+    impl ::std::ops::Deref for SmartAccountVaultWithdrawRequestWalletSecretId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<SmartAccountVaultWithdrawRequestWalletSecretId>
+        for ::std::string::String
+    {
+        fn from(value: SmartAccountVaultWithdrawRequestWalletSecretId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&SmartAccountVaultWithdrawRequestWalletSecretId>
+        for SmartAccountVaultWithdrawRequestWalletSecretId
+    {
+        fn from(value: &SmartAccountVaultWithdrawRequestWalletSecretId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for SmartAccountVaultWithdrawRequestWalletSecretId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for SmartAccountVaultWithdrawRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for SmartAccountVaultWithdrawRequestWalletSecretId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for SmartAccountVaultWithdrawRequestWalletSecretId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for SmartAccountVaultWithdrawRequestWalletSecretId {
         fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
         where
             D: ::serde::Deserializer<'de>,
@@ -114820,6 +117856,7 @@ pub mod types {
     ///      "examples": [
     ///        [
     ///          "bazaar",
+    ///          "builder-code",
     ///          "eip2612GasSponsoring"
     ///        ]
     ///      ],
@@ -114858,8 +117895,16 @@ pub mod types {
     ///            "x402Version": 2
     ///          },
     ///          {
+    ///            "network": "eip155:143",
+    ///            "scheme": "exact",
+    ///            "x402Version": 2
+    ///          },
+    ///          {
     ///            "extra": {
-    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP"
+    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+    ///              "transactionVersions": [
+    ///                0
+    ///              ]
     ///            },
     ///            "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
     ///            "scheme": "exact",
@@ -114867,7 +117912,10 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP"
+    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+    ///              "transactionVersions": [
+    ///                0
+    ///              ]
     ///            },
     ///            "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
     ///            "scheme": "exact",
@@ -114875,7 +117923,7 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "facilitatorAddress": "0x8f5cb67b49555e614892b7233cfddebfb746e531"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
     ///            },
     ///            "network": "eip155:8453",
     ///            "scheme": "upto",
@@ -114883,7 +117931,7 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "facilitatorAddress": "0x8f5cb67b49555e614892b7233cfddebfb746e531"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
     ///            },
     ///            "network": "eip155:84532",
     ///            "scheme": "upto",
@@ -114891,7 +117939,7 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "facilitatorAddress": "0x8f5cb67b49555e614892b7233cfddebfb746e531"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
     ///            },
     ///            "network": "eip155:137",
     ///            "scheme": "upto",
@@ -114899,7 +117947,7 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "facilitatorAddress": "0x8f5cb67b49555e614892b7233cfddebfb746e531"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
     ///            },
     ///            "network": "eip155:42161",
     ///            "scheme": "upto",
@@ -114907,7 +117955,7 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "facilitatorAddress": "0x8f5cb67b49555e614892b7233cfddebfb746e531"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
     ///            },
     ///            "network": "eip155:480",
     ///            "scheme": "upto",
@@ -114915,7 +117963,16 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "receiverAuthorizer": "0x4A8f3C2e1D9b7F6a0E5c8B3d2A1f9E7c6D4b2A0f"
+    ///              "facilitatorAddress": "0x8F5cB67B49555E614892b7233CFdDEBFB746E531"
+    ///            },
+    ///            "network": "eip155:143",
+    ///            "scheme": "upto",
+    ///            "x402Version": 2
+    ///          },
+    ///          {
+    ///            "extra": {
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
     ///            },
     ///            "network": "eip155:8453",
     ///            "scheme": "batch-settlement",
@@ -114923,7 +117980,8 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "receiverAuthorizer": "0x4A8f3C2e1D9b7F6a0E5c8B3d2A1f9E7c6D4b2A0f"
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
     ///            },
     ///            "network": "eip155:84532",
     ///            "scheme": "batch-settlement",
@@ -114931,7 +117989,8 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "receiverAuthorizer": "0x4A8f3C2e1D9b7F6a0E5c8B3d2A1f9E7c6D4b2A0f"
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
     ///            },
     ///            "network": "eip155:137",
     ///            "scheme": "batch-settlement",
@@ -114939,7 +117998,8 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "receiverAuthorizer": "0x4A8f3C2e1D9b7F6a0E5c8B3d2A1f9E7c6D4b2A0f"
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
     ///            },
     ///            "network": "eip155:42161",
     ///            "scheme": "batch-settlement",
@@ -114947,9 +118007,19 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "receiverAuthorizer": "0x4A8f3C2e1D9b7F6a0E5c8B3d2A1f9E7c6D4b2A0f"
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
     ///            },
     ///            "network": "eip155:480",
+    ///            "scheme": "batch-settlement",
+    ///            "x402Version": 2
+    ///          },
+    ///          {
+    ///            "extra": {
+    ///              "delegatedRefund": true,
+    ///              "receiverAuthorizer": "0x4A8F3c2e1D9b7F6a0E5c8b3d2a1f9e7C6D4B2A0f"
+    ///            },
+    ///            "network": "eip155:143",
     ///            "scheme": "batch-settlement",
     ///            "x402Version": 2
     ///          },
@@ -114965,7 +118035,10 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP"
+    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+    ///              "transactionVersions": [
+    ///                0
+    ///              ]
     ///            },
     ///            "network": "solana",
     ///            "scheme": "exact",
@@ -114973,7 +118046,10 @@ pub mod types {
     ///          },
     ///          {
     ///            "extra": {
-    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP"
+    ///              "feePayer": "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
+    ///              "transactionVersions": [
+    ///                0
+    ///              ]
     ///            },
     ///            "network": "solana-devnet",
     ///            "scheme": "exact",
@@ -114991,11 +118067,11 @@ pub mod types {
     ///      "examples": [
     ///        {
     ///          "eip155:*": [
-    ///            "0x8f5cb67b49555e614892b7233cfddebfb746e531",
-    ///            "0x67b9ce703d9ce658d7c4ac3c289cea112fe662af",
-    ///            "0x68a96f41ff1e9f2e7b591a931a4ad224e7c07863",
-    ///            "0x97acce27d5069544480bde0f04d9f47d7422a016",
-    ///            "0xa32ccda98ba7529705a059bd2d213da8de10d101"
+    ///            "0x8F5cB67B49555E614892b7233CFdDEBFB746E531",
+    ///            "0x67B9CE703d9ce658d7C4ac3c289cEa112fE662Af",
+    ///            "0x68A96F41ff1e9F2E7b591A931A4AD224e7C07863",
+    ///            "0x97AcCe27D5069544480BDe0F04D9F47d7422a016",
+    ///            "0xa32cCda98ba7529705a059Bd2d213Da8de10d101"
     ///          ],
     ///          "solana:*": [
     ///            "BENrLoUbndxoNMUS5JXApGMtNykLjFXXixMtpDwDR9SP",
@@ -115611,7 +118687,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct SwiftPaymentMethod {
-        ///Whether the payment method is active and can be used in transfers. A payment method may be inactive due to verification requirements or entity-level restrictions.
+        ///Whether the payment method is active and can be used in transfers.
         pub active: bool,
         ///The timestamp when the payment method was created.
         #[serde(rename = "createdAt")]
@@ -115799,13 +118875,19 @@ pub mod types {
     (returned on `Get Customer`, `Create Customer`, and `Update Customer`
     whenever a `taxAttestation` requirement is unsatisfied). The `form` field
     selects the variant and determines which additional fields are required.
+
+    An attestation certifies the customer's name and taxpayer identification
+    number as they are at submission. If `firstName`, `lastName`, or `fullSsn`
+    changes later, the attestation is voided and the `taxAttestation`
+    requirement returns until a new one for the same `form` is submitted;
+    include it in the same update as the change to avoid an interruption.
     */
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "A single tax attestation recorded for a Customer. Submit one entry per\nrequired form listed in `Customer.requirements.taxAttestation.taxForms[]`\n(returned on `Get Customer`, `Create Customer`, and `Update Customer`\nwhenever a `taxAttestation` requirement is unsatisfied). The `form` field\nselects the variant and determines which additional fields are required.\n",
+    ///  "description": "A single tax attestation recorded for a Customer. Submit one entry per\nrequired form listed in `Customer.requirements.taxAttestation.taxForms[]`\n(returned on `Get Customer`, `Create Customer`, and `Update Customer`\nwhenever a `taxAttestation` requirement is unsatisfied). The `form` field\nselects the variant and determines which additional fields are required.\n\nAn attestation certifies the customer's name and taxpayer identification\nnumber as they are at submission. If `firstName`, `lastName`, or `fullSsn`\nchanges later, the attestation is voided and the `taxAttestation`\nrequirement returns until a new one for the same `form` is submitted;\ninclude it in the same update as the change to avoid an interruption.\n",
     ///  "oneOf": [
     ///    {
     ///      "$ref": "#/components/schemas/UsW9Attestation"
@@ -117751,6 +120833,14 @@ pub mod types {
     ///      "type": "string",
     ///      "format": "date-time"
     ///    },
+    ///    "failureDetails": {
+    ///      "description": "Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling.",
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/TransferFailureDetails"
+    ///        }
+    ///      ]
+    ///    },
     ///    "failureReason": {
     ///      "description": "The reason for failure, if the transfer failed. Only present when status is `failed`.",
     ///      "examples": [
@@ -117868,6 +120958,13 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub expires_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        ///Structured, machine-readable failure information. Always present when status is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise. Prefer this over the free-text `failureReason` for programmatic error handling.
+        #[serde(
+            rename = "failureDetails",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub failure_details: ::std::option::Option<TransferFailureDetails>,
         ///The reason for failure, if the transfer failed. Only present when status is `failed`.
         #[serde(
             rename = "failureReason",
@@ -117934,6 +121031,508 @@ pub mod types {
     impl Transfer {
         pub fn builder() -> builder::Transfer {
             Default::default()
+        }
+    }
+    ///A schema for specifying a criterion for the amount of a custodial transfer in a given currency. The criterion compares the larger of the transfer's quoted legs whose asset belongs to the specified currency, so fees and spread cannot shrink the compared amount. `usd` covers `usd` and `usdc`. `eur` covers `eur` and `eurc`. A custom stablecoin needs no criterion of its own. Its amount counts toward the currency that backs it, so a criterion with `currency: usd` also applies to a custom stablecoin backed by USD. Each covered asset counts 1:1 toward its currency. Legs in other currencies are never converted at an exchange rate. A transfer with no leg in the specified currency does not match.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "title": "TransferAmountCriterion",
+    ///  "description": "A schema for specifying a criterion for the amount of a custodial transfer in a given currency. The criterion compares the larger of the transfer's quoted legs whose asset belongs to the specified currency, so fees and spread cannot shrink the compared amount. `usd` covers `usd` and `usdc`. `eur` covers `eur` and `eurc`. A custom stablecoin needs no criterion of its own. Its amount counts toward the currency that backs it, so a criterion with `currency: usd` also applies to a custom stablecoin backed by USD. Each covered asset counts 1:1 toward its currency. Legs in other currencies are never converted at an exchange rate. A transfer with no leg in the specified currency does not match.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "amount",
+    ///    "currency",
+    ///    "operator",
+    ///    "type"
+    ///  ],
+    ///  "properties": {
+    ///    "amount": {
+    ///      "description": "The amount, as a decimal string in standard units of `currency` (e.g., \"10000.00\" for 10,000 USD), that the transfer's eligible leg should be compared to.",
+    ///      "examples": [
+    ///        "10000.00"
+    ///      ],
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/NonNegativeDecimal"
+    ///        }
+    ///      ]
+    ///    },
+    ///    "currency": {
+    ///      "description": "The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.",
+    ///      "examples": [
+    ///        "usd"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "usd",
+    ///        "eur"
+    ///      ],
+    ///      "x-enum-varnames": [
+    ///        "TransferAmountCriterionCurrencyUsd",
+    ///        "TransferAmountCriterionCurrencyEur"
+    ///      ]
+    ///    },
+    ///    "operator": {
+    ///      "description": "The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.",
+    ///      "examples": [
+    ///        "<="
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "GreaterThan",
+    ///        "GreaterThanOrEqual",
+    ///        "LessThan",
+    ///        "LessThanOrEqual",
+    ///        "Equal"
+    ///      ],
+    ///      "x-enum-varnames": [
+    ///        "TransferAmountCriterionOperatorGreaterThan",
+    ///        "TransferAmountCriterionOperatorGreaterThanEqual",
+    ///        "TransferAmountCriterionOperatorLessThan",
+    ///        "TransferAmountCriterionOperatorLessThanEqual",
+    ///        "TransferAmountCriterionOperatorEqualEqual"
+    ///      ]
+    ///    },
+    ///    "type": {
+    ///      "description": "The type of criterion to use. This should be `transferAmount`.",
+    ///      "examples": [
+    ///        "transferAmount"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "transferAmount"
+    ///      ],
+    ///      "x-enum-varnames": [
+    ///        "TransferAmountCriterionTypeTransferAmount"
+    ///      ]
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct TransferAmountCriterion {
+        ///The amount, as a decimal string in standard units of `currency` (e.g., "10000.00" for 10,000 USD), that the transfer's eligible leg should be compared to.
+        pub amount: NonNegativeDecimal,
+        ///The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.
+        pub currency: TransferAmountCriterionCurrency,
+        ///The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.
+        pub operator: TransferAmountCriterionOperator,
+        ///The type of criterion to use. This should be `transferAmount`.
+        #[serde(rename = "type")]
+        pub type_: TransferAmountCriterionType,
+    }
+    impl ::std::convert::From<&TransferAmountCriterion> for TransferAmountCriterion {
+        fn from(value: &TransferAmountCriterion) -> Self {
+            value.clone()
+        }
+    }
+    impl TransferAmountCriterion {
+        pub fn builder() -> builder::TransferAmountCriterion {
+            Default::default()
+        }
+    }
+    ///The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The currency of the comparison. `usd` covers `usd`, `usdc`, and custom stablecoins backed by USD. `eur` covers `eur`, `eurc`, and custom stablecoins backed by EUR.",
+    ///  "examples": [
+    ///    "usd"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "usd",
+    ///    "eur"
+    ///  ],
+    ///  "x-enum-varnames": [
+    ///    "TransferAmountCriterionCurrencyUsd",
+    ///    "TransferAmountCriterionCurrencyEur"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferAmountCriterionCurrency {
+        #[serde(rename = "usd")]
+        Usd,
+        #[serde(rename = "eur")]
+        Eur,
+    }
+    impl ::std::convert::From<&Self> for TransferAmountCriterionCurrency {
+        fn from(value: &TransferAmountCriterionCurrency) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferAmountCriterionCurrency {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Usd => f.write_str("usd"),
+                Self::Eur => f.write_str("eur"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferAmountCriterionCurrency {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "usd" => Ok(Self::Usd),
+                "eur" => Ok(Self::Eur),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferAmountCriterionCurrency {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferAmountCriterionCurrency {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferAmountCriterionCurrency {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The operator to use for the comparison. The larger eligible leg of the transfer will be on the left-hand side of the operator, and the `amount` field will be on the right-hand side.",
+    ///  "examples": [
+    ///    "<="
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "GreaterThan",
+    ///    "GreaterThanOrEqual",
+    ///    "LessThan",
+    ///    "LessThanOrEqual",
+    ///    "Equal"
+    ///  ],
+    ///  "x-enum-varnames": [
+    ///    "TransferAmountCriterionOperatorGreaterThan",
+    ///    "TransferAmountCriterionOperatorGreaterThanEqual",
+    ///    "TransferAmountCriterionOperatorLessThan",
+    ///    "TransferAmountCriterionOperatorLessThanEqual",
+    ///    "TransferAmountCriterionOperatorEqualEqual"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferAmountCriterionOperator {
+        GreaterThan,
+        GreaterThanOrEqual,
+        LessThan,
+        LessThanOrEqual,
+        Equal,
+    }
+    impl ::std::convert::From<&Self> for TransferAmountCriterionOperator {
+        fn from(value: &TransferAmountCriterionOperator) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferAmountCriterionOperator {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::GreaterThan => f.write_str("GreaterThan"),
+                Self::GreaterThanOrEqual => f.write_str("GreaterThanOrEqual"),
+                Self::LessThan => f.write_str("LessThan"),
+                Self::LessThanOrEqual => f.write_str("LessThanOrEqual"),
+                Self::Equal => f.write_str("Equal"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferAmountCriterionOperator {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "GreaterThan" => Ok(Self::GreaterThan),
+                "GreaterThanOrEqual" => Ok(Self::GreaterThanOrEqual),
+                "LessThan" => Ok(Self::LessThan),
+                "LessThanOrEqual" => Ok(Self::LessThanOrEqual),
+                "Equal" => Ok(Self::Equal),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferAmountCriterionOperator {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferAmountCriterionOperator {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferAmountCriterionOperator {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///The type of criterion to use. This should be `transferAmount`.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The type of criterion to use. This should be `transferAmount`.",
+    ///  "examples": [
+    ///    "transferAmount"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "transferAmount"
+    ///  ],
+    ///  "x-enum-varnames": [
+    ///    "TransferAmountCriterionTypeTransferAmount"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferAmountCriterionType {
+        #[serde(rename = "transferAmount")]
+        TransferAmount,
+    }
+    impl ::std::convert::From<&Self> for TransferAmountCriterionType {
+        fn from(value: &TransferAmountCriterionType) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferAmountCriterionType {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::TransferAmount => f.write_str("transferAmount"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferAmountCriterionType {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "transferAmount" => Ok(Self::TransferAmount),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferAmountCriterionType {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferAmountCriterionType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferAmountCriterionType {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///A set of criteria that must all match for the transfer rule to apply. The `evmAddress`, `evmNetwork`, `solAddress`, and `solNetwork` criteria apply only to onchain transfer targets. The `transferAmount` criterion applies to every transfer target.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "A set of criteria that must all match for the transfer rule to apply. The `evmAddress`, `evmNetwork`, `solAddress`, and `solNetwork` criteria apply only to onchain transfer targets. The `transferAmount` criterion applies to every transfer target.",
+    ///  "examples": [
+    ///    [
+    ///      {
+    ///        "addresses": [
+    ///          "0x742d35Cc6634C0532925a3b844Bc454e4438f44e"
+    ///        ],
+    ///        "operator": "in",
+    ///        "type": "evmAddress"
+    ///      },
+    ///      {
+    ///        "amount": "10000.00",
+    ///        "currency": "usd",
+    ///        "operator": "<=",
+    ///        "type": "transferAmount"
+    ///      }
+    ///    ]
+    ///  ],
+    ///  "type": "array",
+    ///  "items": {
+    ///    "oneOf": [
+    ///      {
+    ///        "$ref": "#/components/schemas/EvmAddressCriterion"
+    ///      },
+    ///      {
+    ///        "$ref": "#/components/schemas/EvmNetworkCriterion"
+    ///      },
+    ///      {
+    ///        "$ref": "#/components/schemas/SolAddressCriterion"
+    ///      },
+    ///      {
+    ///        "$ref": "#/components/schemas/SolNetworkCriterion"
+    ///      },
+    ///      {
+    ///        "$ref": "#/components/schemas/TransferAmountCriterion"
+    ///      }
+    ///    ]
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(transparent)]
+    pub struct TransferCriteria(pub ::std::vec::Vec<TransferCriteriaItem>);
+    impl ::std::ops::Deref for TransferCriteria {
+        type Target = ::std::vec::Vec<TransferCriteriaItem>;
+        fn deref(&self) -> &::std::vec::Vec<TransferCriteriaItem> {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<TransferCriteria> for ::std::vec::Vec<TransferCriteriaItem> {
+        fn from(value: TransferCriteria) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&TransferCriteria> for TransferCriteria {
+        fn from(value: &TransferCriteria) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::convert::From<::std::vec::Vec<TransferCriteriaItem>> for TransferCriteria {
+        fn from(value: ::std::vec::Vec<TransferCriteriaItem>) -> Self {
+            Self(value)
+        }
+    }
+    ///`TransferCriteriaItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "oneOf": [
+    ///    {
+    ///      "$ref": "#/components/schemas/EvmAddressCriterion"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/EvmNetworkCriterion"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/SolAddressCriterion"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/SolNetworkCriterion"
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/TransferAmountCriterion"
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(untagged)]
+    pub enum TransferCriteriaItem {
+        EvmAddressCriterion(EvmAddressCriterion),
+        EvmNetworkCriterion(EvmNetworkCriterion),
+        SolAddressCriterion(SolAddressCriterion),
+        SolNetworkCriterion(SolNetworkCriterion),
+        TransferAmountCriterion(TransferAmountCriterion),
+    }
+    impl ::std::convert::From<&Self> for TransferCriteriaItem {
+        fn from(value: &TransferCriteriaItem) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::convert::From<EvmAddressCriterion> for TransferCriteriaItem {
+        fn from(value: EvmAddressCriterion) -> Self {
+            Self::EvmAddressCriterion(value)
+        }
+    }
+    impl ::std::convert::From<EvmNetworkCriterion> for TransferCriteriaItem {
+        fn from(value: EvmNetworkCriterion) -> Self {
+            Self::EvmNetworkCriterion(value)
+        }
+    }
+    impl ::std::convert::From<SolAddressCriterion> for TransferCriteriaItem {
+        fn from(value: SolAddressCriterion) -> Self {
+            Self::SolAddressCriterion(value)
+        }
+    }
+    impl ::std::convert::From<SolNetworkCriterion> for TransferCriteriaItem {
+        fn from(value: SolNetworkCriterion) -> Self {
+            Self::SolNetworkCriterion(value)
+        }
+    }
+    impl ::std::convert::From<TransferAmountCriterion> for TransferCriteriaItem {
+        fn from(value: TransferAmountCriterion) -> Self {
+            Self::TransferAmountCriterion(value)
         }
     }
     ///Additional details about the transfer. For example, if the transfer was sent to a deposit destination, the information about that destination will be included in this field.
@@ -118349,6 +121948,220 @@ pub mod types {
             Default::default()
         }
     }
+    ///A stable, machine-readable code indicating why the transfer reached the terminal `failed` state. New values may be added over time, so clients should tolerate an unrecognized value by falling back to `failureMessage`. See the [failures reference](https://docs.cdp.coinbase.com/api-reference/v2/failures#transfers) for per-code detail, including retry guidance.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "A stable, machine-readable code indicating why the transfer reached the terminal `failed` state. New values may be added over time, so clients should tolerate an unrecognized value by falling back to `failureMessage`. See the [failures reference](https://docs.cdp.coinbase.com/api-reference/v2/failures#transfers) for per-code detail, including retry guidance.",
+    ///  "examples": [
+    ///    "insufficient_balance"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "risk_review_rejected",
+    ///    "insufficient_balance",
+    ///    "quote_validation_failed",
+    ///    "validation_failed",
+    ///    "timeout",
+    ///    "reversed",
+    ///    "provider_error",
+    ///    "internal_error",
+    ///    "capability_rejected",
+    ///    "generic_failure"
+    ///  ],
+    ///  "x-audience": "public",
+    ///  "x-enum-descriptions": [
+    ///    "A risk or compliance review rejected the transfer.",
+    ///    "The source account did not have sufficient balance to complete the transfer at execution time.",
+    ///    "The transfer's quote failed re-validation at execution time, for example because market conditions changed.",
+    ///    "A business validation rule failed during execution.",
+    ///    "The transfer timed out waiting for a downstream step to complete within the allotted completion window, and is now terminally `failed`.",
+    ///    "The funding deposit backing this transfer was reversed (for example, an ACH return or chargeback) before the transfer completed.",
+    ///    "A downstream payment provider or rail failed the transfer for a non-retryable reason not otherwise categorized.",
+    ///    "An internal orchestration error caused the failure.",
+    ///    "The account is not permitted to move money this way (for example, a restricted account); retrying the same request will keep failing until the restriction is lifted.",
+    ///    "The transfer failed for a reason that has not been categorized into a specific failure code. Consult `failureMessage` for detail."
+    ///  ],
+    ///  "x-failure-instructions": {
+    ///    "capability_rejected": "The account is not permitted to move money this way, for example because it is restricted.\n\n**Steps to resolve:**\n1. Resolve the underlying restriction before attempting another transfer.\n2. Contact CDP support if you believe the restriction is incorrect.\n\n**Retryable:** No, until the restriction is lifted.",
+    ///    "generic_failure": "The transfer failed for a reason that has not been categorized into a specific failure code. This is the catch-all used when no more specific `failureCode` applies; `failureMessage` carries the available detail.\n\n**Steps to resolve:**\n1. Read `failureMessage` for the specific reason.\n2. Contact CDP support with the `transferId` and `failureMessage` if the cause is unclear.\n\n**Retryable:** No. Do not retry the same transfer; if `failureMessage` indicates a transient cause, create a new transfer instead.",
+    ///    "insufficient_balance": "The source account did not have sufficient balance to complete the transfer at execution time, even though it passed validation at creation.\n\n**Steps to resolve:**\n1. Confirm the current balance of the source account.\n2. Once funded, create a new transfer — the failed transfer itself cannot be re-executed.\n\n**Retryable:** No, not until the source account is funded, and only via a new transfer.",
+    ///    "internal_error": "An internal orchestration error caused the failure. This is not a fault in your request.\n\n**Steps to resolve:**\n1. Create a new transfer.\n2. Contact CDP support with the `transferId` if the error persists.\n\n**Retryable:** No, this transfer is terminal; create a new transfer instead of retrying this one.",
+    ///    "provider_error": "A downstream payment provider or rail failed the transfer for a non-retryable reason not otherwise categorized.\n\n**Steps to resolve:**\n1. Contact CDP support with the `transferId` and `failureMessage`.\n\n**Retryable:** No, unless CDP support indicates otherwise for this specific case.",
+    ///    "quote_validation_failed": "The transfer's quote failed re-validation at execution time, for example because market conditions changed between quoting and execution.\n\n**Steps to resolve:**\n1. Create a new transfer to obtain a fresh quote.\n2. Execute the new transfer promptly, before it expires.\n\n**Retryable:** No, create a new transfer instead of retrying this one.",
+    ///    "reversed": "The funding deposit backing this transfer was reversed (for example, an ACH return or chargeback) before the transfer completed.\n\n**Steps to resolve:**\n1. Resupply the source funds through a new, valid deposit.\n2. Create a new transfer once funds are confirmed.\n\n**Retryable:** No, until the source funds are resupplied.",
+    ///    "risk_review_rejected": "A risk or compliance review rejected the transfer.\n\n**Steps to resolve:**\n1. The transfer will not complete as submitted; do not retry it unchanged.\n2. Contact CDP support with the `transferId` if you believe this was rejected in error.\n\n**Retryable:** No.",
+    ///    "timeout": "The transfer timed out waiting for a downstream step to complete within the allotted completion window. This is a terminal state: the transfer will not resolve asynchronously once it has reached `failed` with this code.\n\n**Steps to resolve:**\n1. Treat the transfer as terminally failed; it will not transition out of `failed`.\n2. Create a new transfer if you still want to move the funds.\n\n**Retryable:** No, this transfer is terminal; create a new transfer instead of retrying this one.",
+    ///    "validation_failed": "A generic business validation rule failed during execution.\n\n**Steps to resolve:**\n1. Review `failureMessage` for the specific rule that failed.\n2. Contact CDP support with the `transferId` if the cause is unclear.\n\n**Retryable:** Depends on the underlying rule; see `failureMessage`."
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferFailureCode {
+        #[serde(rename = "risk_review_rejected")]
+        RiskReviewRejected,
+        #[serde(rename = "insufficient_balance")]
+        InsufficientBalance,
+        #[serde(rename = "quote_validation_failed")]
+        QuoteValidationFailed,
+        #[serde(rename = "validation_failed")]
+        ValidationFailed,
+        #[serde(rename = "timeout")]
+        Timeout,
+        #[serde(rename = "reversed")]
+        Reversed,
+        #[serde(rename = "provider_error")]
+        ProviderError,
+        #[serde(rename = "internal_error")]
+        InternalError,
+        #[serde(rename = "capability_rejected")]
+        CapabilityRejected,
+        #[serde(rename = "generic_failure")]
+        GenericFailure,
+    }
+    impl ::std::convert::From<&Self> for TransferFailureCode {
+        fn from(value: &TransferFailureCode) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferFailureCode {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::RiskReviewRejected => f.write_str("risk_review_rejected"),
+                Self::InsufficientBalance => f.write_str("insufficient_balance"),
+                Self::QuoteValidationFailed => f.write_str("quote_validation_failed"),
+                Self::ValidationFailed => f.write_str("validation_failed"),
+                Self::Timeout => f.write_str("timeout"),
+                Self::Reversed => f.write_str("reversed"),
+                Self::ProviderError => f.write_str("provider_error"),
+                Self::InternalError => f.write_str("internal_error"),
+                Self::CapabilityRejected => f.write_str("capability_rejected"),
+                Self::GenericFailure => f.write_str("generic_failure"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferFailureCode {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "risk_review_rejected" => Ok(Self::RiskReviewRejected),
+                "insufficient_balance" => Ok(Self::InsufficientBalance),
+                "quote_validation_failed" => Ok(Self::QuoteValidationFailed),
+                "validation_failed" => Ok(Self::ValidationFailed),
+                "timeout" => Ok(Self::Timeout),
+                "reversed" => Ok(Self::Reversed),
+                "provider_error" => Ok(Self::ProviderError),
+                "internal_error" => Ok(Self::InternalError),
+                "capability_rejected" => Ok(Self::CapabilityRejected),
+                "generic_failure" => Ok(Self::GenericFailure),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferFailureCode {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferFailureCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferFailureCode {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Structured, machine-readable information about why a transfer failed. Always present when `status` is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Structured, machine-readable information about why a transfer failed. Always present when `status` is `failed` (a `generic_failure` code is used when no more specific code applies), and omitted otherwise.",
+    ///  "examples": [
+    ///    {
+    ///      "failureCode": "insufficient_balance",
+    ///      "failureLink": "https://docs.cdp.coinbase.com/api-reference/v2/failures#insufficient_balance",
+    ///      "failureMessage": "Insufficient balance to complete this transfer."
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "failureCode",
+    ///    "failureLink",
+    ///    "failureMessage"
+    ///  ],
+    ///  "properties": {
+    ///    "failureCode": {
+    ///      "$ref": "#/components/schemas/TransferFailureCode"
+    ///    },
+    ///    "failureLink": {
+    ///      "description": "A link to documentation with detail on this `failureCode`, including cause, resolution steps, and retry guidance.",
+    ///      "examples": [
+    ///        "https://docs.cdp.coinbase.com/api-reference/v2/failures#insufficient_balance"
+    ///      ],
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/Url"
+    ///        }
+    ///      ]
+    ///    },
+    ///    "failureMessage": {
+    ///      "description": "A human-readable description of why the transfer failed.",
+    ///      "examples": [
+    ///        "Insufficient balance to complete this transfer."
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct TransferFailureDetails {
+        #[serde(rename = "failureCode")]
+        pub failure_code: TransferFailureCode,
+        ///A link to documentation with detail on this `failureCode`, including cause, resolution steps, and retry guidance.
+        #[serde(rename = "failureLink")]
+        pub failure_link: Url,
+        ///A human-readable description of why the transfer failed.
+        #[serde(rename = "failureMessage")]
+        pub failure_message: ::std::string::String,
+    }
+    impl ::std::convert::From<&TransferFailureDetails> for TransferFailureDetails {
+        fn from(value: &TransferFailureDetails) -> Self {
+            value.clone()
+        }
+    }
+    impl TransferFailureDetails {
+        pub fn builder() -> builder::TransferFailureDetails {
+            Default::default()
+        }
+    }
     ///A single fee for a transfer.
     ///
     /// <details><summary>JSON schema</summary>
@@ -118626,7 +122439,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "asset": {
-    ///      "description": "The symbol of the asset for the amount. This must be one of the assets of the source or target.",
+    ///      "description": "The symbol of the asset for the amount. It must match the asset of the source when `amountType` is `source` (the default), or the asset of the target when `amountType` is `target`.",
     ///      "examples": [
     ///        "usd"
     ///      ],
@@ -118706,7 +122519,7 @@ pub mod types {
             default = "defaults::transfer_request_amount_type"
         )]
         pub amount_type: TransferRequestAmountType,
-        ///The symbol of the asset for the amount. This must be one of the assets of the source or target.
+        ///The symbol of the asset for the amount. It must match the asset of the source when `amountType` is `source` (the default), or the asset of the target when `amountType` is `target`.
         pub asset: Asset,
         ///Whether to immediately execute the transfer. If false, the transfer will be created in quoted status and must be executed manually via the /execute endpoint.
         pub execute: bool,
@@ -118824,6 +122637,231 @@ pub mod types {
     impl ::std::default::Default for TransferRequestAmountType {
         fn default() -> Self {
             TransferRequestAmountType::Source
+        }
+    }
+    ///`TransferRule`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "title": "TransferRule",
+    ///  "required": [
+    ///    "action",
+    ///    "criteria",
+    ///    "operation"
+    ///  ],
+    ///  "properties": {
+    ///    "action": {
+    ///      "description": "Whether matching the rule rejects or accepts the transfer.",
+    ///      "examples": [
+    ///        "accept"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "reject",
+    ///        "accept"
+    ///      ],
+    ///      "x-enum-varnames": [
+    ///        "TransferRuleActionReject",
+    ///        "TransferRuleActionAccept"
+    ///      ]
+    ///    },
+    ///    "criteria": {
+    ///      "$ref": "#/components/schemas/TransferCriteria"
+    ///    },
+    ///    "operation": {
+    ///      "description": "The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.",
+    ///      "examples": [
+    ///        "transfer"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "transfer"
+    ///      ]
+    ///    }
+    ///  },
+    ///  "x-audience": "public"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct TransferRule {
+        ///Whether matching the rule rejects or accepts the transfer.
+        pub action: TransferRuleAction,
+        pub criteria: TransferCriteria,
+        ///The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.
+        pub operation: TransferRuleOperation,
+    }
+    impl ::std::convert::From<&TransferRule> for TransferRule {
+        fn from(value: &TransferRule) -> Self {
+            value.clone()
+        }
+    }
+    impl TransferRule {
+        pub fn builder() -> builder::TransferRule {
+            Default::default()
+        }
+    }
+    ///Whether matching the rule rejects or accepts the transfer.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Whether matching the rule rejects or accepts the transfer.",
+    ///  "examples": [
+    ///    "accept"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "reject",
+    ///    "accept"
+    ///  ],
+    ///  "x-enum-varnames": [
+    ///    "TransferRuleActionReject",
+    ///    "TransferRuleActionAccept"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferRuleAction {
+        #[serde(rename = "reject")]
+        Reject,
+        #[serde(rename = "accept")]
+        Accept,
+    }
+    impl ::std::convert::From<&Self> for TransferRuleAction {
+        fn from(value: &TransferRuleAction) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferRuleAction {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Reject => f.write_str("reject"),
+                Self::Accept => f.write_str("accept"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferRuleAction {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "reject" => Ok(Self::Reject),
+                "accept" => Ok(Self::Accept),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferRuleAction {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferRuleAction {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferRuleAction {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The custodial operation to which the rule applies. Transfer rules are accepted only in policies for custodial wallets.",
+    ///  "examples": [
+    ///    "transfer"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "transfer"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum TransferRuleOperation {
+        #[serde(rename = "transfer")]
+        Transfer,
+    }
+    impl ::std::convert::From<&Self> for TransferRuleOperation {
+        fn from(value: &TransferRuleOperation) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for TransferRuleOperation {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Transfer => f.write_str("transfer"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for TransferRuleOperation {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "transfer" => Ok(Self::Transfer),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for TransferRuleOperation {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for TransferRuleOperation {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for TransferRuleOperation {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
         }
     }
     ///The source of the transfer.
@@ -119082,7 +123120,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "asset": {
-    ///      "description": "The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`.",
+    ///      "description": "The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`.",
     ///      "examples": [
     ///        "usdc"
     ///      ],
@@ -119101,7 +123139,7 @@ pub mod types {
         ///The ID of the Account.
         #[serde(rename = "accountId")]
         pub account_id: AccountId,
-        ///The asset symbol. Supported values are `usdc`, `eurc`, `usd`, and `eur`.
+        ///The asset symbol. Supported values are `usdc`, `eurc`, `ousd`, `pyusd`, `rlusd`, `usd`, and `eur`.
         pub asset: Asset,
     }
     impl ::std::convert::From<&TransfersAccount> for TransfersAccount {
@@ -119131,12 +123169,20 @@ pub mod types {
     ///          "line1": "456 Oak Ave",
     ///          "postCode": "75001"
     ///        },
+    ///        "financialServiceProvider": {
+    ///          "identifier": {
+    ///            "type": "registry_id",
+    ///            "value": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+    ///          },
+    ///          "name": "Example Beneficiary VASP"
+    ///        },
     ///        "name": "Jane Smith",
     ///        "walletType": "custodial"
     ///      },
     ///      "isIntermediary": true,
     ///      "isSelf": false,
     ///      "originator": {
+    ///        "accountNumber": "123456789",
     ///        "address": {
     ///          "city": "San Francisco",
     ///          "countryCode": "US",
@@ -119150,10 +123196,7 @@ pub mod types {
     ///          "month": "08",
     ///          "year": "1990"
     ///        },
-    ///        "financialInstitution": "PayPal, Inc.",
-    ///        "name": "John Doe",
-    ///        "personalId": "123-45-6789",
-    ///        "virtualAssetServiceProvider": {
+    ///        "financialServiceProvider": {
     ///          "address": {
     ///            "city": "San Francisco",
     ///            "countryCode": "US",
@@ -119162,9 +123205,14 @@ pub mod types {
     ///            "postCode": "94105",
     ///            "state": "California"
     ///          },
-    ///          "identifier": "5493001KJTIIGC8Y1R17",
+    ///          "identifier": {
+    ///            "type": "lei",
+    ///            "value": "5493001KJTIIGC8Y1R17"
+    ///          },
     ///          "name": "Fidelity Digital Asset Services, LLC"
-    ///        }
+    ///        },
+    ///        "name": "John Doe",
+    ///        "personalId": "123-45-6789"
     ///      }
     ///    }
     ///  ],
@@ -119282,13 +123330,26 @@ pub mod types {
     pub struct TravelRuleBeneficiary {
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub address: ::std::option::Option<PhysicalAddress>,
-        ///Name of the financial institution.
+        /**Name of the financial institution.
+
+        > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+        > for backward compatibility; no removal date has been announced. Replacement:
+        > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+        > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+        > Do not send both fields for the same party.*/
         #[serde(
             rename = "financialInstitution",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub financial_institution: ::std::option::Option<::std::string::String>,
+        ///Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+        #[serde(
+            rename = "financialServiceProvider",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub financial_service_provider: ::std::option::Option<FinancialServiceProvider>,
         ///Full name of the party.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub name: ::std::option::Option<::std::string::String>,
@@ -119310,6 +123371,7 @@ pub mod types {
             Self {
                 address: Default::default(),
                 financial_institution: Default::default(),
+                financial_service_provider: Default::default(),
                 name: Default::default(),
                 wallet_type: Default::default(),
             }
@@ -119415,6 +123477,14 @@ pub mod types {
     ///    {
     ///      "type": "object",
     ///      "properties": {
+    ///        "accountNumber": {
+    ///          "description": "The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.",
+    ///          "examples": [
+    ///            "123456789"
+    ///          ],
+    ///          "type": "string",
+    ///          "x-audience": "public"
+    ///        },
     ///        "dateOfBirth": {
     ///          "description": "Date of birth of the originator. Required by certain jurisdictions (such as Coinbase Luxembourg) to satisfy Travel Rule reporting obligations.",
     ///          "examples": [
@@ -119438,14 +123508,15 @@ pub mod types {
     ///          "type": "string"
     ///        },
     ///        "virtualAssetServiceProvider": {
-    ///          "description": "Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.",
+    ///          "description": "Information about the originating Virtual Asset Service Provider (VASP) that\nhandles cryptocurrency or other virtual assets on behalf of customers.\n\n> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted\n> for backward compatibility; no removal date has been announced. Replacement:\n> `financialServiceProvider` with the same `name` and `address` and a typed\n> `identifier`. This party, the intermediary send originator, accepts\n> `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`\n> string is passed through unchanged and is not converted into a typed\n> identifier. Do not send this field and `financialServiceProvider` for the\n> same party.",
+    ///          "deprecated": true,
     ///          "type": "object",
     ///          "properties": {
     ///            "address": {
     ///              "$ref": "#/components/schemas/PhysicalAddress"
     ///            },
     ///            "identifier": {
-    ///              "description": "The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).",
+    ///              "description": "Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.",
     ///              "examples": [
     ///                "5493001KJTIIGC8Y1R17"
     ///              ],
@@ -119468,6 +123539,13 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct TravelRuleOriginator {
+        ///The originator's account number at their originating financial institution. Required for intermediary transfers where the originator is not directly custodied; omit otherwise.
+        #[serde(
+            rename = "accountNumber",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub account_number: ::std::option::Option<::std::string::String>,
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub address: ::std::option::Option<PhysicalAddress>,
         ///Date of birth of the originator. Required by certain jurisdictions (such as Coinbase Luxembourg) to satisfy Travel Rule reporting obligations.
@@ -119477,13 +123555,26 @@ pub mod types {
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub date_of_birth: ::std::option::Option<DateOfBirth>,
-        ///Name of the financial institution.
+        /**Name of the financial institution.
+
+        > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+        > for backward compatibility; no removal date has been announced. Replacement:
+        > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+        > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+        > Do not send both fields for the same party.*/
         #[serde(
             rename = "financialInstitution",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub financial_institution: ::std::option::Option<::std::string::String>,
+        ///Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+        #[serde(
+            rename = "financialServiceProvider",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub financial_service_provider: ::std::option::Option<FinancialServiceProvider>,
         ///Full name of the party.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub name: ::std::option::Option<::std::string::String>,
@@ -119510,9 +123601,11 @@ pub mod types {
     impl ::std::default::Default for TravelRuleOriginator {
         fn default() -> Self {
             Self {
+                account_number: Default::default(),
                 address: Default::default(),
                 date_of_birth: Default::default(),
                 financial_institution: Default::default(),
+                financial_service_provider: Default::default(),
                 name: Default::default(),
                 personal_id: Default::default(),
                 virtual_asset_service_provider: Default::default(),
@@ -119524,20 +123617,31 @@ pub mod types {
             Default::default()
         }
     }
-    ///Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.
+    /**Information about the originating Virtual Asset Service Provider (VASP) that
+    handles cryptocurrency or other virtual assets on behalf of customers.
+
+    > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+    > for backward compatibility; no removal date has been announced. Replacement:
+    > `financialServiceProvider` with the same `name` and `address` and a typed
+    > `identifier`. This party, the intermediary send originator, accepts
+    > `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`
+    > string is passed through unchanged and is not converted into a typed
+    > identifier. Do not send this field and `financialServiceProvider` for the
+    > same party.*/
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "Information about the originating Virtual Asset Service Provider (VASP) that handles cryptocurrency or other virtual assets on behalf of customers.",
+    ///  "description": "Information about the originating Virtual Asset Service Provider (VASP) that\nhandles cryptocurrency or other virtual assets on behalf of customers.\n\n> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted\n> for backward compatibility; no removal date has been announced. Replacement:\n> `financialServiceProvider` with the same `name` and `address` and a typed\n> `identifier`. This party, the intermediary send originator, accepts\n> `identifier.type` of `registry_id` (a UUID) or `lei`. The legacy `identifier`\n> string is passed through unchanged and is not converted into a typed\n> identifier. Do not send this field and `financialServiceProvider` for the\n> same party.",
+    ///  "deprecated": true,
     ///  "type": "object",
     ///  "properties": {
     ///    "address": {
     ///      "$ref": "#/components/schemas/PhysicalAddress"
     ///    },
     ///    "identifier": {
-    ///      "description": "The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).",
+    ///      "description": "Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.",
     ///      "examples": [
     ///        "5493001KJTIIGC8Y1R17"
     ///      ],
@@ -119558,7 +123662,7 @@ pub mod types {
     pub struct TravelRuleOriginatorVirtualAssetServiceProvider {
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub address: ::std::option::Option<PhysicalAddress>,
-        ///The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).
+        ///Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub identifier: ::std::option::Option<::std::string::String>,
         ///The name of the originating Virtual Asset Service Provider (VASP).
@@ -119612,11 +123716,30 @@ pub mod types {
     ///      "$ref": "#/components/schemas/PhysicalAddress"
     ///    },
     ///    "financialInstitution": {
-    ///      "description": "Name of the financial institution.",
+    ///      "description": "Name of the financial institution.\n\n> **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted\n> for backward compatibility; no removal date has been announced. Replacement:\n> `financialServiceProvider.name` with a typed `identifier` — `registry_id` on\n> the beneficiary, `registry_id` or `lei` on the intermediary send originator.\n> Do not send both fields for the same party.",
+    ///      "deprecated": true,
     ///      "examples": [
     ///        "PayPal, Inc."
     ///      ],
     ///      "type": "string"
+    ///    },
+    ///    "financialServiceProvider": {
+    ///      "description": "Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.",
+    ///      "examples": [
+    ///        {
+    ///          "identifier": {
+    ///            "type": "registry_id",
+    ///            "value": "3f2504e0-4f89-41d3-9a0c-0305e82c3301"
+    ///          },
+    ///          "name": "Fidelity Digital Asset Services, LLC"
+    ///        }
+    ///      ],
+    ///      "allOf": [
+    ///        {
+    ///          "$ref": "#/components/schemas/FinancialServiceProvider"
+    ///        }
+    ///      ],
+    ///      "x-audience": "public"
     ///    },
     ///    "name": {
     ///      "description": "Full name of the party.",
@@ -119633,13 +123756,26 @@ pub mod types {
     pub struct TravelRuleParty {
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub address: ::std::option::Option<PhysicalAddress>,
-        ///Name of the financial institution.
+        /**Name of the financial institution.
+
+        > **Deprecation Notice:** Superseded by `financialServiceProvider`. Accepted
+        > for backward compatibility; no removal date has been announced. Replacement:
+        > `financialServiceProvider.name` with a typed `identifier` — `registry_id` on
+        > the beneficiary, `registry_id` or `lei` on the intermediary send originator.
+        > Do not send both fields for the same party.*/
         #[serde(
             rename = "financialInstitution",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
         pub financial_institution: ::std::option::Option<::std::string::String>,
+        ///Structured financial service provider for this party. On the beneficiary, `identifier.type` must be `registry_id`. On the originator, either `registry_id` or `lei` is accepted, and only when `isIntermediary` is true.
+        #[serde(
+            rename = "financialServiceProvider",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub financial_service_provider: ::std::option::Option<FinancialServiceProvider>,
         ///Full name of the party.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub name: ::std::option::Option<::std::string::String>,
@@ -119654,6 +123790,7 @@ pub mod types {
             Self {
                 address: Default::default(),
                 financial_institution: Default::default(),
+                financial_service_provider: Default::default(),
                 name: Default::default(),
             }
         }
@@ -119839,6 +123976,119 @@ pub mod types {
     impl UnmatchedPolicyRule {
         pub fn builder() -> builder::UnmatchedPolicyRule {
             Default::default()
+        }
+    }
+    ///The request body to apply a policy to an account.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The request body to apply a policy to an account.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "accountPolicyId"
+    ///  ],
+    ///  "properties": {
+    ///    "accountPolicyId": {
+    ///      "$ref": "#/components/schemas/AccountPolicyId"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct UpdateAccountPolicyRequest {
+        #[serde(rename = "accountPolicyId")]
+        pub account_policy_id: AccountPolicyId,
+    }
+    impl ::std::convert::From<&UpdateAccountPolicyRequest> for UpdateAccountPolicyRequest {
+        fn from(value: &UpdateAccountPolicyRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl UpdateAccountPolicyRequest {
+        pub fn builder() -> builder::UpdateAccountPolicyRequest {
+            Default::default()
+        }
+    }
+    ///`UpdateAccountPolicyXIdempotencyKey`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "maxLength": 128,
+    ///  "minLength": 1
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct UpdateAccountPolicyXIdempotencyKey(::std::string::String);
+    impl ::std::ops::Deref for UpdateAccountPolicyXIdempotencyKey {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<UpdateAccountPolicyXIdempotencyKey> for ::std::string::String {
+        fn from(value: UpdateAccountPolicyXIdempotencyKey) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&UpdateAccountPolicyXIdempotencyKey>
+        for UpdateAccountPolicyXIdempotencyKey
+    {
+        fn from(value: &UpdateAccountPolicyXIdempotencyKey) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for UpdateAccountPolicyXIdempotencyKey {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            if value.chars().count() > 128usize {
+                return Err("longer than 128 characters".into());
+            }
+            if value.chars().count() < 1usize {
+                return Err("shorter than 1 characters".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for UpdateAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for UpdateAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for UpdateAccountPolicyXIdempotencyKey {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for UpdateAccountPolicyXIdempotencyKey {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`UpdateCustomerByIdXIdempotencyKey`
@@ -121933,13 +126183,151 @@ pub mod types {
                 })
         }
     }
-    ///Server-injected labels returned for user-scoped subscriptions.
+    /**Labels accepted for `payment_link.*`, `invoicing.*`, and `checkout.*` subscriptions.
+    Omit labels or use an empty object to receive production events by default.
+    The `sandbox` label must be supplied if you'd like to receive sandbox events.
+    */
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "Server-injected labels returned for user-scoped subscriptions.",
+    ///  "description": "Labels accepted for `payment_link.*`, `invoicing.*`, and `checkout.*` subscriptions.\nOmit labels or use an empty object to receive production events by default.\nThe `sandbox` label must be supplied if you'd like to receive sandbox events.\n",
+    ///  "examples": [
+    ///    {
+    ///      "sandbox": "true"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "properties": {
+    ///    "sandbox": {
+    ///      "description": "Whether to receive sandbox events. Defaults to `\"false\"` when omitted.",
+    ///      "examples": [
+    ///        "true"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "true",
+    ///        "false"
+    ///      ]
+    ///    }
+    ///  },
+    ///  "additionalProperties": false
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    #[serde(deny_unknown_fields)]
+    pub struct UserWebhookLabels {
+        ///Whether to receive sandbox events. Defaults to `"false"` when omitted.
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub sandbox: ::std::option::Option<UserWebhookLabelsSandbox>,
+    }
+    impl ::std::convert::From<&UserWebhookLabels> for UserWebhookLabels {
+        fn from(value: &UserWebhookLabels) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for UserWebhookLabels {
+        fn default() -> Self {
+            Self {
+                sandbox: Default::default(),
+            }
+        }
+    }
+    impl UserWebhookLabels {
+        pub fn builder() -> builder::UserWebhookLabels {
+            Default::default()
+        }
+    }
+    ///Whether to receive sandbox events. Defaults to `"false"` when omitted.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Whether to receive sandbox events. Defaults to `\"false\"` when omitted.",
+    ///  "examples": [
+    ///    "true"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "true",
+    ///    "false"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum UserWebhookLabelsSandbox {
+        #[serde(rename = "true")]
+        True,
+        #[serde(rename = "false")]
+        False,
+    }
+    impl ::std::convert::From<&Self> for UserWebhookLabelsSandbox {
+        fn from(value: &UserWebhookLabelsSandbox) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for UserWebhookLabelsSandbox {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::True => f.write_str("true"),
+                Self::False => f.write_str("false"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for UserWebhookLabelsSandbox {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "true" => Ok(Self::True),
+                "false" => Ok(Self::False),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for UserWebhookLabelsSandbox {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for UserWebhookLabelsSandbox {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for UserWebhookLabelsSandbox {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Labels returned for user-scoped subscriptions, including the server-injected user UUID.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Labels returned for user-scoped subscriptions, including the server-injected user UUID.",
     ///  "type": "object",
     ///  "required": [
     ///    "sandbox",
@@ -122158,7 +126546,7 @@ pub mod types {
     ///      "description": "The vault's current metrics. Only present once at least one metrics snapshot has been observed for the vault.",
     ///      "examples": [
     ///        {
-    ///          "apyBps": 500,
+    ///          "apyBps": 590,
     ///          "apyUpdatedAt": "2026-09-22T00:00:00Z",
     ///          "tvl": "1000",
     ///          "tvlUpdatedAt": "2026-09-22T00:00:00Z"
@@ -122174,7 +126562,7 @@ pub mod types {
     ///      "$ref": "#/components/schemas/LendNetwork"
     ///    },
     ///    "performanceFeeBps": {
-    ///      "description": "Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee.",
+    ///      "description": "Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards.",
     ///      "examples": [
     ///        2000
     ///      ],
@@ -122219,7 +126607,7 @@ pub mod types {
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub metrics: ::std::option::Option<VaultMetrics>,
         pub network: LendNetwork,
-        ///Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee.
+        ///Your performance fee, in basis points. CDP charges an additional fee equal to currently 10% (1000 bps) of your fee. The fee applies to base yield only and does not apply to incentive rewards. `metrics.apyBps` includes those rewards.
         #[serde(rename = "performanceFeeBps")]
         pub performance_fee_bps: i64,
         pub status: VaultStatus,
@@ -122594,6 +126982,159 @@ pub mod types {
             self.0.fmt(f)
         }
     }
+    ///Fields shared by vault deposit requests. Composed into `EoaVaultDepositRequest` and `SmartAccountVaultDepositRequest`,  which add their account-specific fields on top.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Fields shared by vault deposit requests. Composed into `EoaVaultDepositRequest` and `SmartAccountVaultDepositRequest`,  which add their account-specific fields on top.",
+    ///  "type": "object",
+    ///  "properties": {
+    ///    "amount": {
+    ///      "$ref": "#/components/schemas/VaultDepositAmount"
+    ///    },
+    ///    "receiver": {
+    ///      "$ref": "#/components/schemas/VaultDepositReceiver"
+    ///    },
+    ///    "vaultId": {
+    ///      "$ref": "#/components/schemas/VaultId"
+    ///    },
+    ///    "walletSecretId": {
+    ///      "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///      "examples": [
+    ///        "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///      ],
+    ///      "type": "string",
+    ///      "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VaultDepositRequest {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultDepositAmount>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub receiver: ::std::option::Option<VaultDepositReceiver>,
+        #[serde(
+            rename = "vaultId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub vault_id: ::std::option::Option<VaultId>,
+        ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+        #[serde(
+            rename = "walletSecretId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub wallet_secret_id: ::std::option::Option<VaultDepositRequestWalletSecretId>,
+    }
+    impl ::std::convert::From<&VaultDepositRequest> for VaultDepositRequest {
+        fn from(value: &VaultDepositRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::default::Default for VaultDepositRequest {
+        fn default() -> Self {
+            Self {
+                amount: Default::default(),
+                receiver: Default::default(),
+                vault_id: Default::default(),
+                wallet_secret_id: Default::default(),
+            }
+        }
+    }
+    impl VaultDepositRequest {
+        pub fn builder() -> builder::VaultDepositRequest {
+            Default::default()
+        }
+    }
+    ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///  "examples": [
+    ///    "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct VaultDepositRequestWalletSecretId(::std::string::String);
+    impl ::std::ops::Deref for VaultDepositRequestWalletSecretId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<VaultDepositRequestWalletSecretId> for ::std::string::String {
+        fn from(value: VaultDepositRequestWalletSecretId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&VaultDepositRequestWalletSecretId>
+        for VaultDepositRequestWalletSecretId
+    {
+        fn from(value: &VaultDepositRequestWalletSecretId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for VaultDepositRequestWalletSecretId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for VaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VaultDepositRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VaultDepositRequestWalletSecretId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
     ///Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to deposit without holding native gas tokens. Cannot be used together with `paymasterUrl`.
     ///
     /// <details><summary>JSON schema</summary>
@@ -122865,7 +127406,7 @@ pub mod types {
     /// </details>
     #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
     pub struct VaultMetrics {
-        ///The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.
+        ///The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.
         #[serde(
             rename = "apyBps",
             default,
@@ -123385,6 +127926,167 @@ pub mod types {
     impl ::std::fmt::Display for VaultWithdrawReceiver {
         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
             self.0.fmt(f)
+        }
+    }
+    /**Fields shared by vault withdrawal requests. Composed into `EoaVaultWithdrawRequest` and `SmartAccountVaultWithdrawRequest`, which add their account-specific fields on top.
+    Provide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.*/
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Fields shared by vault withdrawal requests. Composed into `EoaVaultWithdrawRequest` and `SmartAccountVaultWithdrawRequest`, which add their account-specific fields on top.\nProvide either `amount` or `withdrawAll: true`. `withdrawAll: false` is treated as omitted. Requests that set both `amount` and `withdrawAll: true`, or neither, are rejected with `invalid_request`.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "vaultId"
+    ///  ],
+    ///  "properties": {
+    ///    "amount": {
+    ///      "$ref": "#/components/schemas/VaultWithdrawAmount"
+    ///    },
+    ///    "maxSlippageBps": {
+    ///      "$ref": "#/components/schemas/VaultWithdrawMaxSlippageBps"
+    ///    },
+    ///    "receiver": {
+    ///      "$ref": "#/components/schemas/VaultWithdrawReceiver"
+    ///    },
+    ///    "vaultId": {
+    ///      "$ref": "#/components/schemas/VaultId"
+    ///    },
+    ///    "walletSecretId": {
+    ///      "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///      "examples": [
+    ///        "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///      ],
+    ///      "type": "string",
+    ///      "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///    },
+    ///    "withdrawAll": {
+    ///      "$ref": "#/components/schemas/VaultWithdrawAll"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct VaultWithdrawRequest {
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub amount: ::std::option::Option<VaultWithdrawAmount>,
+        #[serde(
+            rename = "maxSlippageBps",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub max_slippage_bps: ::std::option::Option<VaultWithdrawMaxSlippageBps>,
+        #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
+        pub receiver: ::std::option::Option<VaultWithdrawReceiver>,
+        #[serde(rename = "vaultId")]
+        pub vault_id: VaultId,
+        ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+        #[serde(
+            rename = "walletSecretId",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub wallet_secret_id: ::std::option::Option<VaultWithdrawRequestWalletSecretId>,
+        #[serde(
+            rename = "withdrawAll",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub withdraw_all: ::std::option::Option<VaultWithdrawAll>,
+    }
+    impl ::std::convert::From<&VaultWithdrawRequest> for VaultWithdrawRequest {
+        fn from(value: &VaultWithdrawRequest) -> Self {
+            value.clone()
+        }
+    }
+    impl VaultWithdrawRequest {
+        pub fn builder() -> builder::VaultWithdrawRequest {
+            Default::default()
+        }
+    }
+    ///The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "The ID of the Temporary Wallet Secret that was used to sign the X-Wallet-Auth Header.",
+    ///  "examples": [
+    ///    "e051beeb-7163-4527-a5b6-35e301529ff2"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct VaultWithdrawRequestWalletSecretId(::std::string::String);
+    impl ::std::ops::Deref for VaultWithdrawRequestWalletSecretId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<VaultWithdrawRequestWalletSecretId> for ::std::string::String {
+        fn from(value: VaultWithdrawRequestWalletSecretId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&VaultWithdrawRequestWalletSecretId>
+        for VaultWithdrawRequestWalletSecretId
+    {
+        fn from(value: &VaultWithdrawRequestWalletSecretId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for VaultWithdrawRequestWalletSecretId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for VaultWithdrawRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for VaultWithdrawRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for VaultWithdrawRequestWalletSecretId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for VaultWithdrawRequestWalletSecretId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///Whether to use CDP Paymaster to sponsor gas fees. When true, the user operation gas will be paid by the Paymaster, allowing the account to withdraw without holding native gas tokens. Cannot be used together with `paymasterUrl`.
@@ -128803,6 +133505,479 @@ pub mod types {
             Default::default()
         }
     }
+    ///Outcome and timing of a single webhook delivery attempt.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Outcome and timing of a single webhook delivery attempt.",
+    ///  "type": "object",
+    ///  "required": [
+    ///    "attemptNumber",
+    ///    "attemptedAt",
+    ///    "result"
+    ///  ],
+    ///  "properties": {
+    ///    "attemptNumber": {
+    ///      "description": "Monotonically increasing attempt number for this matched event. The initial attempt is 1.\n\nA replayed match will have the same `eventId`, a new `matchId`, and a reset `attemptNumber` to 1.\n",
+    ///      "examples": [
+    ///        1
+    ///      ],
+    ///      "type": "integer",
+    ///      "format": "int32",
+    ///      "minimum": 1.0
+    ///    },
+    ///    "attemptedAt": {
+    ///      "description": "Timestamp when this delivery was attempted.",
+    ///      "examples": [
+    ///        "2025-01-15T10:30:00Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    },
+    ///    "errorMessage": {
+    ///      "description": "Error message describing the failure, when available.",
+    ///      "examples": [
+    ///        "Connection timed out."
+    ///      ],
+    ///      "type": "string"
+    ///    },
+    ///    "requestHeaders": {
+    ///      "description": "Redacted list of headers sent in the request to the `target` URL.\n\nThis list contains both:\n  * The list of headers supplied by the user in the subscription's `headers` field (redacted).\n  * The headers added by the system, such as `Content-Type`, `X-Webhook-Auth`, etc.\n",
+    ///      "examples": [
+    ///        [
+    ///          {
+    ///            "name": "Content-Type",
+    ///            "value": "application/json"
+    ///          },
+    ///          {
+    ///            "name": "X-Webhook-Auth",
+    ///            "value": "********"
+    ///          }
+    ///        ]
+    ///      ],
+    ///      "type": "array",
+    ///      "items": {
+    ///        "type": "object",
+    ///        "required": [
+    ///          "name",
+    ///          "value"
+    ///        ],
+    ///        "properties": {
+    ///          "name": {
+    ///            "description": "Name of the header.",
+    ///            "examples": [
+    ///              "Authorization"
+    ///            ],
+    ///            "type": "string"
+    ///          },
+    ///          "value": {
+    ///            "description": "Header value. User-supplied headers are always redacted. System-supplied headers are redacted only when sensitive.\n",
+    ///            "examples": [
+    ///              "********"
+    ///            ],
+    ///            "type": "string"
+    ///          }
+    ///        }
+    ///      }
+    ///    },
+    ///    "result": {
+    ///      "description": "Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.\n\n- `success`: The delivery succeeded.\n- `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.\n- `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.\n",
+    ///      "examples": [
+    ///        "success"
+    ///      ],
+    ///      "type": "string",
+    ///      "enum": [
+    ///        "success",
+    ///        "retryable_failure",
+    ///        "permanent_failure"
+    ///      ]
+    ///    },
+    ///    "statusCode": {
+    ///      "description": "HTTP status code returned by the webhook target. This is helpful for debugging delivery attempt errors.\n\nThis value is only supplied if there was a completed outgoing request to the `target` URL and a valid HTTP response was received.\n\nIf the delivery attempt experienced a network error, subscription configuration error, or other error that prevented a status code from being received, this field is omitted.\n",
+    ///      "examples": [
+    ///        200
+    ///      ],
+    ///      "type": "integer",
+    ///      "format": "int32"
+    ///    },
+    ///    "targetUrl": {
+    ///      "description": "URL of the webhook target.",
+    ///      "examples": [
+    ///        "https://example.com/webhook"
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookDeliveryAttempt {
+        /**Monotonically increasing attempt number for this matched event. The initial attempt is 1.
+
+        A replayed match will have the same `eventId`, a new `matchId`, and a reset `attemptNumber` to 1.
+        */
+        #[serde(rename = "attemptNumber")]
+        pub attempt_number: ::std::num::NonZeroU32,
+        ///Timestamp when this delivery was attempted.
+        #[serde(rename = "attemptedAt")]
+        pub attempted_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        ///Error message describing the failure, when available.
+        #[serde(
+            rename = "errorMessage",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub error_message: ::std::option::Option<::std::string::String>,
+        /**Redacted list of headers sent in the request to the `target` URL.
+
+        This list contains both:
+          * The list of headers supplied by the user in the subscription's `headers` field (redacted).
+          * The headers added by the system, such as `Content-Type`, `X-Webhook-Auth`, etc.
+        */
+        #[serde(
+            rename = "requestHeaders",
+            default,
+            skip_serializing_if = "::std::vec::Vec::is_empty"
+        )]
+        pub request_headers: ::std::vec::Vec<WebhookDeliveryAttemptRequestHeadersItem>,
+        /**Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+
+        - `success`: The delivery succeeded.
+        - `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+        - `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+        */
+        pub result: WebhookDeliveryAttemptResult,
+        /**HTTP status code returned by the webhook target. This is helpful for debugging delivery attempt errors.
+
+        This value is only supplied if there was a completed outgoing request to the `target` URL and a valid HTTP response was received.
+
+        If the delivery attempt experienced a network error, subscription configuration error, or other error that prevented a status code from being received, this field is omitted.
+        */
+        #[serde(
+            rename = "statusCode",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub status_code: ::std::option::Option<i32>,
+        ///URL of the webhook target.
+        #[serde(
+            rename = "targetUrl",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub target_url: ::std::option::Option<::std::string::String>,
+    }
+    impl ::std::convert::From<&WebhookDeliveryAttempt> for WebhookDeliveryAttempt {
+        fn from(value: &WebhookDeliveryAttempt) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookDeliveryAttempt {
+        pub fn builder() -> builder::WebhookDeliveryAttempt {
+            Default::default()
+        }
+    }
+    ///`WebhookDeliveryAttemptRequestHeadersItem`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "object",
+    ///  "required": [
+    ///    "name",
+    ///    "value"
+    ///  ],
+    ///  "properties": {
+    ///    "name": {
+    ///      "description": "Name of the header.",
+    ///      "examples": [
+    ///        "Authorization"
+    ///      ],
+    ///      "type": "string"
+    ///    },
+    ///    "value": {
+    ///      "description": "Header value. User-supplied headers are always redacted. System-supplied headers are redacted only when sensitive.\n",
+    ///      "examples": [
+    ///        "********"
+    ///      ],
+    ///      "type": "string"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookDeliveryAttemptRequestHeadersItem {
+        ///Name of the header.
+        pub name: ::std::string::String,
+        /**Header value. User-supplied headers are always redacted. System-supplied headers are redacted only when sensitive.
+        */
+        pub value: ::std::string::String,
+    }
+    impl ::std::convert::From<&WebhookDeliveryAttemptRequestHeadersItem>
+        for WebhookDeliveryAttemptRequestHeadersItem
+    {
+        fn from(value: &WebhookDeliveryAttemptRequestHeadersItem) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookDeliveryAttemptRequestHeadersItem {
+        pub fn builder() -> builder::WebhookDeliveryAttemptRequestHeadersItem {
+            Default::default()
+        }
+    }
+    /**Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.
+
+    - `success`: The delivery succeeded.
+    - `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.
+    - `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.
+    */
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Outcome of the delivery attempt. The `result` indicates what the webhook system will do next.\n\n- `success`: The delivery succeeded.\n- `retryable_failure`: The delivery encountered a failure that is retryable, such as a timeout, 4xx or 5xx status code, or a transient connection error.\n- `permanent_failure`: The delivery encountered a non-retryable failure, such as a subscription configuration error or a disabled subscription. It will not be retried.\n",
+    ///  "examples": [
+    ///    "success"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "success",
+    ///    "retryable_failure",
+    ///    "permanent_failure"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum WebhookDeliveryAttemptResult {
+        #[serde(rename = "success")]
+        Success,
+        #[serde(rename = "retryable_failure")]
+        RetryableFailure,
+        #[serde(rename = "permanent_failure")]
+        PermanentFailure,
+    }
+    impl ::std::convert::From<&Self> for WebhookDeliveryAttemptResult {
+        fn from(value: &WebhookDeliveryAttemptResult) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for WebhookDeliveryAttemptResult {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Success => f.write_str("success"),
+                Self::RetryableFailure => f.write_str("retryable_failure"),
+                Self::PermanentFailure => f.write_str("permanent_failure"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for WebhookDeliveryAttemptResult {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "success" => Ok(Self::Success),
+                "retryable_failure" => Ok(Self::RetryableFailure),
+                "permanent_failure" => Ok(Self::PermanentFailure),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WebhookDeliveryAttemptResult {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for WebhookDeliveryAttemptResult {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for WebhookDeliveryAttemptResult {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Response containing a paginated list of webhook delivery attempts.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Response containing a paginated list of webhook delivery attempts.",
+    ///  "allOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "deliveries"
+    ///      ],
+    ///      "properties": {
+    ///        "deliveries": {
+    ///          "description": "The webhook delivery attempts, ordered by attemptedAt in descending order (most recent first).",
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/WebhookDeliveryResponse"
+    ///          }
+    ///        }
+    ///      }
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/ListResponse"
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookDeliveryListResponse {
+        ///The webhook delivery attempts, ordered by attemptedAt in descending order (most recent first).
+        pub deliveries: ::std::vec::Vec<WebhookDeliveryResponse>,
+        ///The token for the next page of items, if any.
+        #[serde(
+            rename = "nextPageToken",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_page_token: ::std::option::Option<::std::string::String>,
+    }
+    impl ::std::convert::From<&WebhookDeliveryListResponse> for WebhookDeliveryListResponse {
+        fn from(value: &WebhookDeliveryListResponse) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookDeliveryListResponse {
+        pub fn builder() -> builder::WebhookDeliveryListResponse {
+            Default::default()
+        }
+    }
+    ///Details of a single webhook delivery attempt for an event and subscription.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Details of a single webhook delivery attempt for an event and subscription.",
+    ///  "examples": [
+    ///    {
+    ///      "attempt": {
+    ///        "attemptNumber": 1,
+    ///        "attemptedAt": "2025-01-15T10:30:00Z",
+    ///        "requestHeaders": [
+    ///          {
+    ///            "name": "Content-Type",
+    ///            "value": "application/json"
+    ///          },
+    ///          {
+    ///            "name": "X-Webhook-Auth",
+    ///            "value": "********"
+    ///          }
+    ///        ],
+    ///        "result": "success",
+    ///        "statusCode": 200,
+    ///        "targetUrl": "https://example.com/webhook"
+    ///      },
+    ///      "deliveryId": "507f1f77bcf86cd799439011",
+    ///      "eventId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    ///      "matchId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    ///      "subscriptionId": "123e4567-e89b-12d3-a456-426614174000"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "attempt",
+    ///    "deliveryId",
+    ///    "eventId",
+    ///    "matchId",
+    ///    "subscriptionId"
+    ///  ],
+    ///  "properties": {
+    ///    "attempt": {
+    ///      "$ref": "#/components/schemas/WebhookDeliveryAttempt"
+    ///    },
+    ///    "deliveryId": {
+    ///      "description": "Unique identifier for this delivery attempt.",
+    ///      "examples": [
+    ///        "507f1f77bcf86cd799439011"
+    ///      ],
+    ///      "type": "string"
+    ///    },
+    ///    "eventId": {
+    ///      "description": "Unique identifier for the matched webhook event.",
+    ///      "examples": [
+    ///        "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "matchId": {
+    ///      "description": "Unique identifier for the webhook match.",
+    ///      "examples": [
+    ///        "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "subscriptionId": {
+    ///      "description": "Unique identifier for the webhook subscription.",
+    ///      "examples": [
+    ///        "123e4567-e89b-12d3-a456-426614174000"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookDeliveryResponse {
+        pub attempt: WebhookDeliveryAttempt,
+        ///Unique identifier for this delivery attempt.
+        #[serde(rename = "deliveryId")]
+        pub delivery_id: ::std::string::String,
+        ///Unique identifier for the matched webhook event.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        ///Unique identifier for the webhook match.
+        #[serde(rename = "matchId")]
+        pub match_id: ::uuid::Uuid,
+        ///Unique identifier for the webhook subscription.
+        #[serde(rename = "subscriptionId")]
+        pub subscription_id: ::uuid::Uuid,
+    }
+    impl ::std::convert::From<&WebhookDeliveryResponse> for WebhookDeliveryResponse {
+        fn from(value: &WebhookDeliveryResponse) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookDeliveryResponse {
+        pub fn builder() -> builder::WebhookDeliveryResponse {
+            Default::default()
+        }
+    }
     /**A human-readable description of the webhook subscription.
     Must be at most 100 characters.
     */
@@ -129248,6 +134423,367 @@ pub mod types {
         }
     }
     impl ::std::convert::TryFrom<::std::string::String> for WebhookEventResponseStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    ///Response containing a list of webhook events that match the `subscriptionId` specified.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Response containing a list of webhook events that match the `subscriptionId` specified.",
+    ///  "allOf": [
+    ///    {
+    ///      "type": "object",
+    ///      "required": [
+    ///        "matches"
+    ///      ],
+    ///      "properties": {
+    ///        "matches": {
+    ///          "description": "The list of webhook events that match the `subscriptionId` specified.\n\nEvents are sorted by `createdAt` in descending order (most recent first).",
+    ///          "type": "array",
+    ///          "items": {
+    ///            "$ref": "#/components/schemas/WebhookMatchResponse"
+    ///          }
+    ///        }
+    ///      }
+    ///    },
+    ///    {
+    ///      "$ref": "#/components/schemas/ListResponse"
+    ///    }
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookMatchListResponse {
+        /**The list of webhook events that match the `subscriptionId` specified.
+
+        Events are sorted by `createdAt` in descending order (most recent first).*/
+        pub matches: ::std::vec::Vec<WebhookMatchResponse>,
+        ///The token for the next page of items, if any.
+        #[serde(
+            rename = "nextPageToken",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_page_token: ::std::option::Option<::std::string::String>,
+    }
+    impl ::std::convert::From<&WebhookMatchListResponse> for WebhookMatchListResponse {
+        fn from(value: &WebhookMatchListResponse) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookMatchListResponse {
+        pub fn builder() -> builder::WebhookMatchListResponse {
+            Default::default()
+        }
+    }
+    ///Details of an event that matched a webhook subscription.
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Details of an event that matched a webhook subscription.",
+    ///  "examples": [
+    ///    {
+    ///      "attemptCount": 1,
+    ///      "createdAt": "2025-01-15T10:30:00Z",
+    ///      "eventId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    ///      "eventType": "onchain.activity.detected",
+    ///      "latestAttempt": {
+    ///        "attemptNumber": 1,
+    ///        "attemptedAt": "2025-01-15T10:30:00Z",
+    ///        "requestHeaders": [
+    ///          {
+    ///            "name": "Content-Type",
+    ///            "value": "application/json"
+    ///          }
+    ///        ],
+    ///        "result": "success",
+    ///        "statusCode": 200,
+    ///        "targetUrl": "https://example.com/webhook"
+    ///      },
+    ///      "matchId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    ///      "occurredAt": "2025-01-15T10:29:58Z",
+    ///      "payload": {
+    ///        "data": {
+    ///          "foo": "bar"
+    ///        },
+    ///        "eventId": "00000000-0000-0000-0000-000000000000",
+    ///        "eventType": "onchain.activity.detected"
+    ///      },
+    ///      "status": "succeeded",
+    ///      "subscriptionId": "123e4567-e89b-12d3-a456-426614174000",
+    ///      "succeededAt": "2025-01-15T10:30:02Z"
+    ///    }
+    ///  ],
+    ///  "type": "object",
+    ///  "required": [
+    ///    "attemptCount",
+    ///    "createdAt",
+    ///    "eventId",
+    ///    "eventType",
+    ///    "matchId",
+    ///    "occurredAt",
+    ///    "status",
+    ///    "subscriptionId"
+    ///  ],
+    ///  "properties": {
+    ///    "attemptCount": {
+    ///      "description": "Number of delivery attempts so far.\n\nIncludes the initial attempt and all retry attempts.",
+    ///      "examples": [
+    ///        1
+    ///      ],
+    ///      "type": "integer"
+    ///    },
+    ///    "createdAt": {
+    ///      "description": "Timestamp when the underlying event was processed by the webhook system.\n\nIf an event is replayed, a new `createdAt` will be recorded at the time of replay.",
+    ///      "examples": [
+    ///        "2025-01-15T10:30:00Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    },
+    ///    "eventId": {
+    ///      "description": "Unique identifier for the webhook event.",
+    ///      "examples": [
+    ///        "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "eventType": {
+    ///      "description": "The type of event that was delivered (e.g., \"onchain.activity.detected\").",
+    ///      "examples": [
+    ///        "onchain.activity.detected"
+    ///      ],
+    ///      "type": "string"
+    ///    },
+    ///    "latestAttempt": {
+    ///      "$ref": "#/components/schemas/WebhookDeliveryAttempt"
+    ///    },
+    ///    "matchId": {
+    ///      "description": "Unique identifier for the webhook match.",
+    ///      "examples": [
+    ///        "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "nextAttemptAt": {
+    ///      "description": "Timestamp when the matched event will be retried. Only supplied if the matched event's `status` is `retrying`.",
+    ///      "examples": [
+    ///        "2025-01-15T10:30:02Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    },
+    ///    "occurredAt": {
+    ///      "description": "Timestamp when the underlying event actually occurred.\n\nThis is different from `createdAt`, which is the timestamp the event reached the webhook system and matched the subscription.\n\nIf an event is replayed, the `occurredAt` timestamp will remain the same.",
+    ///      "examples": [
+    ///        "2025-01-15T10:29:58Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    },
+    ///    "payload": {
+    ///      "description": "The payload of the event.",
+    ///      "examples": [
+    ///        {
+    ///          "data": {
+    ///            "foo": "bar"
+    ///          },
+    ///          "eventId": "00000000-0000-0000-0000-000000000000",
+    ///          "eventType": "onchain.activity.detected"
+    ///        }
+    ///      ],
+    ///      "type": "object"
+    ///    },
+    ///    "status": {
+    ///      "$ref": "#/components/schemas/WebhookMatchStatus"
+    ///    },
+    ///    "subscriptionId": {
+    ///      "description": "Unique identifier for the webhook subscription.",
+    ///      "examples": [
+    ///        "123e4567-e89b-12d3-a456-426614174000"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "uuid"
+    ///    },
+    ///    "succeededAt": {
+    ///      "description": "Timestamp when the matched event was successfully delivered to the `target` URL. Only present if `status` is `succeeded`.",
+    ///      "examples": [
+    ///        "2025-01-15T10:30:02Z"
+    ///      ],
+    ///      "type": "string",
+    ///      "format": "date-time"
+    ///    }
+    ///  }
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+    pub struct WebhookMatchResponse {
+        /**Number of delivery attempts so far.
+
+        Includes the initial attempt and all retry attempts.*/
+        #[serde(rename = "attemptCount")]
+        pub attempt_count: i64,
+        /**Timestamp when the underlying event was processed by the webhook system.
+
+        If an event is replayed, a new `createdAt` will be recorded at the time of replay.*/
+        #[serde(rename = "createdAt")]
+        pub created_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        ///Unique identifier for the webhook event.
+        #[serde(rename = "eventId")]
+        pub event_id: ::uuid::Uuid,
+        ///The type of event that was delivered (e.g., "onchain.activity.detected").
+        #[serde(rename = "eventType")]
+        pub event_type: ::std::string::String,
+        #[serde(
+            rename = "latestAttempt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub latest_attempt: ::std::option::Option<WebhookDeliveryAttempt>,
+        ///Unique identifier for the webhook match.
+        #[serde(rename = "matchId")]
+        pub match_id: ::uuid::Uuid,
+        ///Timestamp when the matched event will be retried. Only supplied if the matched event's `status` is `retrying`.
+        #[serde(
+            rename = "nextAttemptAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub next_attempt_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        /**Timestamp when the underlying event actually occurred.
+
+        This is different from `createdAt`, which is the timestamp the event reached the webhook system and matched the subscription.
+
+        If an event is replayed, the `occurredAt` timestamp will remain the same.*/
+        #[serde(rename = "occurredAt")]
+        pub occurred_at: ::chrono::DateTime<::chrono::offset::Utc>,
+        ///The payload of the event.
+        #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
+        pub payload: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+        pub status: WebhookMatchStatus,
+        ///Unique identifier for the webhook subscription.
+        #[serde(rename = "subscriptionId")]
+        pub subscription_id: ::uuid::Uuid,
+        ///Timestamp when the matched event was successfully delivered to the `target` URL. Only present if `status` is `succeeded`.
+        #[serde(
+            rename = "succeededAt",
+            default,
+            skip_serializing_if = "::std::option::Option::is_none"
+        )]
+        pub succeeded_at: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+    }
+    impl ::std::convert::From<&WebhookMatchResponse> for WebhookMatchResponse {
+        fn from(value: &WebhookMatchResponse) -> Self {
+            value.clone()
+        }
+    }
+    impl WebhookMatchResponse {
+        pub fn builder() -> builder::WebhookMatchResponse {
+            Default::default()
+        }
+    }
+    /**Current state of the matched event.
+
+    - `retrying`: The event is currently being retried. For when the next attempt will occur, see `nextAttemptAt`.
+    - `abandoned`: The event was abandoned. This means the subscription was disabled during the retry lifecycle.
+    - `succeeded`: The event was successfully delivered to the `target` URL.
+    - `failed`: The event delivery failed due to reaching the maximum number of retry attempts or other non-retryable failure such as a subscription misconfiguration.*/
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "description": "Current state of the matched event.\n\n- `retrying`: The event is currently being retried. For when the next attempt will occur, see `nextAttemptAt`.\n- `abandoned`: The event was abandoned. This means the subscription was disabled during the retry lifecycle.\n- `succeeded`: The event was successfully delivered to the `target` URL.\n- `failed`: The event delivery failed due to reaching the maximum number of retry attempts or other non-retryable failure such as a subscription misconfiguration.",
+    ///  "examples": [
+    ///    "succeeded"
+    ///  ],
+    ///  "type": "string",
+    ///  "enum": [
+    ///    "retrying",
+    ///    "abandoned",
+    ///    "succeeded",
+    ///    "failed"
+    ///  ]
+    ///}
+    /// ```
+    /// </details>
+    #[derive(
+        ::serde::Deserialize,
+        ::serde::Serialize,
+        Clone,
+        Copy,
+        Debug,
+        Eq,
+        Hash,
+        Ord,
+        PartialEq,
+        PartialOrd,
+    )]
+    pub enum WebhookMatchStatus {
+        #[serde(rename = "retrying")]
+        Retrying,
+        #[serde(rename = "abandoned")]
+        Abandoned,
+        #[serde(rename = "succeeded")]
+        Succeeded,
+        #[serde(rename = "failed")]
+        Failed,
+    }
+    impl ::std::convert::From<&Self> for WebhookMatchStatus {
+        fn from(value: &WebhookMatchStatus) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::fmt::Display for WebhookMatchStatus {
+        fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            match *self {
+                Self::Retrying => f.write_str("retrying"),
+                Self::Abandoned => f.write_str("abandoned"),
+                Self::Succeeded => f.write_str("succeeded"),
+                Self::Failed => f.write_str("failed"),
+            }
+        }
+    }
+    impl ::std::str::FromStr for WebhookMatchStatus {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            match value {
+                "retrying" => Ok(Self::Retrying),
+                "abandoned" => Ok(Self::Abandoned),
+                "succeeded" => Ok(Self::Succeeded),
+                "failed" => Ok(Self::Failed),
+                _ => Err("invalid value".into()),
+            }
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WebhookMatchStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for WebhookMatchStatus {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for WebhookMatchStatus {
         type Error = self::error::ConversionError;
         fn try_from(
             value: ::std::string::String,
@@ -130168,6 +135704,356 @@ pub mod types {
     impl WithdrawFromVaultBaseRequest {
         pub fn builder() -> builder::WithdrawFromVaultBaseRequest {
             Default::default()
+        }
+    }
+    ///`WithdrawFromVaultWithEndUserAccountProjectId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "examples": [
+    ///    "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct WithdrawFromVaultWithEndUserAccountProjectId(::std::string::String);
+    impl ::std::ops::Deref for WithdrawFromVaultWithEndUserAccountProjectId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<WithdrawFromVaultWithEndUserAccountProjectId> for ::std::string::String {
+        fn from(value: WithdrawFromVaultWithEndUserAccountProjectId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&WithdrawFromVaultWithEndUserAccountProjectId>
+        for WithdrawFromVaultWithEndUserAccountProjectId
+    {
+        fn from(value: &WithdrawFromVaultWithEndUserAccountProjectId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for WithdrawFromVaultWithEndUserAccountProjectId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new(
+                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    )
+                    .unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WithdrawFromVaultWithEndUserAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for WithdrawFromVaultWithEndUserAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for WithdrawFromVaultWithEndUserAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for WithdrawFromVaultWithEndUserAccountProjectId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`WithdrawFromVaultWithEndUserAccountUserId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct WithdrawFromVaultWithEndUserAccountUserId(::std::string::String);
+    impl ::std::ops::Deref for WithdrawFromVaultWithEndUserAccountUserId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<WithdrawFromVaultWithEndUserAccountUserId> for ::std::string::String {
+        fn from(value: WithdrawFromVaultWithEndUserAccountUserId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&WithdrawFromVaultWithEndUserAccountUserId>
+        for WithdrawFromVaultWithEndUserAccountUserId
+    {
+        fn from(value: &WithdrawFromVaultWithEndUserAccountUserId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for WithdrawFromVaultWithEndUserAccountUserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WithdrawFromVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String> for WithdrawFromVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String> for WithdrawFromVaultWithEndUserAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for WithdrawFromVaultWithEndUserAccountUserId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`WithdrawFromVaultWithEndUserEvmSmartAccountProjectId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "examples": [
+    ///    "8e03978e-40d5-43e8-bc93-6894a57f9324"
+    ///  ],
+    ///  "type": "string",
+    ///  "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct WithdrawFromVaultWithEndUserEvmSmartAccountProjectId(::std::string::String);
+    impl ::std::ops::Deref for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<WithdrawFromVaultWithEndUserEvmSmartAccountProjectId>
+        for ::std::string::String
+    {
+        fn from(value: WithdrawFromVaultWithEndUserEvmSmartAccountProjectId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&WithdrawFromVaultWithEndUserEvmSmartAccountProjectId>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId
+    {
+        fn from(value: &WithdrawFromVaultWithEndUserEvmSmartAccountProjectId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new(
+                        "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                    )
+                    .unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err(
+                    "doesn't match pattern \"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\""
+                        .into(),
+                );
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for WithdrawFromVaultWithEndUserEvmSmartAccountProjectId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
+        }
+    }
+    ///`WithdrawFromVaultWithEndUserEvmSmartAccountUserId`
+    ///
+    /// <details><summary>JSON schema</summary>
+    ///
+    /// ```json
+    ///{
+    ///  "type": "string",
+    ///  "pattern": "^[a-zA-Z0-9-]{1,100}$"
+    ///}
+    /// ```
+    /// </details>
+    #[derive(::serde::Serialize, Clone, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+    #[serde(transparent)]
+    pub struct WithdrawFromVaultWithEndUserEvmSmartAccountUserId(::std::string::String);
+    impl ::std::ops::Deref for WithdrawFromVaultWithEndUserEvmSmartAccountUserId {
+        type Target = ::std::string::String;
+        fn deref(&self) -> &::std::string::String {
+            &self.0
+        }
+    }
+    impl ::std::convert::From<WithdrawFromVaultWithEndUserEvmSmartAccountUserId>
+        for ::std::string::String
+    {
+        fn from(value: WithdrawFromVaultWithEndUserEvmSmartAccountUserId) -> Self {
+            value.0
+        }
+    }
+    impl ::std::convert::From<&WithdrawFromVaultWithEndUserEvmSmartAccountUserId>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountUserId
+    {
+        fn from(value: &WithdrawFromVaultWithEndUserEvmSmartAccountUserId) -> Self {
+            value.clone()
+        }
+    }
+    impl ::std::str::FromStr for WithdrawFromVaultWithEndUserEvmSmartAccountUserId {
+        type Err = self::error::ConversionError;
+        fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            static PATTERN: ::std::sync::LazyLock<::regress::Regex> =
+                ::std::sync::LazyLock::new(|| {
+                    ::regress::Regex::new("^[a-zA-Z0-9-]{1,100}$").unwrap()
+                });
+            if PATTERN.find(value).is_none() {
+                return Err("doesn't match pattern \"^[a-zA-Z0-9-]{1,100}$\"".into());
+            }
+            Ok(Self(value.to_string()))
+        }
+    }
+    impl ::std::convert::TryFrom<&str> for WithdrawFromVaultWithEndUserEvmSmartAccountUserId {
+        type Error = self::error::ConversionError;
+        fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<&::std::string::String>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountUserId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: &::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl ::std::convert::TryFrom<::std::string::String>
+        for WithdrawFromVaultWithEndUserEvmSmartAccountUserId
+    {
+        type Error = self::error::ConversionError;
+        fn try_from(
+            value: ::std::string::String,
+        ) -> ::std::result::Result<Self, self::error::ConversionError> {
+            value.parse()
+        }
+    }
+    impl<'de> ::serde::Deserialize<'de> for WithdrawFromVaultWithEndUserEvmSmartAccountUserId {
+        fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
+        where
+            D: ::serde::Deserializer<'de>,
+        {
+            ::std::string::String::deserialize(deserializer)?
+                .parse()
+                .map_err(|e: self::error::ConversionError| {
+                    <D::Error as ::serde::de::Error>::custom(e.to_string())
+                })
         }
     }
     ///`WithdrawFromVaultWithEvmAccountAddress`
@@ -140121,7 +146007,7 @@ pub mod types {
     ///  ],
     ///  "properties": {
     ///    "extra": {
-    ///      "description": "The optional additional scheme-specific payment info.\nCommon scheme-specific fields:\n  - `exact` on Solana: `feePayer` — the base58-encoded Solana address that pays transaction fees.\n  - `upto` on EVM: `name`, `version`, and `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.\n  - `batch-settlement` on EVM: `name`, `version`, `receiverAuthorizer` (the EVM address authorized to sign claim batches), `withdrawDelay` (channel non-cooperative withdraw delay in seconds, 900–2,592,000), and optionally `assetTransferMethod` (e.g., `\"eip3009\"`).",
+    ///      "description": "The optional additional scheme-specific payment info.\nCommon scheme-specific fields:\n  - `exact` on Solana: `feePayer` (the base58-encoded Solana address that pays transaction fees) and `transactionVersions` (the Solana transaction message versions the facilitator settles, as JSON numbers; currently `[0]`, version 0).\n  - `upto` on EVM: `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.\n  - `batch-settlement` on EVM: `receiverAuthorizer` (the EVM address authorized to sign claim batches) and `delegatedRefund` (`true` when cooperative refunds are bound to the authenticated caller).",
     ///      "examples": [
     ///        {
     ///          "feePayer": "HpabPRRCFbBKSuJr5PdkVvQc85FyxyTWkFM2obBRSvHT"
@@ -140153,7 +146039,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "scheme": {
-    ///      "description": "The scheme of the payment protocol.",
+    ///      "description": "The scheme of the payment protocol.\n\n- `exact`: pays exactly the amount the payment requirements ask for.\n- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.\n- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.",
     ///      "examples": [
     ///        "exact"
     ///      ],
@@ -140175,14 +146061,18 @@ pub mod types {
     pub struct X402SupportedPaymentKind {
         /**The optional additional scheme-specific payment info.
         Common scheme-specific fields:
-          - `exact` on Solana: `feePayer` — the base58-encoded Solana address that pays transaction fees.
-          - `upto` on EVM: `name`, `version`, and `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
-          - `batch-settlement` on EVM: `name`, `version`, `receiverAuthorizer` (the EVM address authorized to sign claim batches), `withdrawDelay` (channel non-cooperative withdraw delay in seconds, 900–2,592,000), and optionally `assetTransferMethod` (e.g., `"eip3009"`).*/
+          - `exact` on Solana: `feePayer` (the base58-encoded Solana address that pays transaction fees) and `transactionVersions` (the Solana transaction message versions the facilitator settles, as JSON numbers; currently `[0]`, version 0).
+          - `upto` on EVM: `facilitatorAddress` — the EVM address of the facilitator that the client must bind into the Permit2 witness when constructing the payment payload.
+          - `batch-settlement` on EVM: `receiverAuthorizer` (the EVM address authorized to sign claim batches) and `delegatedRefund` (`true` when cooperative refunds are bound to the authenticated caller).*/
         #[serde(default, skip_serializing_if = "::serde_json::Map::is_empty")]
         pub extra: ::serde_json::Map<::std::string::String, ::serde_json::Value>,
         ///The network of the blockchain. The format corresponds to the `x402Version` of the enclosing `x402SupportedPaymentKind`: v1 uses human-readable names (see `X402V1Network`); v2 uses CAIP-2 chain IDs (see `X402V2Network`).
         pub network: X402SupportedPaymentKindNetwork,
-        ///The scheme of the payment protocol.
+        /**The scheme of the payment protocol.
+
+        - `exact`: pays exactly the amount the payment requirements ask for.
+        - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+        - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.*/
         pub scheme: X402SupportedPaymentKindScheme,
         #[serde(rename = "x402Version")]
         pub x402_version: X402Version,
@@ -140341,13 +146231,17 @@ pub mod types {
             value.parse()
         }
     }
-    ///The scheme of the payment protocol.
+    /**The scheme of the payment protocol.
+
+    - `exact`: pays exactly the amount the payment requirements ask for.
+    - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+    - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.*/
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The scheme of the payment protocol.",
+    ///  "description": "The scheme of the payment protocol.\n\n- `exact`: pays exactly the amount the payment requirements ask for.\n- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.\n- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.",
     ///  "examples": [
     ///    "exact"
     ///  ],
@@ -141984,7 +147878,7 @@ pub mod types {
     ///      ]
     ///    },
     ///    "scheme": {
-    ///      "description": "The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.",
+    ///      "description": "The scheme of the payment protocol to use.\n\n- `exact`: pays exactly the amount the payment requirements ask for.\n- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.\n- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.",
     ///      "examples": [
     ///        "exact"
     ///      ],
@@ -142024,7 +147918,11 @@ pub mod types {
         For Solana-based networks, payTo will be a base58-encoded Solana address.*/
         #[serde(rename = "payTo")]
         pub pay_to: BlockchainAddress,
-        ///The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.
+        /**The scheme of the payment protocol to use.
+
+        - `exact`: pays exactly the amount the payment requirements ask for.
+        - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+        - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.*/
         pub scheme: X402v2PaymentRequirementsScheme,
     }
     impl ::std::convert::From<&X402V2PaymentRequirements> for X402V2PaymentRequirements {
@@ -145353,13 +151251,17 @@ pub mod types {
             Self::BatchSettlementEvmPayload(value)
         }
     }
-    ///The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.
+    /**The scheme of the payment protocol to use.
+
+    - `exact`: pays exactly the amount the payment requirements ask for.
+    - `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.
+    - `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.*/
     ///
     /// <details><summary>JSON schema</summary>
     ///
     /// ```json
     ///{
-    ///  "description": "The scheme of the payment protocol to use. Supported schemes are `exact`, `upto`, and `batch-settlement`.",
+    ///  "description": "The scheme of the payment protocol to use.\n\n- `exact`: pays exactly the amount the payment requirements ask for.\n- `upto`: authorizes a maximum amount and lets the facilitator settle for the actual amount used.\n- `batch-settlement`: uses pre-funded payment channels with off-chain vouchers that servers batch-claim in one on-chain transaction.",
     ///  "examples": [
     ///    "exact"
     ///  ],
@@ -148362,6 +154264,63 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct AccountPolicy {
+            account_id: ::std::result::Result<super::AccountId, ::std::string::String>,
+            account_policy_id: ::std::result::Result<super::AccountPolicyId, ::std::string::String>,
+        }
+        impl ::std::default::Default for AccountPolicy {
+            fn default() -> Self {
+                Self {
+                    account_id: Err("no value supplied for account_id".to_string()),
+                    account_policy_id: Err("no value supplied for account_policy_id".to_string()),
+                }
+            }
+        }
+        impl AccountPolicy {
+            pub fn account_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AccountId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for account_id: {}", e));
+                self
+            }
+            pub fn account_policy_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AccountPolicyId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_policy_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for account_policy_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<AccountPolicy> for super::AccountPolicy {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: AccountPolicy,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    account_id: value.account_id?,
+                    account_policy_id: value.account_policy_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::AccountPolicy> for AccountPolicy {
+            fn from(value: super::AccountPolicy) -> Self {
+                Self {
+                    account_id: Ok(value.account_id),
+                    account_policy_id: Ok(value.account_policy_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct AccountTokenAddressesResponse {
             account_address: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
@@ -149002,6 +154961,66 @@ pub mod types {
             fn from(value: super::AndroidIntegrityPayload) -> Self {
                 Self {
                     integrity_token: Ok(value.integrity_token),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct AppliedAccountPolicy {
+            account_id: ::std::result::Result<super::AccountId, ::std::string::String>,
+            account_policy_id: ::std::result::Result<
+                ::std::option::Option<super::AccountPolicyId>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for AppliedAccountPolicy {
+            fn default() -> Self {
+                Self {
+                    account_id: Err("no value supplied for account_id".to_string()),
+                    account_policy_id: Ok(Default::default()),
+                }
+            }
+        }
+        impl AppliedAccountPolicy {
+            pub fn account_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AccountId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for account_id: {}", e));
+                self
+            }
+            pub fn account_policy_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::AccountPolicyId>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_policy_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for account_policy_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<AppliedAccountPolicy> for super::AppliedAccountPolicy {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: AppliedAccountPolicy,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    account_id: value.account_id?,
+                    account_policy_id: value.account_policy_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::AppliedAccountPolicy> for AppliedAccountPolicy {
+            fn from(value: super::AppliedAccountPolicy) -> Self {
+                Self {
+                    account_id: Ok(value.account_id),
+                    account_policy_id: Ok(value.account_policy_id),
                 }
             }
         }
@@ -156596,6 +162615,136 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct CustomerAddress {
+            city: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressCity>,
+                ::std::string::String,
+            >,
+            country_code: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressCountryCode>,
+                ::std::string::String,
+            >,
+            line1: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressLine1>,
+                ::std::string::String,
+            >,
+            line2: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressLine2>,
+                ::std::string::String,
+            >,
+            post_code: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressPostCode>,
+                ::std::string::String,
+            >,
+            state: ::std::result::Result<
+                ::std::option::Option<super::CustomerAddressState>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for CustomerAddress {
+            fn default() -> Self {
+                Self {
+                    city: Ok(Default::default()),
+                    country_code: Ok(Default::default()),
+                    line1: Ok(Default::default()),
+                    line2: Ok(Default::default()),
+                    post_code: Ok(Default::default()),
+                    state: Ok(Default::default()),
+                }
+            }
+        }
+        impl CustomerAddress {
+            pub fn city<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddressCity>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.city = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for city: {}", e));
+                self
+            }
+            pub fn country_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::CustomerAddressCountryCode>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.country_code = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for country_code: {}", e)
+                });
+                self
+            }
+            pub fn line1<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddressLine1>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.line1 = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for line1: {}", e));
+                self
+            }
+            pub fn line2<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddressLine2>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.line2 = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for line2: {}", e));
+                self
+            }
+            pub fn post_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddressPostCode>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.post_code = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for post_code: {}", e));
+                self
+            }
+            pub fn state<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddressState>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.state = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for state: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<CustomerAddress> for super::CustomerAddress {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: CustomerAddress,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    city: value.city?,
+                    country_code: value.country_code?,
+                    line1: value.line1?,
+                    line2: value.line2?,
+                    post_code: value.post_code?,
+                    state: value.state?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::CustomerAddress> for CustomerAddress {
+            fn from(value: super::CustomerAddress) -> Self {
+                Self {
+                    city: Ok(value.city),
+                    country_code: Ok(value.country_code),
+                    line1: Ok(value.line1),
+                    line2: Ok(value.line2),
+                    post_code: Ok(value.post_code),
+                    state: Ok(value.state),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct CustomerDisplay {
             display_amount: ::std::result::Result<
                 ::std::option::Option<super::CustomerDisplayDisplayAmount>,
@@ -157918,7 +164067,10 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct DepositToVaultWithEvmAccountRequest {
-            amount: ::std::result::Result<super::VaultDepositAmount, ::std::string::String>,
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositAmount>,
+                ::std::string::String,
+            >,
             max_slippage_bps: ::std::result::Result<
                 ::std::option::Option<super::VaultDepositMaxSlippageBps>,
                 ::std::string::String,
@@ -157927,22 +164079,23 @@ pub mod types {
                 ::std::option::Option<super::VaultDepositReceiver>,
                 ::std::string::String,
             >,
-            vault_id: ::std::result::Result<super::VaultId, ::std::string::String>,
+            vault_id:
+                ::std::result::Result<::std::option::Option<super::VaultId>, ::std::string::String>,
         }
         impl ::std::default::Default for DepositToVaultWithEvmAccountRequest {
             fn default() -> Self {
                 Self {
-                    amount: Err("no value supplied for amount".to_string()),
+                    amount: Ok(Default::default()),
                     max_slippage_bps: Ok(Default::default()),
                     receiver: Ok(Default::default()),
-                    vault_id: Err("no value supplied for vault_id".to_string()),
+                    vault_id: Ok(Default::default()),
                 }
             }
         }
         impl DepositToVaultWithEvmAccountRequest {
             pub fn amount<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<super::VaultDepositAmount>,
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositAmount>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.amount = value
@@ -157977,7 +164130,7 @@ pub mod types {
             }
             pub fn vault_id<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<super::VaultId>,
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultId>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.vault_id = value
@@ -158015,7 +164168,10 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct DepositToVaultWithEvmSmartAccountRequest {
-            amount: ::std::result::Result<super::VaultDepositAmount, ::std::string::String>,
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositAmount>,
+                ::std::string::String,
+            >,
             paymaster_context: ::std::result::Result<
                 ::std::option::Option<super::PaymasterContext>,
                 ::std::string::String,
@@ -158032,24 +164188,25 @@ pub mod types {
                 ::std::option::Option<super::VaultDepositUseCdpPaymaster>,
                 ::std::string::String,
             >,
-            vault_id: ::std::result::Result<super::VaultId, ::std::string::String>,
+            vault_id:
+                ::std::result::Result<::std::option::Option<super::VaultId>, ::std::string::String>,
         }
         impl ::std::default::Default for DepositToVaultWithEvmSmartAccountRequest {
             fn default() -> Self {
                 Self {
-                    amount: Err("no value supplied for amount".to_string()),
+                    amount: Ok(Default::default()),
                     paymaster_context: Ok(Default::default()),
                     paymaster_url: Ok(Default::default()),
                     receiver: Ok(Default::default()),
                     use_cdp_paymaster: Ok(Default::default()),
-                    vault_id: Err("no value supplied for vault_id".to_string()),
+                    vault_id: Ok(Default::default()),
                 }
             }
         }
         impl DepositToVaultWithEvmSmartAccountRequest {
             pub fn amount<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<super::VaultDepositAmount>,
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositAmount>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.amount = value
@@ -158107,7 +164264,7 @@ pub mod types {
             }
             pub fn vault_id<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<super::VaultId>,
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultId>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.vault_id = value
@@ -158190,6 +164347,10 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct DepositTravelRuleOriginator {
+            account_number: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
             address: ::std::result::Result<
                 ::std::option::Option<super::PhysicalAddress>,
                 ::std::string::String,
@@ -158200,6 +164361,10 @@ pub mod types {
             >,
             financial_institution: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            financial_service_provider: ::std::result::Result<
+                ::std::option::Option<super::FinancialServiceProvider>,
                 ::std::string::String,
             >,
             name: ::std::result::Result<
@@ -158222,9 +164387,11 @@ pub mod types {
         impl ::std::default::Default for DepositTravelRuleOriginator {
             fn default() -> Self {
                 Self {
+                    account_number: Ok(Default::default()),
                     address: Ok(Default::default()),
                     date_of_birth: Ok(Default::default()),
                     financial_institution: Ok(Default::default()),
+                    financial_service_provider: Ok(Default::default()),
                     name: Ok(Default::default()),
                     personal_id: Ok(Default::default()),
                     virtual_asset_service_provider: Ok(Default::default()),
@@ -158233,6 +164400,16 @@ pub mod types {
             }
         }
         impl DepositTravelRuleOriginator {
+            pub fn account_number<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_number = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for account_number: {}", e)
+                });
+                self
+            }
             pub fn address<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::option::Option<super::PhysicalAddress>>,
@@ -158261,6 +164438,19 @@ pub mod types {
                 self.financial_institution = value.try_into().map_err(|e| {
                     format!(
                         "error converting supplied value for financial_institution: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn financial_service_provider<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::FinancialServiceProvider>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.financial_service_provider = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for financial_service_provider: {}",
                         e
                     )
                 });
@@ -158318,9 +164508,11 @@ pub mod types {
                 value: DepositTravelRuleOriginator,
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
+                    account_number: value.account_number?,
                     address: value.address?,
                     date_of_birth: value.date_of_birth?,
                     financial_institution: value.financial_institution?,
+                    financial_service_provider: value.financial_service_provider?,
                     name: value.name?,
                     personal_id: value.personal_id?,
                     virtual_asset_service_provider: value.virtual_asset_service_provider?,
@@ -158331,9 +164523,11 @@ pub mod types {
         impl ::std::convert::From<super::DepositTravelRuleOriginator> for DepositTravelRuleOriginator {
             fn from(value: super::DepositTravelRuleOriginator) -> Self {
                 Self {
+                    account_number: Ok(value.account_number),
                     address: Ok(value.address),
                     date_of_birth: Ok(value.date_of_birth),
                     financial_institution: Ok(value.financial_institution),
+                    financial_service_provider: Ok(value.financial_service_provider),
                     name: Ok(value.name),
                     personal_id: Ok(value.personal_id),
                     virtual_asset_service_provider: Ok(value.virtual_asset_service_provider),
@@ -160210,6 +166404,125 @@ pub mod types {
             fn from(value: super::EntityWebhookResponseLabels) -> Self {
                 Self {
                     entity: Ok(value.entity),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct EoaVaultDepositRequest {
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositAmount>,
+                ::std::string::String,
+            >,
+            max_slippage_bps: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositMaxSlippageBps>,
+                ::std::string::String,
+            >,
+            receiver: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositReceiver>,
+                ::std::string::String,
+            >,
+            vault_id:
+                ::std::result::Result<::std::option::Option<super::VaultId>, ::std::string::String>,
+            wallet_secret_id: ::std::result::Result<
+                ::std::option::Option<super::EoaVaultDepositRequestWalletSecretId>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for EoaVaultDepositRequest {
+            fn default() -> Self {
+                Self {
+                    amount: Ok(Default::default()),
+                    max_slippage_bps: Ok(Default::default()),
+                    receiver: Ok(Default::default()),
+                    vault_id: Ok(Default::default()),
+                    wallet_secret_id: Ok(Default::default()),
+                }
+            }
+        }
+        impl EoaVaultDepositRequest {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositAmount>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn max_slippage_bps<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultDepositMaxSlippageBps>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.max_slippage_bps = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for max_slippage_bps: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn receiver<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositReceiver>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.receiver = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for receiver: {}", e));
+                self
+            }
+            pub fn vault_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultId>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.vault_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for vault_id: {}", e));
+                self
+            }
+            pub fn wallet_secret_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::EoaVaultDepositRequestWalletSecretId>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.wallet_secret_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for wallet_secret_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<EoaVaultDepositRequest> for super::EoaVaultDepositRequest {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: EoaVaultDepositRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    max_slippage_bps: value.max_slippage_bps?,
+                    receiver: value.receiver?,
+                    vault_id: value.vault_id?,
+                    wallet_secret_id: value.wallet_secret_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::EoaVaultDepositRequest> for EoaVaultDepositRequest {
+            fn from(value: super::EoaVaultDepositRequest) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    max_slippage_bps: Ok(value.max_slippage_bps),
+                    receiver: Ok(value.receiver),
+                    vault_id: Ok(value.vault_id),
+                    wallet_secret_id: Ok(value.wallet_secret_id),
                 }
             }
         }
@@ -163512,6 +169825,146 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct FinancialServiceProvider {
+            address: ::std::result::Result<
+                ::std::option::Option<super::PhysicalAddress>,
+                ::std::string::String,
+            >,
+            identifier: ::std::result::Result<
+                ::std::option::Option<super::FinancialServiceProviderIdentifier>,
+                ::std::string::String,
+            >,
+            name: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for FinancialServiceProvider {
+            fn default() -> Self {
+                Self {
+                    address: Ok(Default::default()),
+                    identifier: Ok(Default::default()),
+                    name: Ok(Default::default()),
+                }
+            }
+        }
+        impl FinancialServiceProvider {
+            pub fn address<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::PhysicalAddress>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.address = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for address: {}", e));
+                self
+            }
+            pub fn identifier<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::FinancialServiceProviderIdentifier>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.identifier = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for identifier: {}", e));
+                self
+            }
+            pub fn name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.name = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for name: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<FinancialServiceProvider> for super::FinancialServiceProvider {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: FinancialServiceProvider,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    address: value.address?,
+                    identifier: value.identifier?,
+                    name: value.name?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::FinancialServiceProvider> for FinancialServiceProvider {
+            fn from(value: super::FinancialServiceProvider) -> Self {
+                Self {
+                    address: Ok(value.address),
+                    identifier: Ok(value.identifier),
+                    name: Ok(value.name),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct FinancialServiceProviderIdentifier {
+            type_: ::std::result::Result<
+                super::FinancialServiceProviderIdentifierType,
+                ::std::string::String,
+            >,
+            value: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for FinancialServiceProviderIdentifier {
+            fn default() -> Self {
+                Self {
+                    type_: Err("no value supplied for type_".to_string()),
+                    value: Err("no value supplied for value".to_string()),
+                }
+            }
+        }
+        impl FinancialServiceProviderIdentifier {
+            pub fn type_<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::FinancialServiceProviderIdentifierType>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.type_ = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for type_: {}", e));
+                self
+            }
+            pub fn value<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.value = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for value: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<FinancialServiceProviderIdentifier>
+            for super::FinancialServiceProviderIdentifier
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: FinancialServiceProviderIdentifier,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    type_: value.type_?,
+                    value: value.value?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::FinancialServiceProviderIdentifier>
+            for FinancialServiceProviderIdentifier
+        {
+            fn from(value: super::FinancialServiceProviderIdentifier) -> Self {
+                Self {
+                    type_: Ok(value.type_),
+                    value: Ok(value.value),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct GetDelegationForEndUserAccountResponse {
             expires_at: ::std::result::Result<
                 ::chrono::DateTime<::chrono::offset::Utc>,
@@ -164671,7 +171124,8 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct HealthMaintenanceScheduledEventData {
-            expected_duration_seconds: ::std::result::Result<u64, ::std::string::String>,
+            expected_duration_seconds:
+                ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
             message: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
@@ -164693,9 +171147,7 @@ pub mod types {
         impl ::std::default::Default for HealthMaintenanceScheduledEventData {
             fn default() -> Self {
                 Self {
-                    expected_duration_seconds: Err(
-                        "no value supplied for expected_duration_seconds".to_string(),
-                    ),
+                    expected_duration_seconds: Ok(Default::default()),
                     message: Ok(Default::default()),
                     operation: Ok(Default::default()),
                     service: Err("no value supplied for service".to_string()),
@@ -164707,7 +171159,7 @@ pub mod types {
         impl HealthMaintenanceScheduledEventData {
             pub fn expected_duration_seconds<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<u64>,
+                T: ::std::convert::TryInto<::std::option::Option<u64>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.expected_duration_seconds = value.try_into().map_err(|e| {
@@ -164895,7 +171347,8 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct HealthMaintenanceStartedEventData {
-            expected_duration_seconds: ::std::result::Result<u64, ::std::string::String>,
+            expected_duration_seconds:
+                ::std::result::Result<::std::option::Option<u64>, ::std::string::String>,
             message: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
@@ -164917,9 +171370,7 @@ pub mod types {
         impl ::std::default::Default for HealthMaintenanceStartedEventData {
             fn default() -> Self {
                 Self {
-                    expected_duration_seconds: Err(
-                        "no value supplied for expected_duration_seconds".to_string(),
-                    ),
+                    expected_duration_seconds: Ok(Default::default()),
                     message: Ok(Default::default()),
                     operation: Ok(Default::default()),
                     service: Err("no value supplied for service".to_string()),
@@ -164931,7 +171382,7 @@ pub mod types {
         impl HealthMaintenanceStartedEventData {
             pub fn expected_duration_seconds<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<u64>,
+                T: ::std::convert::TryInto<::std::option::Option<u64>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.expected_duration_seconds = value.try_into().map_err(|e| {
@@ -165998,7 +172449,7 @@ pub mod types {
         #[derive(Clone, Debug)]
         pub struct IndividualInput {
             address: ::std::result::Result<
-                ::std::option::Option<super::IndividualInputAddress>,
+                ::std::option::Option<super::CustomerAddress>,
                 ::std::string::String,
             >,
             citizenship: ::std::result::Result<
@@ -166020,7 +172471,7 @@ pub mod types {
                 ::std::string::String,
             >,
             first_name: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
+                ::std::option::Option<super::IndividualInputFirstName>,
                 ::std::string::String,
             >,
             full_ssn: ::std::result::Result<
@@ -166028,7 +172479,7 @@ pub mod types {
                 ::std::string::String,
             >,
             last_name: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
+                ::std::option::Option<super::IndividualInputLastName>,
                 ::std::string::String,
             >,
             occupation: ::std::result::Result<
@@ -166075,7 +172526,7 @@ pub mod types {
         impl IndividualInput {
             pub fn address<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::std::option::Option<super::IndividualInputAddress>>,
+                T: ::std::convert::TryInto<::std::option::Option<super::CustomerAddress>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.address = value
@@ -166142,7 +172593,7 @@ pub mod types {
             }
             pub fn first_name<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T: ::std::convert::TryInto<::std::option::Option<super::IndividualInputFirstName>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.first_name = value
@@ -166162,7 +172613,7 @@ pub mod types {
             }
             pub fn last_name<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T: ::std::convert::TryInto<::std::option::Option<super::IndividualInputLastName>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.last_name = value
@@ -166268,138 +172719,6 @@ pub mod types {
                     purpose_of_account: Ok(value.purpose_of_account),
                     source_of_funds: Ok(value.source_of_funds),
                     ssn_last4: Ok(value.ssn_last4),
-                }
-            }
-        }
-        #[derive(Clone, Debug)]
-        pub struct IndividualInputAddress {
-            city: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
-                ::std::string::String,
-            >,
-            country_code: ::std::result::Result<
-                ::std::option::Option<super::IndividualInputAddressCountryCode>,
-                ::std::string::String,
-            >,
-            line1: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
-                ::std::string::String,
-            >,
-            line2: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
-                ::std::string::String,
-            >,
-            post_code: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
-                ::std::string::String,
-            >,
-            state: ::std::result::Result<
-                ::std::option::Option<super::IndividualInputAddressState>,
-                ::std::string::String,
-            >,
-        }
-        impl ::std::default::Default for IndividualInputAddress {
-            fn default() -> Self {
-                Self {
-                    city: Ok(Default::default()),
-                    country_code: Ok(Default::default()),
-                    line1: Ok(Default::default()),
-                    line2: Ok(Default::default()),
-                    post_code: Ok(Default::default()),
-                    state: Ok(Default::default()),
-                }
-            }
-        }
-        impl IndividualInputAddress {
-            pub fn city<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
-                T::Error: ::std::fmt::Display,
-            {
-                self.city = value
-                    .try_into()
-                    .map_err(|e| format!("error converting supplied value for city: {}", e));
-                self
-            }
-            pub fn country_code<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<
-                    ::std::option::Option<super::IndividualInputAddressCountryCode>,
-                >,
-                T::Error: ::std::fmt::Display,
-            {
-                self.country_code = value.try_into().map_err(|e| {
-                    format!("error converting supplied value for country_code: {}", e)
-                });
-                self
-            }
-            pub fn line1<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
-                T::Error: ::std::fmt::Display,
-            {
-                self.line1 = value
-                    .try_into()
-                    .map_err(|e| format!("error converting supplied value for line1: {}", e));
-                self
-            }
-            pub fn line2<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
-                T::Error: ::std::fmt::Display,
-            {
-                self.line2 = value
-                    .try_into()
-                    .map_err(|e| format!("error converting supplied value for line2: {}", e));
-                self
-            }
-            pub fn post_code<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
-                T::Error: ::std::fmt::Display,
-            {
-                self.post_code = value
-                    .try_into()
-                    .map_err(|e| format!("error converting supplied value for post_code: {}", e));
-                self
-            }
-            pub fn state<T>(mut self, value: T) -> Self
-            where
-                T: ::std::convert::TryInto<
-                    ::std::option::Option<super::IndividualInputAddressState>,
-                >,
-                T::Error: ::std::fmt::Display,
-            {
-                self.state = value
-                    .try_into()
-                    .map_err(|e| format!("error converting supplied value for state: {}", e));
-                self
-            }
-        }
-        impl ::std::convert::TryFrom<IndividualInputAddress> for super::IndividualInputAddress {
-            type Error = super::error::ConversionError;
-            fn try_from(
-                value: IndividualInputAddress,
-            ) -> ::std::result::Result<Self, super::error::ConversionError> {
-                Ok(Self {
-                    city: value.city?,
-                    country_code: value.country_code?,
-                    line1: value.line1?,
-                    line2: value.line2?,
-                    post_code: value.post_code?,
-                    state: value.state?,
-                })
-            }
-        }
-        impl ::std::convert::From<super::IndividualInputAddress> for IndividualInputAddress {
-            fn from(value: super::IndividualInputAddress) -> Self {
-                Self {
-                    city: Ok(value.city),
-                    country_code: Ok(value.country_code),
-                    line1: Ok(value.line1),
-                    line2: Ok(value.line2),
-                    post_code: Ok(value.post_code),
-                    state: Ok(value.state),
                 }
             }
         }
@@ -167868,6 +174187,68 @@ pub mod types {
         }
         impl ::std::convert::From<super::ListLendPositionsResponse> for ListLendPositionsResponse {
             fn from(value: super::ListLendPositionsResponse) -> Self {
+                Self {
+                    lend_positions: Ok(value.lend_positions),
+                    next_page_token: Ok(value.next_page_token),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct ListLendPositionsWithEndUserAccountResponse {
+            lend_positions:
+                ::std::result::Result<::std::vec::Vec<super::LendPosition>, ::std::string::String>,
+            next_page_token: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for ListLendPositionsWithEndUserAccountResponse {
+            fn default() -> Self {
+                Self {
+                    lend_positions: Err("no value supplied for lend_positions".to_string()),
+                    next_page_token: Ok(Default::default()),
+                }
+            }
+        }
+        impl ListLendPositionsWithEndUserAccountResponse {
+            pub fn lend_positions<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::LendPosition>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.lend_positions = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for lend_positions: {}", e)
+                });
+                self
+            }
+            pub fn next_page_token<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_page_token = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for next_page_token: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<ListLendPositionsWithEndUserAccountResponse>
+            for super::ListLendPositionsWithEndUserAccountResponse
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: ListLendPositionsWithEndUserAccountResponse,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    lend_positions: value.lend_positions?,
+                    next_page_token: value.next_page_token?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::ListLendPositionsWithEndUserAccountResponse>
+            for ListLendPositionsWithEndUserAccountResponse
+        {
+            fn from(value: super::ListLendPositionsWithEndUserAccountResponse) -> Self {
                 Self {
                     lend_positions: Ok(value.lend_positions),
                     next_page_token: Ok(value.next_page_token),
@@ -172015,7 +178396,7 @@ pub mod types {
             address: ::std::result::Result<super::BlockchainAddress, ::std::string::String>,
             asset: ::std::result::Result<super::Asset, ::std::string::String>,
             destination_tag: ::std::result::Result<
-                ::std::option::Option<::std::string::String>,
+                ::std::option::Option<super::DestinationTag>,
                 ::std::string::String,
             >,
             network: ::std::result::Result<super::PaymentNetwork, ::std::string::String>,
@@ -172053,7 +178434,7 @@ pub mod types {
             }
             pub fn destination_tag<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T: ::std::convert::TryInto<::std::option::Option<super::DestinationTag>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.destination_tag = value.try_into().map_err(|e| {
@@ -177698,6 +184079,439 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct PaymentsDepositDestinationsActivatedEvent {
+            data: ::std::result::Result<
+                super::PaymentsDepositDestinationsEventData,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            event_type: ::std::result::Result<
+                super::PaymentsDepositDestinationsActivatedEventEventType,
+                ::std::string::String,
+            >,
+            timestamp: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PaymentsDepositDestinationsActivatedEvent {
+            fn default() -> Self {
+                Self {
+                    data: Err("no value supplied for data".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    timestamp: Err("no value supplied for timestamp".to_string()),
+                }
+            }
+        }
+        impl PaymentsDepositDestinationsActivatedEvent {
+            pub fn data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PaymentsDepositDestinationsEventData>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.data = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for data: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    super::PaymentsDepositDestinationsActivatedEventEventType,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_type: {}", e));
+                self
+            }
+            pub fn timestamp<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.timestamp = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for timestamp: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PaymentsDepositDestinationsActivatedEvent>
+            for super::PaymentsDepositDestinationsActivatedEvent
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PaymentsDepositDestinationsActivatedEvent,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    data: value.data?,
+                    event_id: value.event_id?,
+                    event_type: value.event_type?,
+                    timestamp: value.timestamp?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PaymentsDepositDestinationsActivatedEvent>
+            for PaymentsDepositDestinationsActivatedEvent
+        {
+            fn from(value: super::PaymentsDepositDestinationsActivatedEvent) -> Self {
+                Self {
+                    data: Ok(value.data),
+                    event_id: Ok(value.event_id),
+                    event_type: Ok(value.event_type),
+                    timestamp: Ok(value.timestamp),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PaymentsDepositDestinationsDeactivatedEvent {
+            data: ::std::result::Result<
+                super::PaymentsDepositDestinationsEventData,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            event_type: ::std::result::Result<
+                super::PaymentsDepositDestinationsDeactivatedEventEventType,
+                ::std::string::String,
+            >,
+            timestamp: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PaymentsDepositDestinationsDeactivatedEvent {
+            fn default() -> Self {
+                Self {
+                    data: Err("no value supplied for data".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    timestamp: Err("no value supplied for timestamp".to_string()),
+                }
+            }
+        }
+        impl PaymentsDepositDestinationsDeactivatedEvent {
+            pub fn data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PaymentsDepositDestinationsEventData>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.data = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for data: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    super::PaymentsDepositDestinationsDeactivatedEventEventType,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_type: {}", e));
+                self
+            }
+            pub fn timestamp<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.timestamp = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for timestamp: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PaymentsDepositDestinationsDeactivatedEvent>
+            for super::PaymentsDepositDestinationsDeactivatedEvent
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PaymentsDepositDestinationsDeactivatedEvent,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    data: value.data?,
+                    event_id: value.event_id?,
+                    event_type: value.event_type?,
+                    timestamp: value.timestamp?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PaymentsDepositDestinationsDeactivatedEvent>
+            for PaymentsDepositDestinationsDeactivatedEvent
+        {
+            fn from(value: super::PaymentsDepositDestinationsDeactivatedEvent) -> Self {
+                Self {
+                    data: Ok(value.data),
+                    event_id: Ok(value.event_id),
+                    event_type: Ok(value.event_type),
+                    timestamp: Ok(value.timestamp),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PaymentsDepositDestinationsEventBase {
+            data: ::std::result::Result<
+                super::PaymentsDepositDestinationsEventData,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            event_type: ::std::result::Result<::std::string::String, ::std::string::String>,
+            timestamp: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PaymentsDepositDestinationsEventBase {
+            fn default() -> Self {
+                Self {
+                    data: Err("no value supplied for data".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    timestamp: Err("no value supplied for timestamp".to_string()),
+                }
+            }
+        }
+        impl PaymentsDepositDestinationsEventBase {
+            pub fn data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PaymentsDepositDestinationsEventData>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.data = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for data: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_type: {}", e));
+                self
+            }
+            pub fn timestamp<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.timestamp = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for timestamp: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PaymentsDepositDestinationsEventBase>
+            for super::PaymentsDepositDestinationsEventBase
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PaymentsDepositDestinationsEventBase,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    data: value.data?,
+                    event_id: value.event_id?,
+                    event_type: value.event_type?,
+                    timestamp: value.timestamp?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PaymentsDepositDestinationsEventBase>
+            for PaymentsDepositDestinationsEventBase
+        {
+            fn from(value: super::PaymentsDepositDestinationsEventBase) -> Self {
+                Self {
+                    data: Ok(value.data),
+                    event_id: Ok(value.event_id),
+                    event_type: Ok(value.event_type),
+                    timestamp: Ok(value.timestamp),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PaymentsDepositDestinationsEventData {
+            deposit_destination_id:
+                ::std::result::Result<super::DepositDestinationId, ::std::string::String>,
+        }
+        impl ::std::default::Default for PaymentsDepositDestinationsEventData {
+            fn default() -> Self {
+                Self {
+                    deposit_destination_id: Err(
+                        "no value supplied for deposit_destination_id".to_string()
+                    ),
+                }
+            }
+        }
+        impl PaymentsDepositDestinationsEventData {
+            pub fn deposit_destination_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::DepositDestinationId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.deposit_destination_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for deposit_destination_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PaymentsDepositDestinationsEventData>
+            for super::PaymentsDepositDestinationsEventData
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PaymentsDepositDestinationsEventData,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    deposit_destination_id: value.deposit_destination_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PaymentsDepositDestinationsEventData>
+            for PaymentsDepositDestinationsEventData
+        {
+            fn from(value: super::PaymentsDepositDestinationsEventData) -> Self {
+                Self {
+                    deposit_destination_id: Ok(value.deposit_destination_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct PaymentsDepositDestinationsInitiatedEvent {
+            data: ::std::result::Result<
+                super::PaymentsDepositDestinationsEventData,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            event_type: ::std::result::Result<
+                super::PaymentsDepositDestinationsInitiatedEventEventType,
+                ::std::string::String,
+            >,
+            timestamp: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for PaymentsDepositDestinationsInitiatedEvent {
+            fn default() -> Self {
+                Self {
+                    data: Err("no value supplied for data".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    timestamp: Err("no value supplied for timestamp".to_string()),
+                }
+            }
+        }
+        impl PaymentsDepositDestinationsInitiatedEvent {
+            pub fn data<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::PaymentsDepositDestinationsEventData>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.data = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for data: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    super::PaymentsDepositDestinationsInitiatedEventEventType,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_type: {}", e));
+                self
+            }
+            pub fn timestamp<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.timestamp = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for timestamp: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<PaymentsDepositDestinationsInitiatedEvent>
+            for super::PaymentsDepositDestinationsInitiatedEvent
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: PaymentsDepositDestinationsInitiatedEvent,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    data: value.data?,
+                    event_id: value.event_id?,
+                    event_type: value.event_type?,
+                    timestamp: value.timestamp?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::PaymentsDepositDestinationsInitiatedEvent>
+            for PaymentsDepositDestinationsInitiatedEvent
+        {
+            fn from(value: super::PaymentsDepositDestinationsInitiatedEvent) -> Self {
+                Self {
+                    data: Ok(value.data),
+                    event_id: Ok(value.event_id),
+                    event_type: Ok(value.event_type),
+                    timestamp: Ok(value.timestamp),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct PaymentsTransfersCompletedEvent {
             data: ::std::result::Result<super::Transfer, ::std::string::String>,
             event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
@@ -180155,6 +186969,63 @@ pub mod types {
                     source: Ok(value.source),
                     status: Ok(value.status),
                     updated_at: Ok(value.updated_at),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct RefundCoinbase {
+            asset: ::std::result::Result<super::Asset, ::std::string::String>,
+            coinbase_user_id: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for RefundCoinbase {
+            fn default() -> Self {
+                Self {
+                    asset: Err("no value supplied for asset".to_string()),
+                    coinbase_user_id: Err("no value supplied for coinbase_user_id".to_string()),
+                }
+            }
+        }
+        impl RefundCoinbase {
+            pub fn asset<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::Asset>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.asset = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for asset: {}", e));
+                self
+            }
+            pub fn coinbase_user_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.coinbase_user_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for coinbase_user_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<RefundCoinbase> for super::RefundCoinbase {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: RefundCoinbase,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    asset: value.asset?,
+                    coinbase_user_id: value.coinbase_user_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::RefundCoinbase> for RefundCoinbase {
+            fn from(value: super::RefundCoinbase) -> Self {
+                Self {
+                    asset: Ok(value.asset),
+                    coinbase_user_id: Ok(value.coinbase_user_id),
                 }
             }
         }
@@ -187677,6 +194548,166 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct SmartAccountVaultDepositRequest {
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositAmount>,
+                ::std::string::String,
+            >,
+            paymaster_context: ::std::result::Result<
+                ::std::option::Option<super::PaymasterContext>,
+                ::std::string::String,
+            >,
+            paymaster_url: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositPaymasterUrl>,
+                ::std::string::String,
+            >,
+            receiver: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositReceiver>,
+                ::std::string::String,
+            >,
+            use_cdp_paymaster: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositUseCdpPaymaster>,
+                ::std::string::String,
+            >,
+            vault_id:
+                ::std::result::Result<::std::option::Option<super::VaultId>, ::std::string::String>,
+            wallet_secret_id: ::std::result::Result<
+                ::std::option::Option<super::SmartAccountVaultDepositRequestWalletSecretId>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for SmartAccountVaultDepositRequest {
+            fn default() -> Self {
+                Self {
+                    amount: Ok(Default::default()),
+                    paymaster_context: Ok(Default::default()),
+                    paymaster_url: Ok(Default::default()),
+                    receiver: Ok(Default::default()),
+                    use_cdp_paymaster: Ok(Default::default()),
+                    vault_id: Ok(Default::default()),
+                    wallet_secret_id: Ok(Default::default()),
+                }
+            }
+        }
+        impl SmartAccountVaultDepositRequest {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositAmount>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn paymaster_context<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::PaymasterContext>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.paymaster_context = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for paymaster_context: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn paymaster_url<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositPaymasterUrl>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.paymaster_url = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for paymaster_url: {}", e)
+                });
+                self
+            }
+            pub fn receiver<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositReceiver>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.receiver = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for receiver: {}", e));
+                self
+            }
+            pub fn use_cdp_paymaster<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultDepositUseCdpPaymaster>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.use_cdp_paymaster = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for use_cdp_paymaster: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn vault_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultId>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.vault_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for vault_id: {}", e));
+                self
+            }
+            pub fn wallet_secret_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::SmartAccountVaultDepositRequestWalletSecretId>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.wallet_secret_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for wallet_secret_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<SmartAccountVaultDepositRequest>
+            for super::SmartAccountVaultDepositRequest
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: SmartAccountVaultDepositRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    paymaster_context: value.paymaster_context?,
+                    paymaster_url: value.paymaster_url?,
+                    receiver: value.receiver?,
+                    use_cdp_paymaster: value.use_cdp_paymaster?,
+                    vault_id: value.vault_id?,
+                    wallet_secret_id: value.wallet_secret_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::SmartAccountVaultDepositRequest>
+            for SmartAccountVaultDepositRequest
+        {
+            fn from(value: super::SmartAccountVaultDepositRequest) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    paymaster_context: Ok(value.paymaster_context),
+                    paymaster_url: Ok(value.paymaster_url),
+                    receiver: Ok(value.receiver),
+                    use_cdp_paymaster: Ok(value.use_cdp_paymaster),
+                    vault_id: Ok(value.vault_id),
+                    wallet_secret_id: Ok(value.wallet_secret_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct SmartAccountVaultDepositResponse {
             user_op_hash: ::std::result::Result<
                 super::SmartAccountVaultDepositResponseUserOpHash,
@@ -187882,6 +194913,204 @@ pub mod types {
             fn from(value: super::SmartAccountVaultRedeemFeesResponse) -> Self {
                 Self {
                     user_op_hash: Ok(value.user_op_hash),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct SmartAccountVaultWithdrawRequest {
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawAmount>,
+                ::std::string::String,
+            >,
+            max_slippage_bps: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawMaxSlippageBps>,
+                ::std::string::String,
+            >,
+            paymaster_context: ::std::result::Result<
+                ::std::option::Option<super::PaymasterContext>,
+                ::std::string::String,
+            >,
+            paymaster_url: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawPaymasterUrl>,
+                ::std::string::String,
+            >,
+            receiver: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawReceiver>,
+                ::std::string::String,
+            >,
+            use_cdp_paymaster: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawUseCdpPaymaster>,
+                ::std::string::String,
+            >,
+            vault_id: ::std::result::Result<super::VaultId, ::std::string::String>,
+            wallet_secret_id: ::std::result::Result<
+                ::std::option::Option<super::SmartAccountVaultWithdrawRequestWalletSecretId>,
+                ::std::string::String,
+            >,
+            withdraw_all: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawAll>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for SmartAccountVaultWithdrawRequest {
+            fn default() -> Self {
+                Self {
+                    amount: Ok(Default::default()),
+                    max_slippage_bps: Ok(Default::default()),
+                    paymaster_context: Ok(Default::default()),
+                    paymaster_url: Ok(Default::default()),
+                    receiver: Ok(Default::default()),
+                    use_cdp_paymaster: Ok(Default::default()),
+                    vault_id: Err("no value supplied for vault_id".to_string()),
+                    wallet_secret_id: Ok(Default::default()),
+                    withdraw_all: Ok(Default::default()),
+                }
+            }
+        }
+        impl SmartAccountVaultWithdrawRequest {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawAmount>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn max_slippage_bps<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultWithdrawMaxSlippageBps>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.max_slippage_bps = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for max_slippage_bps: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn paymaster_context<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::PaymasterContext>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.paymaster_context = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for paymaster_context: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn paymaster_url<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawPaymasterUrl>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.paymaster_url = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for paymaster_url: {}", e)
+                });
+                self
+            }
+            pub fn receiver<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawReceiver>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.receiver = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for receiver: {}", e));
+                self
+            }
+            pub fn use_cdp_paymaster<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultWithdrawUseCdpPaymaster>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.use_cdp_paymaster = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for use_cdp_paymaster: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn vault_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VaultId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.vault_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for vault_id: {}", e));
+                self
+            }
+            pub fn wallet_secret_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::SmartAccountVaultWithdrawRequestWalletSecretId>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.wallet_secret_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for wallet_secret_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn withdraw_all<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawAll>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.withdraw_all = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for withdraw_all: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<SmartAccountVaultWithdrawRequest>
+            for super::SmartAccountVaultWithdrawRequest
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: SmartAccountVaultWithdrawRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    max_slippage_bps: value.max_slippage_bps?,
+                    paymaster_context: value.paymaster_context?,
+                    paymaster_url: value.paymaster_url?,
+                    receiver: value.receiver?,
+                    use_cdp_paymaster: value.use_cdp_paymaster?,
+                    vault_id: value.vault_id?,
+                    wallet_secret_id: value.wallet_secret_id?,
+                    withdraw_all: value.withdraw_all?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::SmartAccountVaultWithdrawRequest>
+            for SmartAccountVaultWithdrawRequest
+        {
+            fn from(value: super::SmartAccountVaultWithdrawRequest) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    max_slippage_bps: Ok(value.max_slippage_bps),
+                    paymaster_context: Ok(value.paymaster_context),
+                    paymaster_url: Ok(value.paymaster_url),
+                    receiver: Ok(value.receiver),
+                    use_cdp_paymaster: Ok(value.use_cdp_paymaster),
+                    vault_id: Ok(value.vault_id),
+                    wallet_secret_id: Ok(value.wallet_secret_id),
+                    withdraw_all: Ok(value.withdraw_all),
                 }
             }
         }
@@ -191330,6 +198559,10 @@ pub mod types {
                 ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
                 ::std::string::String,
             >,
+            failure_details: ::std::result::Result<
+                ::std::option::Option<super::TransferFailureDetails>,
+                ::std::string::String,
+            >,
             failure_reason: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
@@ -191379,6 +198612,7 @@ pub mod types {
                     exchange_rate: Ok(Default::default()),
                     executed_at: Ok(Default::default()),
                     expires_at: Ok(Default::default()),
+                    failure_details: Ok(Default::default()),
                     failure_reason: Ok(Default::default()),
                     fees: Ok(Default::default()),
                     metadata: Ok(Default::default()),
@@ -191471,6 +198705,16 @@ pub mod types {
                 self.expires_at = value
                     .try_into()
                     .map_err(|e| format!("error converting supplied value for expires_at: {}", e));
+                self
+            }
+            pub fn failure_details<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::TransferFailureDetails>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.failure_details = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for failure_details: {}", e)
+                });
                 self
             }
             pub fn failure_reason<T>(mut self, value: T) -> Self
@@ -191609,6 +198853,7 @@ pub mod types {
                     exchange_rate: value.exchange_rate?,
                     executed_at: value.executed_at?,
                     expires_at: value.expires_at?,
+                    failure_details: value.failure_details?,
                     failure_reason: value.failure_reason?,
                     fees: value.fees?,
                     metadata: value.metadata?,
@@ -191634,6 +198879,7 @@ pub mod types {
                     exchange_rate: Ok(value.exchange_rate),
                     executed_at: Ok(value.executed_at),
                     expires_at: Ok(value.expires_at),
+                    failure_details: Ok(value.failure_details),
                     failure_reason: Ok(value.failure_reason),
                     fees: Ok(value.fees),
                     metadata: Ok(value.metadata),
@@ -191646,6 +198892,94 @@ pub mod types {
                     target_asset: Ok(value.target_asset),
                     transfer_id: Ok(value.transfer_id),
                     updated_at: Ok(value.updated_at),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct TransferAmountCriterion {
+            amount: ::std::result::Result<super::NonNegativeDecimal, ::std::string::String>,
+            currency: ::std::result::Result<
+                super::TransferAmountCriterionCurrency,
+                ::std::string::String,
+            >,
+            operator: ::std::result::Result<
+                super::TransferAmountCriterionOperator,
+                ::std::string::String,
+            >,
+            type_: ::std::result::Result<super::TransferAmountCriterionType, ::std::string::String>,
+        }
+        impl ::std::default::Default for TransferAmountCriterion {
+            fn default() -> Self {
+                Self {
+                    amount: Err("no value supplied for amount".to_string()),
+                    currency: Err("no value supplied for currency".to_string()),
+                    operator: Err("no value supplied for operator".to_string()),
+                    type_: Err("no value supplied for type_".to_string()),
+                }
+            }
+        }
+        impl TransferAmountCriterion {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::NonNegativeDecimal>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn currency<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferAmountCriterionCurrency>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.currency = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for currency: {}", e));
+                self
+            }
+            pub fn operator<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferAmountCriterionOperator>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.operator = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for operator: {}", e));
+                self
+            }
+            pub fn type_<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferAmountCriterionType>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.type_ = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for type_: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<TransferAmountCriterion> for super::TransferAmountCriterion {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: TransferAmountCriterion,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    currency: value.currency?,
+                    operator: value.operator?,
+                    type_: value.type_?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::TransferAmountCriterion> for TransferAmountCriterion {
+            fn from(value: super::TransferAmountCriterion) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    currency: Ok(value.currency),
+                    operator: Ok(value.operator),
+                    type_: Ok(value.type_),
                 }
             }
         }
@@ -192035,6 +199369,74 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct TransferFailureDetails {
+            failure_code: ::std::result::Result<super::TransferFailureCode, ::std::string::String>,
+            failure_link: ::std::result::Result<super::Url, ::std::string::String>,
+            failure_message: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for TransferFailureDetails {
+            fn default() -> Self {
+                Self {
+                    failure_code: Err("no value supplied for failure_code".to_string()),
+                    failure_link: Err("no value supplied for failure_link".to_string()),
+                    failure_message: Err("no value supplied for failure_message".to_string()),
+                }
+            }
+        }
+        impl TransferFailureDetails {
+            pub fn failure_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferFailureCode>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.failure_code = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for failure_code: {}", e)
+                });
+                self
+            }
+            pub fn failure_link<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::Url>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.failure_link = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for failure_link: {}", e)
+                });
+                self
+            }
+            pub fn failure_message<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.failure_message = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for failure_message: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<TransferFailureDetails> for super::TransferFailureDetails {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: TransferFailureDetails,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    failure_code: value.failure_code?,
+                    failure_link: value.failure_link?,
+                    failure_message: value.failure_message?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::TransferFailureDetails> for TransferFailureDetails {
+            fn from(value: super::TransferFailureDetails) -> Self {
+                Self {
+                    failure_code: Ok(value.failure_code),
+                    failure_link: Ok(value.failure_link),
+                    failure_message: Ok(value.failure_message),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct TransferFee {
             amount: ::std::result::Result<::std::string::String, ::std::string::String>,
             asset: ::std::result::Result<super::Asset, ::std::string::String>,
@@ -192262,6 +199664,74 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct TransferRule {
+            action: ::std::result::Result<super::TransferRuleAction, ::std::string::String>,
+            criteria: ::std::result::Result<super::TransferCriteria, ::std::string::String>,
+            operation: ::std::result::Result<super::TransferRuleOperation, ::std::string::String>,
+        }
+        impl ::std::default::Default for TransferRule {
+            fn default() -> Self {
+                Self {
+                    action: Err("no value supplied for action".to_string()),
+                    criteria: Err("no value supplied for criteria".to_string()),
+                    operation: Err("no value supplied for operation".to_string()),
+                }
+            }
+        }
+        impl TransferRule {
+            pub fn action<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferRuleAction>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.action = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for action: {}", e));
+                self
+            }
+            pub fn criteria<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferCriteria>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.criteria = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for criteria: {}", e));
+                self
+            }
+            pub fn operation<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::TransferRuleOperation>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.operation = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for operation: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<TransferRule> for super::TransferRule {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: TransferRule,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    action: value.action?,
+                    criteria: value.criteria?,
+                    operation: value.operation?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::TransferRule> for TransferRule {
+            fn from(value: super::TransferRule) -> Self {
+                Self {
+                    action: Ok(value.action),
+                    criteria: Ok(value.criteria),
+                    operation: Ok(value.operation),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct TransfersAccount {
             account_id: ::std::result::Result<super::AccountId, ::std::string::String>,
             asset: ::std::result::Result<super::Asset, ::std::string::String>,
@@ -192434,6 +199904,10 @@ pub mod types {
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
+            financial_service_provider: ::std::result::Result<
+                ::std::option::Option<super::FinancialServiceProvider>,
+                ::std::string::String,
+            >,
             name: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
@@ -192448,6 +199922,7 @@ pub mod types {
                 Self {
                     address: Ok(Default::default()),
                     financial_institution: Ok(Default::default()),
+                    financial_service_provider: Ok(Default::default()),
                     name: Ok(Default::default()),
                     wallet_type: Ok(Default::default()),
                 }
@@ -192472,6 +199947,19 @@ pub mod types {
                 self.financial_institution = value.try_into().map_err(|e| {
                     format!(
                         "error converting supplied value for financial_institution: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn financial_service_provider<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::FinancialServiceProvider>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.financial_service_provider = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for financial_service_provider: {}",
                         e
                     )
                 });
@@ -192508,6 +199996,7 @@ pub mod types {
                 Ok(Self {
                     address: value.address?,
                     financial_institution: value.financial_institution?,
+                    financial_service_provider: value.financial_service_provider?,
                     name: value.name?,
                     wallet_type: value.wallet_type?,
                 })
@@ -192518,6 +200007,7 @@ pub mod types {
                 Self {
                     address: Ok(value.address),
                     financial_institution: Ok(value.financial_institution),
+                    financial_service_provider: Ok(value.financial_service_provider),
                     name: Ok(value.name),
                     wallet_type: Ok(value.wallet_type),
                 }
@@ -192525,6 +200015,10 @@ pub mod types {
         }
         #[derive(Clone, Debug)]
         pub struct TravelRuleOriginator {
+            account_number: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
             address: ::std::result::Result<
                 ::std::option::Option<super::PhysicalAddress>,
                 ::std::string::String,
@@ -192535,6 +200029,10 @@ pub mod types {
             >,
             financial_institution: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            financial_service_provider: ::std::result::Result<
+                ::std::option::Option<super::FinancialServiceProvider>,
                 ::std::string::String,
             >,
             name: ::std::result::Result<
@@ -192553,9 +200051,11 @@ pub mod types {
         impl ::std::default::Default for TravelRuleOriginator {
             fn default() -> Self {
                 Self {
+                    account_number: Ok(Default::default()),
                     address: Ok(Default::default()),
                     date_of_birth: Ok(Default::default()),
                     financial_institution: Ok(Default::default()),
+                    financial_service_provider: Ok(Default::default()),
                     name: Ok(Default::default()),
                     personal_id: Ok(Default::default()),
                     virtual_asset_service_provider: Ok(Default::default()),
@@ -192563,6 +200063,16 @@ pub mod types {
             }
         }
         impl TravelRuleOriginator {
+            pub fn account_number<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_number = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for account_number: {}", e)
+                });
+                self
+            }
             pub fn address<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::option::Option<super::PhysicalAddress>>,
@@ -192591,6 +200101,19 @@ pub mod types {
                 self.financial_institution = value.try_into().map_err(|e| {
                     format!(
                         "error converting supplied value for financial_institution: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn financial_service_provider<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::FinancialServiceProvider>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.financial_service_provider = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for financial_service_provider: {}",
                         e
                     )
                 });
@@ -192638,9 +200161,11 @@ pub mod types {
                 value: TravelRuleOriginator,
             ) -> ::std::result::Result<Self, super::error::ConversionError> {
                 Ok(Self {
+                    account_number: value.account_number?,
                     address: value.address?,
                     date_of_birth: value.date_of_birth?,
                     financial_institution: value.financial_institution?,
+                    financial_service_provider: value.financial_service_provider?,
                     name: value.name?,
                     personal_id: value.personal_id?,
                     virtual_asset_service_provider: value.virtual_asset_service_provider?,
@@ -192650,9 +200175,11 @@ pub mod types {
         impl ::std::convert::From<super::TravelRuleOriginator> for TravelRuleOriginator {
             fn from(value: super::TravelRuleOriginator) -> Self {
                 Self {
+                    account_number: Ok(value.account_number),
                     address: Ok(value.address),
                     date_of_birth: Ok(value.date_of_birth),
                     financial_institution: Ok(value.financial_institution),
+                    financial_service_provider: Ok(value.financial_service_provider),
                     name: Ok(value.name),
                     personal_id: Ok(value.personal_id),
                     virtual_asset_service_provider: Ok(value.virtual_asset_service_provider),
@@ -192750,6 +200277,10 @@ pub mod types {
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
+            financial_service_provider: ::std::result::Result<
+                ::std::option::Option<super::FinancialServiceProvider>,
+                ::std::string::String,
+            >,
             name: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
@@ -192760,6 +200291,7 @@ pub mod types {
                 Self {
                     address: Ok(Default::default()),
                     financial_institution: Ok(Default::default()),
+                    financial_service_provider: Ok(Default::default()),
                     name: Ok(Default::default()),
                 }
             }
@@ -192788,6 +200320,19 @@ pub mod types {
                 });
                 self
             }
+            pub fn financial_service_provider<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::FinancialServiceProvider>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.financial_service_provider = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for financial_service_provider: {}",
+                        e
+                    )
+                });
+                self
+            }
             pub fn name<T>(mut self, value: T) -> Self
             where
                 T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
@@ -192807,6 +200352,7 @@ pub mod types {
                 Ok(Self {
                     address: value.address?,
                     financial_institution: value.financial_institution?,
+                    financial_service_provider: value.financial_service_provider?,
                     name: value.name?,
                 })
             }
@@ -192816,6 +200362,7 @@ pub mod types {
                 Self {
                     address: Ok(value.address),
                     financial_institution: Ok(value.financial_institution),
+                    financial_service_provider: Ok(value.financial_service_provider),
                     name: Ok(value.name),
                 }
             }
@@ -192918,6 +200465,49 @@ pub mod types {
                     observed: Ok(value.observed),
                     policy: Ok(value.policy),
                     rule_index: Ok(value.rule_index),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct UpdateAccountPolicyRequest {
+            account_policy_id: ::std::result::Result<super::AccountPolicyId, ::std::string::String>,
+        }
+        impl ::std::default::Default for UpdateAccountPolicyRequest {
+            fn default() -> Self {
+                Self {
+                    account_policy_id: Err("no value supplied for account_policy_id".to_string()),
+                }
+            }
+        }
+        impl UpdateAccountPolicyRequest {
+            pub fn account_policy_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::AccountPolicyId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.account_policy_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for account_policy_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<UpdateAccountPolicyRequest> for super::UpdateAccountPolicyRequest {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: UpdateAccountPolicyRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    account_policy_id: value.account_policy_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::UpdateAccountPolicyRequest> for UpdateAccountPolicyRequest {
+            fn from(value: super::UpdateAccountPolicyRequest) -> Self {
+                Self {
+                    account_policy_id: Ok(value.account_policy_id),
                 }
             }
         }
@@ -193415,6 +201005,49 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct UserWebhookLabels {
+            sandbox: ::std::result::Result<
+                ::std::option::Option<super::UserWebhookLabelsSandbox>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for UserWebhookLabels {
+            fn default() -> Self {
+                Self {
+                    sandbox: Ok(Default::default()),
+                }
+            }
+        }
+        impl UserWebhookLabels {
+            pub fn sandbox<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::UserWebhookLabelsSandbox>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.sandbox = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for sandbox: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<UserWebhookLabels> for super::UserWebhookLabels {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: UserWebhookLabels,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    sandbox: value.sandbox?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::UserWebhookLabels> for UserWebhookLabels {
+            fn from(value: super::UserWebhookLabels) -> Self {
+                Self {
+                    sandbox: Ok(value.sandbox),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct UserWebhookResponseLabels {
             sandbox: ::std::result::Result<
                 super::UserWebhookResponseLabelsSandbox,
@@ -193705,6 +201338,103 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct VaultDepositRequest {
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositAmount>,
+                ::std::string::String,
+            >,
+            receiver: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositReceiver>,
+                ::std::string::String,
+            >,
+            vault_id:
+                ::std::result::Result<::std::option::Option<super::VaultId>, ::std::string::String>,
+            wallet_secret_id: ::std::result::Result<
+                ::std::option::Option<super::VaultDepositRequestWalletSecretId>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VaultDepositRequest {
+            fn default() -> Self {
+                Self {
+                    amount: Ok(Default::default()),
+                    receiver: Ok(Default::default()),
+                    vault_id: Ok(Default::default()),
+                    wallet_secret_id: Ok(Default::default()),
+                }
+            }
+        }
+        impl VaultDepositRequest {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositAmount>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn receiver<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultDepositReceiver>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.receiver = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for receiver: {}", e));
+                self
+            }
+            pub fn vault_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultId>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.vault_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for vault_id: {}", e));
+                self
+            }
+            pub fn wallet_secret_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultDepositRequestWalletSecretId>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.wallet_secret_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for wallet_secret_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VaultDepositRequest> for super::VaultDepositRequest {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VaultDepositRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    receiver: value.receiver?,
+                    vault_id: value.vault_id?,
+                    wallet_secret_id: value.wallet_secret_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VaultDepositRequest> for VaultDepositRequest {
+            fn from(value: super::VaultDepositRequest) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    receiver: Ok(value.receiver),
+                    vault_id: Ok(value.vault_id),
+                    wallet_secret_id: Ok(value.wallet_secret_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct VaultMetrics {
             apy_bps: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
             apy_updated_at: ::std::result::Result<
@@ -193854,6 +201584,141 @@ pub mod types {
                 Self {
                     max_slippage_bps: Ok(value.max_slippage_bps),
                     vault_id: Ok(value.vault_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct VaultWithdrawRequest {
+            amount: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawAmount>,
+                ::std::string::String,
+            >,
+            max_slippage_bps: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawMaxSlippageBps>,
+                ::std::string::String,
+            >,
+            receiver: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawReceiver>,
+                ::std::string::String,
+            >,
+            vault_id: ::std::result::Result<super::VaultId, ::std::string::String>,
+            wallet_secret_id: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawRequestWalletSecretId>,
+                ::std::string::String,
+            >,
+            withdraw_all: ::std::result::Result<
+                ::std::option::Option<super::VaultWithdrawAll>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for VaultWithdrawRequest {
+            fn default() -> Self {
+                Self {
+                    amount: Ok(Default::default()),
+                    max_slippage_bps: Ok(Default::default()),
+                    receiver: Ok(Default::default()),
+                    vault_id: Err("no value supplied for vault_id".to_string()),
+                    wallet_secret_id: Ok(Default::default()),
+                    withdraw_all: Ok(Default::default()),
+                }
+            }
+        }
+        impl VaultWithdrawRequest {
+            pub fn amount<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawAmount>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.amount = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for amount: {}", e));
+                self
+            }
+            pub fn max_slippage_bps<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultWithdrawMaxSlippageBps>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.max_slippage_bps = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for max_slippage_bps: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn receiver<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawReceiver>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.receiver = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for receiver: {}", e));
+                self
+            }
+            pub fn vault_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::VaultId>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.vault_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for vault_id: {}", e));
+                self
+            }
+            pub fn wallet_secret_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<super::VaultWithdrawRequestWalletSecretId>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.wallet_secret_id = value.try_into().map_err(|e| {
+                    format!(
+                        "error converting supplied value for wallet_secret_id: {}",
+                        e
+                    )
+                });
+                self
+            }
+            pub fn withdraw_all<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::VaultWithdrawAll>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.withdraw_all = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for withdraw_all: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<VaultWithdrawRequest> for super::VaultWithdrawRequest {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: VaultWithdrawRequest,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    amount: value.amount?,
+                    max_slippage_bps: value.max_slippage_bps?,
+                    receiver: value.receiver?,
+                    vault_id: value.vault_id?,
+                    wallet_secret_id: value.wallet_secret_id?,
+                    withdraw_all: value.withdraw_all?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::VaultWithdrawRequest> for VaultWithdrawRequest {
+            fn from(value: super::VaultWithdrawRequest) -> Self {
+                Self {
+                    amount: Ok(value.amount),
+                    max_slippage_bps: Ok(value.max_slippage_bps),
+                    receiver: Ok(value.receiver),
+                    vault_id: Ok(value.vault_id),
+                    wallet_secret_id: Ok(value.wallet_secret_id),
+                    withdraw_all: Ok(value.withdraw_all),
                 }
             }
         }
@@ -196788,6 +204653,359 @@ pub mod types {
             }
         }
         #[derive(Clone, Debug)]
+        pub struct WebhookDeliveryAttempt {
+            attempt_number: ::std::result::Result<::std::num::NonZeroU32, ::std::string::String>,
+            attempted_at: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+            error_message: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+            request_headers: ::std::result::Result<
+                ::std::vec::Vec<super::WebhookDeliveryAttemptRequestHeadersItem>,
+                ::std::string::String,
+            >,
+            result:
+                ::std::result::Result<super::WebhookDeliveryAttemptResult, ::std::string::String>,
+            status_code: ::std::result::Result<::std::option::Option<i32>, ::std::string::String>,
+            target_url: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for WebhookDeliveryAttempt {
+            fn default() -> Self {
+                Self {
+                    attempt_number: Err("no value supplied for attempt_number".to_string()),
+                    attempted_at: Err("no value supplied for attempted_at".to_string()),
+                    error_message: Ok(Default::default()),
+                    request_headers: Ok(Default::default()),
+                    result: Err("no value supplied for result".to_string()),
+                    status_code: Ok(Default::default()),
+                    target_url: Ok(Default::default()),
+                }
+            }
+        }
+        impl WebhookDeliveryAttempt {
+            pub fn attempt_number<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::num::NonZeroU32>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attempt_number = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for attempt_number: {}", e)
+                });
+                self
+            }
+            pub fn attempted_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attempted_at = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for attempted_at: {}", e)
+                });
+                self
+            }
+            pub fn error_message<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.error_message = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for error_message: {}", e)
+                });
+                self
+            }
+            pub fn request_headers<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::vec::Vec<super::WebhookDeliveryAttemptRequestHeadersItem>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.request_headers = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for request_headers: {}", e)
+                });
+                self
+            }
+            pub fn result<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::WebhookDeliveryAttemptResult>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.result = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for result: {}", e));
+                self
+            }
+            pub fn status_code<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<i32>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status_code = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for status_code: {}", e));
+                self
+            }
+            pub fn target_url<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.target_url = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for target_url: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookDeliveryAttempt> for super::WebhookDeliveryAttempt {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookDeliveryAttempt,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    attempt_number: value.attempt_number?,
+                    attempted_at: value.attempted_at?,
+                    error_message: value.error_message?,
+                    request_headers: value.request_headers?,
+                    result: value.result?,
+                    status_code: value.status_code?,
+                    target_url: value.target_url?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookDeliveryAttempt> for WebhookDeliveryAttempt {
+            fn from(value: super::WebhookDeliveryAttempt) -> Self {
+                Self {
+                    attempt_number: Ok(value.attempt_number),
+                    attempted_at: Ok(value.attempted_at),
+                    error_message: Ok(value.error_message),
+                    request_headers: Ok(value.request_headers),
+                    result: Ok(value.result),
+                    status_code: Ok(value.status_code),
+                    target_url: Ok(value.target_url),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct WebhookDeliveryAttemptRequestHeadersItem {
+            name: ::std::result::Result<::std::string::String, ::std::string::String>,
+            value: ::std::result::Result<::std::string::String, ::std::string::String>,
+        }
+        impl ::std::default::Default for WebhookDeliveryAttemptRequestHeadersItem {
+            fn default() -> Self {
+                Self {
+                    name: Err("no value supplied for name".to_string()),
+                    value: Err("no value supplied for value".to_string()),
+                }
+            }
+        }
+        impl WebhookDeliveryAttemptRequestHeadersItem {
+            pub fn name<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.name = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for name: {}", e));
+                self
+            }
+            pub fn value<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.value = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for value: {}", e));
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookDeliveryAttemptRequestHeadersItem>
+            for super::WebhookDeliveryAttemptRequestHeadersItem
+        {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookDeliveryAttemptRequestHeadersItem,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    name: value.name?,
+                    value: value.value?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookDeliveryAttemptRequestHeadersItem>
+            for WebhookDeliveryAttemptRequestHeadersItem
+        {
+            fn from(value: super::WebhookDeliveryAttemptRequestHeadersItem) -> Self {
+                Self {
+                    name: Ok(value.name),
+                    value: Ok(value.value),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct WebhookDeliveryListResponse {
+            deliveries: ::std::result::Result<
+                ::std::vec::Vec<super::WebhookDeliveryResponse>,
+                ::std::string::String,
+            >,
+            next_page_token: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for WebhookDeliveryListResponse {
+            fn default() -> Self {
+                Self {
+                    deliveries: Err("no value supplied for deliveries".to_string()),
+                    next_page_token: Ok(Default::default()),
+                }
+            }
+        }
+        impl WebhookDeliveryListResponse {
+            pub fn deliveries<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::WebhookDeliveryResponse>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.deliveries = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for deliveries: {}", e));
+                self
+            }
+            pub fn next_page_token<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_page_token = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for next_page_token: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookDeliveryListResponse> for super::WebhookDeliveryListResponse {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookDeliveryListResponse,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    deliveries: value.deliveries?,
+                    next_page_token: value.next_page_token?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookDeliveryListResponse> for WebhookDeliveryListResponse {
+            fn from(value: super::WebhookDeliveryListResponse) -> Self {
+                Self {
+                    deliveries: Ok(value.deliveries),
+                    next_page_token: Ok(value.next_page_token),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct WebhookDeliveryResponse {
+            attempt: ::std::result::Result<super::WebhookDeliveryAttempt, ::std::string::String>,
+            delivery_id: ::std::result::Result<::std::string::String, ::std::string::String>,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            match_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            subscription_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+        }
+        impl ::std::default::Default for WebhookDeliveryResponse {
+            fn default() -> Self {
+                Self {
+                    attempt: Err("no value supplied for attempt".to_string()),
+                    delivery_id: Err("no value supplied for delivery_id".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    match_id: Err("no value supplied for match_id".to_string()),
+                    subscription_id: Err("no value supplied for subscription_id".to_string()),
+                }
+            }
+        }
+        impl WebhookDeliveryResponse {
+            pub fn attempt<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::WebhookDeliveryAttempt>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attempt = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for attempt: {}", e));
+                self
+            }
+            pub fn delivery_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.delivery_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for delivery_id: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn match_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.match_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for match_id: {}", e));
+                self
+            }
+            pub fn subscription_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.subscription_id = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for subscription_id: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookDeliveryResponse> for super::WebhookDeliveryResponse {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookDeliveryResponse,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    attempt: value.attempt?,
+                    delivery_id: value.delivery_id?,
+                    event_id: value.event_id?,
+                    match_id: value.match_id?,
+                    subscription_id: value.subscription_id?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookDeliveryResponse> for WebhookDeliveryResponse {
+            fn from(value: super::WebhookDeliveryResponse) -> Self {
+                Self {
+                    attempt: Ok(value.attempt),
+                    delivery_id: Ok(value.delivery_id),
+                    event_id: Ok(value.event_id),
+                    match_id: Ok(value.match_id),
+                    subscription_id: Ok(value.subscription_id),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
         pub struct WebhookEventListResponse {
             events: ::std::result::Result<
                 ::std::vec::Vec<super::WebhookEventResponse>,
@@ -197053,6 +205271,284 @@ pub mod types {
                     elapsed_time_ms: Ok(value.elapsed_time_ms),
                     error_name: Ok(value.error_name),
                     http_code: Ok(value.http_code),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct WebhookMatchListResponse {
+            matches: ::std::result::Result<
+                ::std::vec::Vec<super::WebhookMatchResponse>,
+                ::std::string::String,
+            >,
+            next_page_token: ::std::result::Result<
+                ::std::option::Option<::std::string::String>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for WebhookMatchListResponse {
+            fn default() -> Self {
+                Self {
+                    matches: Err("no value supplied for matches".to_string()),
+                    next_page_token: Ok(Default::default()),
+                }
+            }
+        }
+        impl WebhookMatchListResponse {
+            pub fn matches<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::vec::Vec<super::WebhookMatchResponse>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.matches = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for matches: {}", e));
+                self
+            }
+            pub fn next_page_token<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<::std::string::String>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_page_token = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for next_page_token: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookMatchListResponse> for super::WebhookMatchListResponse {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookMatchListResponse,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    matches: value.matches?,
+                    next_page_token: value.next_page_token?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookMatchListResponse> for WebhookMatchListResponse {
+            fn from(value: super::WebhookMatchListResponse) -> Self {
+                Self {
+                    matches: Ok(value.matches),
+                    next_page_token: Ok(value.next_page_token),
+                }
+            }
+        }
+        #[derive(Clone, Debug)]
+        pub struct WebhookMatchResponse {
+            attempt_count: ::std::result::Result<i64, ::std::string::String>,
+            created_at: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+            event_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            event_type: ::std::result::Result<::std::string::String, ::std::string::String>,
+            latest_attempt: ::std::result::Result<
+                ::std::option::Option<super::WebhookDeliveryAttempt>,
+                ::std::string::String,
+            >,
+            match_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            next_attempt_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+            occurred_at: ::std::result::Result<
+                ::chrono::DateTime<::chrono::offset::Utc>,
+                ::std::string::String,
+            >,
+            payload: ::std::result::Result<
+                ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                ::std::string::String,
+            >,
+            status: ::std::result::Result<super::WebhookMatchStatus, ::std::string::String>,
+            subscription_id: ::std::result::Result<::uuid::Uuid, ::std::string::String>,
+            succeeded_at: ::std::result::Result<
+                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::string::String,
+            >,
+        }
+        impl ::std::default::Default for WebhookMatchResponse {
+            fn default() -> Self {
+                Self {
+                    attempt_count: Err("no value supplied for attempt_count".to_string()),
+                    created_at: Err("no value supplied for created_at".to_string()),
+                    event_id: Err("no value supplied for event_id".to_string()),
+                    event_type: Err("no value supplied for event_type".to_string()),
+                    latest_attempt: Ok(Default::default()),
+                    match_id: Err("no value supplied for match_id".to_string()),
+                    next_attempt_at: Ok(Default::default()),
+                    occurred_at: Err("no value supplied for occurred_at".to_string()),
+                    payload: Ok(Default::default()),
+                    status: Err("no value supplied for status".to_string()),
+                    subscription_id: Err("no value supplied for subscription_id".to_string()),
+                    succeeded_at: Ok(Default::default()),
+                }
+            }
+        }
+        impl WebhookMatchResponse {
+            pub fn attempt_count<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<i64>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.attempt_count = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for attempt_count: {}", e)
+                });
+                self
+            }
+            pub fn created_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.created_at = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for created_at: {}", e));
+                self
+            }
+            pub fn event_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_id: {}", e));
+                self
+            }
+            pub fn event_type<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::string::String>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.event_type = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for event_type: {}", e));
+                self
+            }
+            pub fn latest_attempt<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::std::option::Option<super::WebhookDeliveryAttempt>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.latest_attempt = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for latest_attempt: {}", e)
+                });
+                self
+            }
+            pub fn match_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.match_id = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for match_id: {}", e));
+                self
+            }
+            pub fn next_attempt_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.next_attempt_at = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for next_attempt_at: {}", e)
+                });
+                self
+            }
+            pub fn occurred_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.occurred_at = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for occurred_at: {}", e));
+                self
+            }
+            pub fn payload<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::serde_json::Map<::std::string::String, ::serde_json::Value>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.payload = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for payload: {}", e));
+                self
+            }
+            pub fn status<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<super::WebhookMatchStatus>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.status = value
+                    .try_into()
+                    .map_err(|e| format!("error converting supplied value for status: {}", e));
+                self
+            }
+            pub fn subscription_id<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<::uuid::Uuid>,
+                T::Error: ::std::fmt::Display,
+            {
+                self.subscription_id = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for subscription_id: {}", e)
+                });
+                self
+            }
+            pub fn succeeded_at<T>(mut self, value: T) -> Self
+            where
+                T: ::std::convert::TryInto<
+                    ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                >,
+                T::Error: ::std::fmt::Display,
+            {
+                self.succeeded_at = value.try_into().map_err(|e| {
+                    format!("error converting supplied value for succeeded_at: {}", e)
+                });
+                self
+            }
+        }
+        impl ::std::convert::TryFrom<WebhookMatchResponse> for super::WebhookMatchResponse {
+            type Error = super::error::ConversionError;
+            fn try_from(
+                value: WebhookMatchResponse,
+            ) -> ::std::result::Result<Self, super::error::ConversionError> {
+                Ok(Self {
+                    attempt_count: value.attempt_count?,
+                    created_at: value.created_at?,
+                    event_id: value.event_id?,
+                    event_type: value.event_type?,
+                    latest_attempt: value.latest_attempt?,
+                    match_id: value.match_id?,
+                    next_attempt_at: value.next_attempt_at?,
+                    occurred_at: value.occurred_at?,
+                    payload: value.payload?,
+                    status: value.status?,
+                    subscription_id: value.subscription_id?,
+                    succeeded_at: value.succeeded_at?,
+                })
+            }
+        }
+        impl ::std::convert::From<super::WebhookMatchResponse> for WebhookMatchResponse {
+            fn from(value: super::WebhookMatchResponse) -> Self {
+                Self {
+                    attempt_count: Ok(value.attempt_count),
+                    created_at: Ok(value.created_at),
+                    event_id: Ok(value.event_id),
+                    event_type: Ok(value.event_type),
+                    latest_attempt: Ok(value.latest_attempt),
+                    match_id: Ok(value.match_id),
+                    next_attempt_at: Ok(value.next_attempt_at),
+                    occurred_at: Ok(value.occurred_at),
+                    payload: Ok(value.payload),
+                    status: Ok(value.status),
+                    subscription_id: Ok(value.subscription_id),
+                    succeeded_at: Ok(value.succeeded_at),
                 }
             }
         }
@@ -202832,6 +211328,32 @@ impl ClientInfo<()> for Client {
 }
 impl ClientHooks<()> for &Client {}
 impl Client {
+    /**Create a Top-Up Link
+
+    Creates a Top-Up Link: a shareable hosted URL that lets a payer add funds to their balance. The resource is immutable once created. The link expires 24 hours after creation and funds a single purchase: once a purchase succeeds, the link is spent and cannot be used again. A purchase that fails does not consume the link, so the payer can retry until it expires. A link is not bound to a specific payer.
+
+    Provide `topUpAmount` and `asset`; `orderTotalAmount`, `redirectUrl`, and `customerDisplay` are optional. When `redirectUrl` is supplied, its origin must exactly match one of the entity's configured allowed origins, and the URL must not contain a percent-decoded query key exactly equal to `toppedUpAmount`. The response includes the hosted `topUpUrl` to share with the payer. Creating a link is signaled to webhook subscribers by the `acceptance.top_up_link.created` event, and the purchase that spends the link emits an `acceptance.top_up_link.funds_added` event.
+
+    Supply `customerDisplay.merchantName` to override the merchant name on this link's hosted page. The supplied value must not exceed 128 Unicode code points, including surrounding whitespace. Surrounding whitespace is removed before storage. An omitted or empty name after trimming uses the entity's profile name. The create response and creation webhook always return the resolved name stored on the link.
+
+    Sends a `POST` request to `/v2/acceptance/top-up-links`
+
+    Arguments:
+    - `x_idempotency_key`: An optional string request header for making requests safely retryable.
+    When included, duplicate requests with the same key will return identical responses.
+    Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+
+    - `body`
+    ```ignore
+    let response = client.create_top_up_link()
+        .x_idempotency_key(x_idempotency_key)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn create_top_up_link(&self) -> builder::CreateTopUpLink<'_> {
+        builder::CreateTopUpLink::new(self)
+    }
     /**List accounts
 
     List all accounts. The API will return all accounts that the API Key has Permissions to access. You can filter the results by using query parameters, which will be treated as a single conjunction (i.e. AND). Results are sorted by creation date in descending order (newest first).
@@ -202960,6 +211482,69 @@ impl Client {
     pub fn get_balance_by_asset(&self) -> builder::GetBalanceByAsset<'_> {
         builder::GetBalanceByAsset::new(self)
     }
+    /**Get account policy
+
+    Returns the account-scoped policy applied to an account. `accountPolicyId` is omitted when no policy is applied.
+
+    Sends a `GET` request to `/v2/accounts/{accountId}/policy`
+
+    Arguments:
+    - `account_id`: The ID of the account whose policy to get.
+    ```ignore
+    let response = client.get_account_policy()
+        .account_id(account_id)
+        .send()
+        .await;
+    ```*/
+    pub fn get_account_policy(&self) -> builder::GetAccountPolicy<'_> {
+        builder::GetAccountPolicy::new(self)
+    }
+    /**Update account policy
+
+    Applies an account-scoped policy to an account. An account can have at most one policy at a time, so applying a policy replaces any policy already applied to the account. One policy can be applied to many accounts. To remove the account's policy, use `deleteAccountPolicy`.
+
+    Sends a `PUT` request to `/v2/accounts/{accountId}/policy`
+
+    Arguments:
+    - `account_id`: The ID of the account whose policy to update.
+    - `x_idempotency_key`: An optional string request header for making requests safely retryable.
+    When included, duplicate requests with the same key will return identical responses.
+    Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+
+    - `body`
+    ```ignore
+    let response = client.update_account_policy()
+        .account_id(account_id)
+        .x_idempotency_key(x_idempotency_key)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn update_account_policy(&self) -> builder::UpdateAccountPolicy<'_> {
+        builder::UpdateAccountPolicy::new(self)
+    }
+    /**Delete account policy
+
+    Removes the account-scoped policy applied to an account. The account is no longer governed by an account policy. The policy itself is not deleted and remains applied to other accounts. This operation is idempotent: removing the policy from an account that has no policy applied succeeds.
+
+    Sends a `DELETE` request to `/v2/accounts/{accountId}/policy`
+
+    Arguments:
+    - `account_id`: The ID of the account whose policy to remove.
+    - `x_idempotency_key`: An optional string request header for making requests safely retryable.
+    When included, duplicate requests with the same key will return identical responses.
+    Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
+
+    ```ignore
+    let response = client.delete_account_policy()
+        .account_id(account_id)
+        .x_idempotency_key(x_idempotency_key)
+        .send()
+        .await;
+    ```*/
+    pub fn delete_account_policy(&self) -> builder::DeleteAccountPolicy<'_> {
+        builder::DeleteAccountPolicy::new(self)
+    }
     /**List customers
 
     List all customers. The API will return all customers that the API Key has
@@ -203019,12 +211604,9 @@ impl Client {
     Partner onboarding UIs can use this to render the collection flow
     before any customer state exists.
 
-    Today this endpoint only previews the Terms of Service requirement:
-    the response's `RequirementsMap` will only ever contain a `tos` key.
-    Other requirement families (PII / CDD inputs) are not yet available
-    through this endpoint; use `POST /v2/customers` or
-    `PUT /v2/customers/{customerId}` to discover those via
-    `Customer.requirements`.
+    The response is a `RequirementsMap`. Each field the requested
+    capabilities still need is `due`. Terms of Service versions that
+    still need acceptance appear on the `tos` key.
 
     Only `customerType: individual` customers resident in or citizens
     of the US are currently supported; every other combination returns
@@ -203425,7 +212007,61 @@ impl Client {
     pub fn delete_webhook_subscription(&self) -> builder::DeleteWebhookSubscription<'_> {
         builder::DeleteWebhookSubscription::new(self)
     }
+    /**List webhook subscription deliveries
+
+    Retrieve a paginated list of delivery attempts for a webhook subscription, ordered by `attemptedAt` in descending order (most recent first).
+
+    Each delivery represents one attempt to the `target` URL, including its attempt number and outcome.
+
+    Use `matchId` to filter attempts for a specific matched event.
+
+
+    Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries`
+
+    Arguments:
+    - `subscription_id`: Unique identifier for the webhook subscription.
+    - `match_id`: Filter delivery attempts by a specific matched event ID.
+    - `page_size`: The number of deliveries to return per page.
+    - `page_token`: The token for the next page of resources, if any.
+    ```ignore
+    let response = client.list_webhook_subscription_deliveries()
+        .subscription_id(subscription_id)
+        .match_id(match_id)
+        .page_size(page_size)
+        .page_token(page_token)
+        .send()
+        .await;
+    ```*/
+    pub fn list_webhook_subscription_deliveries(
+        &self,
+    ) -> builder::ListWebhookSubscriptionDeliveries<'_> {
+        builder::ListWebhookSubscriptionDeliveries::new(self)
+    }
+    /**Get webhook subscription delivery
+
+    Retrieve a single webhook delivery attempt for a subscription, including its
+    event ID, attempt number, and attempt details.
+
+
+    Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries/{deliveryId}`
+
+    Arguments:
+    - `subscription_id`: Unique identifier for the webhook subscription.
+    - `delivery_id`: Unique identifier for the webhook delivery attempt.
+    ```ignore
+    let response = client.get_webhook_subscription_delivery()
+        .subscription_id(subscription_id)
+        .delivery_id(delivery_id)
+        .send()
+        .await;
+    ```*/
+    pub fn get_webhook_subscription_delivery(&self) -> builder::GetWebhookSubscriptionDelivery<'_> {
+        builder::GetWebhookSubscriptionDelivery::new(self)
+    }
     /**List webhook subscription events
+
+    **Deprecation Notice:** This endpoint is deprecated in favor of `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches`.
+    Use `GET /v2/data/webhooks/subscriptions/{subscriptionId}/matches` for a richer history of events delivered to a webhook subscription.
 
     Retrieve webhook event delivery attempts for a specific subscription.
     Returns event deliveries in descending order by creation time (newest first),
@@ -203466,6 +212102,78 @@ impl Client {
     ```*/
     pub fn list_webhook_subscription_events(&self) -> builder::ListWebhookSubscriptionEvents<'_> {
         builder::ListWebhookSubscriptionEvents::new(self)
+    }
+    /**List webhook subscription matched events
+
+    Retrieve webhook events that match the `subscriptionId` specified.
+
+    Returns matches in descending order by creation time (newest first), including delivery status, retry count, next attempt time, and response details.
+
+    Only matched events are returned. Matched events are events that **both**:
+      * Have the same `eventType` as defined in the subscription's list of `eventTypes`.
+      * Match all `labels` defined in the subscription's `labels`.
+
+    If an event didn't match the subscription's `labels` or `eventTypes`, it will not be returned by this endpoint.
+
+    ### Use Cases
+
+    - View all events for a subscription to inspect subscription health
+    - Confirm that a `target` URL received all matched events successfully
+
+    Use `eventId` to find all matches for a specific event, including replays.
+
+    Use `status` to return only matches in a given delivery state, such as `retrying` matches that need attention.
+
+    Use `pageSize` to control the number of matched events returned and `pageToken` to retrieve subsequent pages.
+
+
+    Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/matches`
+
+    Arguments:
+    - `subscription_id`: Unique identifier for the webhook subscription.
+    - `event_id`: Filter by a specific event ID.
+    - `event_types`: Filter by event type names (comma-separated).
+    - `max_created_at`: Filter matched events created at or before this timestamp (RFC 3339 format).
+    - `min_created_at`: Filter matched events created at or after this timestamp (RFC 3339 format).
+    - `page_size`: The number of matches to return per page.
+    - `page_token`: The token for the next page of resources, if any.
+    - `status`: Filter matched events by status.
+    ```ignore
+    let response = client.list_webhook_subscription_matches()
+        .subscription_id(subscription_id)
+        .event_id(event_id)
+        .event_types(event_types)
+        .max_created_at(max_created_at)
+        .min_created_at(min_created_at)
+        .page_size(page_size)
+        .page_token(page_token)
+        .status(status)
+        .send()
+        .await;
+    ```*/
+    pub fn list_webhook_subscription_matches(&self) -> builder::ListWebhookSubscriptionMatches<'_> {
+        builder::ListWebhookSubscriptionMatches::new(self)
+    }
+    /**Get webhook subscription matched event
+
+    Retrieve a specific webhook matched event for a subscription, including its payload,
+    delivery state, attempt count, and latest delivery attempt details.
+
+
+    Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/matches/{matchId}`
+
+    Arguments:
+    - `subscription_id`: Unique identifier for the webhook subscription.
+    - `match_id`: Unique identifier for the webhook matched event.
+    ```ignore
+    let response = client.get_webhook_subscription_match()
+        .subscription_id(subscription_id)
+        .match_id(match_id)
+        .send()
+        .await;
+    ```*/
+    pub fn get_webhook_subscription_match(&self) -> builder::GetWebhookSubscriptionMatch<'_> {
+        builder::GetWebhookSubscriptionMatch::new(self)
     }
     /**List deposit destinations
 
@@ -203513,9 +212221,14 @@ impl Client {
       eligibility; pass `fiat.paymentRail` to influence partner selection.
       The returned `fiat` object contains the bank account details the
       depositor needs to send funds. For Customer-owned accounts, the Customer
-      must have the `custodyFiat` capability enabled. Requires account
-      enablement — contact your Coinbase representative for access. Fields
-      and behavior may change before general availability.
+      must have the `custodyFiat` capability enabled, plus target-specific
+      capabilities: `custodyStablecoin` and `tradeStablecoin` for a stablecoin
+      account target (plus `transferStablecoin` for a stablecoin onchain
+      address target), or the `custodyCrypto`/`tradeCrypto`/`transferCrypto`
+      equivalents for a crypto target. A fiat asset cannot be an onchain
+      target. Requires account enablement — contact your Coinbase
+      representative for access. Fields and behavior may change before general
+      availability.
 
 
     For Customer-owned accounts not authorized for the required capabilities,
@@ -204230,6 +212943,74 @@ impl Client {
     ) -> builder::CloseBorrowPositionWithEndUserAccount<'_> {
         builder::CloseBorrowPositionWithEndUserAccount::new(self)
     }
+    /**Deposit into a vault from a Smart Account
+
+    Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account into a vault. The token approval and deposit are batched into a single user operation, whose hash is returned in `userOpHash`.
+    Because the approval and deposit execute atomically in a single user operation, no share-price guard is required.
+    Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status.
+    For deposits from EOA accounts, use `depositToVaultWithEndUserAccount` instead.
+    The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset.
+
+    Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/deposit`
+
+    Arguments:
+    - `user_id`: The ID of the end user.
+    - `address`: The 0x-prefixed address of the EVM Smart Account to deposit from.
+    - `project_id`: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+    - `x_wallet_auth`: A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+    [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+    section of our Authentication docs for more details on how to generate your Wallet Token.
+
+    - `body`
+    ```ignore
+    let response = client.deposit_to_vault_with_end_user_evm_smart_account()
+        .user_id(user_id)
+        .address(address)
+        .project_id(project_id)
+        .x_wallet_auth(x_wallet_auth)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn deposit_to_vault_with_end_user_evm_smart_account(
+        &self,
+    ) -> builder::DepositToVaultWithEndUserEvmSmartAccount<'_> {
+        builder::DepositToVaultWithEndUserEvmSmartAccount::new(self)
+    }
+    /**Withdraw from a vault from a Smart Account
+
+    Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM Smart Account's position in a vault. The share approval and withdrawal are batched into a single user operation, whose hash is returned in `userOpHash`.
+    The withdrawal reverts if the vault's share price moves beyond `maxSlippageBps` before the user operation is included onchain.
+    Poll `getUserOperationWithEndUserAccount` until the user operation reaches a terminal status.
+    For withdrawals from EOA accounts, use `withdrawFromVaultWithEndUserAccount` instead.
+    Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+    Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/withdraw`
+
+    Arguments:
+    - `user_id`: The ID of the end user.
+    - `address`: The 0x-prefixed address of the EVM Smart Account to withdraw from.
+    - `project_id`: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+    - `x_wallet_auth`: A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+    [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+    section of our Authentication docs for more details on how to generate your Wallet Token.
+
+    - `body`
+    ```ignore
+    let response = client.withdraw_from_vault_with_end_user_evm_smart_account()
+        .user_id(user_id)
+        .address(address)
+        .project_id(project_id)
+        .x_wallet_auth(x_wallet_auth)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn withdraw_from_vault_with_end_user_evm_smart_account(
+        &self,
+    ) -> builder::WithdrawFromVaultWithEndUserEvmSmartAccount<'_> {
+        builder::WithdrawFromVaultWithEndUserEvmSmartAccount::new(self)
+    }
     /**Send user operation for end user Smart Account
 
     Prepares, signs, and sends a user operation for an end user's Smart Account.
@@ -204294,6 +213075,103 @@ impl Client {
         &self,
     ) -> builder::GetUserOperationWithEndUserAccount<'_> {
         builder::GetUserOperationWithEndUserAccount::new(self)
+    }
+    /**Deposit into a vault
+
+    Deposits the vault's underlying asset (e.g. USDC) from an end user's EVM account into a vault. The end user signs an EIP-2612 permit authorizing the deposit, and the token approval and deposit are executed in a single transaction.
+    The transaction hash is returned in the response.
+    For deposits from EVM Smart Accounts, use `depositToVaultWithEndUserEvmSmartAccount` instead.
+    The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset.
+
+    Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/deposit`
+
+    Arguments:
+    - `user_id`: The ID of the end user.
+    - `address`: The 0x-prefixed address of the EVM account to deposit from.
+    - `project_id`: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+    - `x_wallet_auth`: A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+    [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+    section of our Authentication docs for more details on how to generate your Wallet Token.
+
+    - `body`
+    ```ignore
+    let response = client.deposit_to_vault_with_end_user_account()
+        .user_id(user_id)
+        .address(address)
+        .project_id(project_id)
+        .x_wallet_auth(x_wallet_auth)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn deposit_to_vault_with_end_user_account(
+        &self,
+    ) -> builder::DepositToVaultWithEndUserAccount<'_> {
+        builder::DepositToVaultWithEndUserAccount::new(self)
+    }
+    /**List lend positions
+
+    Lists non-zero lend positions held by an end user's EVM address, which can be an externally owned account or a smart account belonging to the end user. Only positions in vaults belonging to the authenticated project are returned.
+    When `vaultIds` is omitted, discovery uses vaults previously tracked for the address through a successful deposit-calldata request. Deposits or share transfers performed outside that flow do not automatically register new vaults for discovery. Supply `vaultIds` to read specific project-owned vaults.
+    Positions are ordered by vault ID. `pageSize` defaults to 20 and must be between 1 and 100. Keep the address and vault filter unchanged when following `nextPageToken`. Each page fetches fresh balances. Positions and balances may change between page requests as deposits, withdrawals, or yield accrual occur.
+
+    Sends a `GET` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/positions`
+
+    Arguments:
+    - `user_id`: The ID of the end user.
+    - `address`: The EVM address whose lend positions are requested. Must belong to the end user.
+    - `page_size`: The number of resources to return per page.
+    - `page_token`: The token for the next page of resources, if any.
+    - `project_id`: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+    - `vault_ids`: Filter positions to these project-owned vaults. Provide 1 to 100 unique, comma-separated vault IDs. Omit to use tracked discovery for the address.
+    ```ignore
+    let response = client.list_lend_positions_with_end_user_account()
+        .user_id(user_id)
+        .address(address)
+        .page_size(page_size)
+        .page_token(page_token)
+        .project_id(project_id)
+        .vault_ids(vault_ids)
+        .send()
+        .await;
+    ```*/
+    pub fn list_lend_positions_with_end_user_account(
+        &self,
+    ) -> builder::ListLendPositionsWithEndUserAccount<'_> {
+        builder::ListLendPositionsWithEndUserAccount::new(self)
+    }
+    /**Withdraw from a vault
+
+    Withdraws the vault's underlying asset (e.g. USDC) from an end user's EVM account's position in a vault. The end user signs an EIP-2612 permit over their vault shares authorizing the withdrawal, and the share approval and withdrawal are executed in a single transaction.
+    The transaction hash is returned in the response.
+    For withdrawals from EVM Smart Accounts, use `withdrawFromVaultWithEndUserEvmSmartAccount` instead.
+    Provide either `amount` or `withdrawAll: true`. The `amount` field accepts human-readable amounts as decimal strings (e.g., "1.5", "25.50") in the standard unit denomination of the vault's underlying asset. Set `withdrawAll` to `true` to withdraw the entire position: every vault share held by the account is redeemed, so no residual shares remain from interest that accrues before execution.
+
+    Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/withdraw`
+
+    Arguments:
+    - `user_id`: The ID of the end user.
+    - `address`: The 0x-prefixed address of the EVM account to withdraw from.
+    - `project_id`: The ID of the CDP Project. Required for end users authenticated using custom auth (i.e. a non-CDP JWT provider).
+    - `x_wallet_auth`: A JWT signed using your Wallet Secret, encoded in base64. Refer to the
+    [Generate Wallet Token](https://docs.cdp.coinbase.com/api-reference/v2/authentication#2-generate-wallet-token)
+    section of our Authentication docs for more details on how to generate your Wallet Token.
+
+    - `body`
+    ```ignore
+    let response = client.withdraw_from_vault_with_end_user_account()
+        .user_id(user_id)
+        .address(address)
+        .project_id(project_id)
+        .x_wallet_auth(x_wallet_auth)
+        .body(body)
+        .send()
+        .await;
+    ```*/
+    pub fn withdraw_from_vault_with_end_user_account(
+        &self,
+    ) -> builder::WithdrawFromVaultWithEndUserAccount<'_> {
+        builder::WithdrawFromVaultWithEndUserAccount::new(self)
     }
     /**Send USDC on EVM
 
@@ -206664,6 +215542,8 @@ impl Client {
 
     If a requested address has no eligible authorization options (e.g. insufficient funds), it appears in `ineligibleAddresses` with a `code` and `message` instead of being absent from `options`. When an address is ineligible because of `insufficient_funds`, its `fundsRequired` array lists, per enabled (network, asset) combination, the current balance and required balance the payer needs to become eligible.
 
+    Only the preferred funding route for each asset is quoted. When an address holds enough funds but that route cannot be quoted, for example because the quote rejected the amount, the address appears with `code: option_unavailable` and no `fundsRequired`. A same-network route on the settlement network does not need a cross-chain quote, so it stays available when the quote provider is unavailable.
+
     Sends a `GET` request to `/v2/payment-sessions/{paymentSessionId}/authorizations/wallet/options`
 
     Arguments:
@@ -206970,17 +215850,19 @@ impl Client {
     }
     /**List policies
 
-    Lists the policies belonging to the developer's CDP Project. Use the `scope` parameter to filter the policies by scope.
+    Lists the project's policies by default, or the entity's policies when `groupType=entity`. Use the `scope` parameter to filter the policies by scope.
     The response is paginated, and by default, returns 20 policies per page.
 
     Sends a `GET` request to `/v2/policy-engine/policies`
 
     Arguments:
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `page_size`: The number of resources to return per page.
     - `page_token`: The token for the next page of resources, if any.
-    - `scope`: The scope of the policies to return. If `project`, the response will include exactly one policy, which is the project-level policy. If `account`, the response will include all account-level policies for the developer's CDP Project.
+    - `scope`: The scope of the policies to return for the group selected by `groupType`. If `project`, the response will include exactly one policy, which is that group's project-level policy. If `account`, the response will include all account-level policies of that group.
     ```ignore
     let response = client.list_policies()
+        .group_type(group_type)
         .page_size(page_size)
         .page_token(page_token)
         .scope(scope)
@@ -206997,6 +215879,7 @@ impl Client {
     Sends a `POST` request to `/v2/policy-engine/policies`
 
     Arguments:
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `x_idempotency_key`: An optional string request header for making requests safely retryable.
     When included, duplicate requests with the same key will return identical responses.
     Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -207004,6 +215887,7 @@ impl Client {
     - `body`
     ```ignore
     let response = client.create_policy()
+        .group_type(group_type)
         .x_idempotency_key(x_idempotency_key)
         .body(body)
         .send()
@@ -207020,9 +215904,11 @@ impl Client {
 
     Arguments:
     - `policy_id`: The ID of the policy to get.
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     ```ignore
     let response = client.get_policy_by_id()
         .policy_id(policy_id)
+        .group_type(group_type)
         .send()
         .await;
     ```*/
@@ -207037,6 +215923,7 @@ impl Client {
 
     Arguments:
     - `policy_id`: The ID of the policy to update.
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `x_idempotency_key`: An optional string request header for making requests safely retryable.
     When included, duplicate requests with the same key will return identical responses.
     Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -207045,6 +215932,7 @@ impl Client {
     ```ignore
     let response = client.update_policy()
         .policy_id(policy_id)
+        .group_type(group_type)
         .x_idempotency_key(x_idempotency_key)
         .body(body)
         .send()
@@ -207061,6 +215949,7 @@ impl Client {
 
     Arguments:
     - `policy_id`: The ID of the policy to delete.
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `x_idempotency_key`: An optional string request header for making requests safely retryable.
     When included, duplicate requests with the same key will return identical responses.
     Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -207068,6 +215957,7 @@ impl Client {
     ```ignore
     let response = client.delete_policy()
         .policy_id(policy_id)
+        .group_type(group_type)
         .x_idempotency_key(x_idempotency_key)
         .send()
         .await;
@@ -207083,6 +215973,7 @@ impl Client {
 
     Arguments:
     - `policy_id`: The ID of the policy to pause.
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `x_idempotency_key`: An optional string request header for making requests safely retryable.
     When included, duplicate requests with the same key will return identical responses.
     Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -207091,6 +215982,7 @@ impl Client {
     ```ignore
     let response = client.pause_policy()
         .policy_id(policy_id)
+        .group_type(group_type)
         .x_idempotency_key(x_idempotency_key)
         .body(body)
         .send()
@@ -207107,6 +215999,7 @@ impl Client {
 
     Arguments:
     - `policy_id`: The ID of the policy to resume.
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
     - `x_idempotency_key`: An optional string request header for making requests safely retryable.
     When included, duplicate requests with the same key will return identical responses.
     Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
@@ -207114,6 +216007,7 @@ impl Client {
     ```ignore
     let response = client.resume_policy()
         .policy_id(policy_id)
+        .group_type(group_type)
         .x_idempotency_key(x_idempotency_key)
         .send()
         .await;
@@ -207130,8 +216024,12 @@ impl Client {
 
     Sends a `POST` request to `/v2/policy-engine/simulate`
 
+    Arguments:
+    - `group_type`: Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to `project`. Use `entity` for the policies of an entity's custodial accounts. This is independent of a policy's `scope`, which says whether a policy applies to a single account or to the whole project.
+    - `body`
     ```ignore
     let response = client.simulate_policies()
+        .group_type(group_type)
         .body(body)
         .send()
         .await;
@@ -207500,32 +216398,6 @@ impl Client {
     pub fn list_solana_token_balances(&self) -> builder::ListSolanaTokenBalances<'_> {
         builder::ListSolanaTokenBalances::new(self)
     }
-    /**Create a Top-Up Link
-
-    Creates a Top-Up Link: a shareable hosted URL that lets a payer add funds to their balance. The resource is immutable once created. The link expires 24 hours after creation and funds a single purchase: once a purchase succeeds, the link is spent and cannot be used again. A purchase that fails does not consume the link, so the payer can retry until it expires. A link is not bound to a specific payer.
-
-    Provide `topUpAmount` and `asset`; `orderTotalAmount`, `redirectUrl`, and `customerDisplay` are optional. When `redirectUrl` is supplied, its origin must exactly match one of the entity's configured allowed origins, and the URL must not contain a percent-decoded query key exactly equal to `toppedUpAmount`. The response includes the hosted `topUpUrl` to share with the payer. Creating a link is signaled to webhook subscribers by the `acceptance.top_up_link.created` event, and the purchase that spends the link emits an `acceptance.top_up_link.funds_added` event.
-
-    Supply `customerDisplay.merchantName` to override the merchant name on this link's hosted page. The supplied value must not exceed 128 Unicode code points, including surrounding whitespace. Surrounding whitespace is removed before storage. An omitted or empty name after trimming uses the entity's profile name. The create response and creation webhook always return the resolved name stored on the link.
-
-    Sends a `POST` request to `/v2/top-up-links`
-
-    Arguments:
-    - `x_idempotency_key`: An optional string request header for making requests safely retryable.
-    When included, duplicate requests with the same key will return identical responses.
-    Refer to our [Idempotency docs](https://docs.cdp.coinbase.com/api-reference/v2/idempotency) for more information on using idempotency keys.
-
-    - `body`
-    ```ignore
-    let response = client.create_top_up_link()
-        .x_idempotency_key(x_idempotency_key)
-        .body(body)
-        .send()
-        .await;
-    ```*/
-    pub fn create_top_up_link(&self) -> builder::CreateTopUpLink<'_> {
-        builder::CreateTopUpLink::new(self)
-    }
     /**List transfers
 
     List transfers for your organization. Use this to view and monitor your transfer activity.
@@ -207612,7 +216484,7 @@ impl Client {
 
     Create a new transfer to move funds from a source to a target.
     All transfers first transition to `quoted`. If `execute: false`, the transfer stays quoted until you call `/v2/transfers/{transferId}/execute`.
-    If `execute: true`, quoted status emits momentarily before the transfer moves to `processing`, where execution proceeds. Subscribe to the transfers webhook to  follow progress in real time instead of polling.
+    If `execute: true`, quoted status emits momentarily before the transfer moves to `processing`, where execution proceeds. Subscribe to the transfers webhook to follow progress in real time instead of polling.
 
     Sends a `POST` request to `/v2/transfers`
 
@@ -207675,7 +216547,7 @@ impl Client {
 
     Submit travel rule information for a deposit transfer held pending compliance review.
 
-    Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, and VASP information.
+    Required fields vary by jurisdiction and may include originator name, address, date of birth, personal ID, `accountNumber`, and `financialServiceProvider`.
 
     If the submitted information satisfies all jurisdictional requirements, `status` will be `completed` and the transfer will proceed. Otherwise, `status` will be `incomplete` and `missingFields` will indicate which fields still need to be provided.
 
@@ -207915,6 +216787,123 @@ pub mod builder {
         encode_path, ByteStream, ClientHooks, ClientInfo, Error, OperationInfo, RequestBuilderExt,
         ResponseValue,
     };
+    /**Builder for [`Client::create_top_up_link`]
+
+    [`Client::create_top_up_link`]: super::Client::create_top_up_link*/
+    #[derive(Debug, Clone)]
+    pub struct CreateTopUpLink<'a> {
+        client: &'a super::Client,
+        x_idempotency_key: Result<Option<types::CreateTopUpLinkXIdempotencyKey>, String>,
+        body: Result<types::builder::CreateTopUpLinkRequest, String>,
+    }
+    impl<'a> CreateTopUpLink<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                x_idempotency_key: Ok(None),
+                body: Ok(::std::default::Default::default()),
+            }
+        }
+        pub fn x_idempotency_key<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::CreateTopUpLinkXIdempotencyKey>,
+        {
+            self.x_idempotency_key = value.try_into().map(Some).map_err(|_| {
+                "conversion to `CreateTopUpLinkXIdempotencyKey` for x_idempotency_key failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::CreateTopUpLinkRequest>,
+            <V as std::convert::TryInto<types::CreateTopUpLinkRequest>>::Error: std::fmt::Display,
+        {
+            self.body = value.try_into().map(From::from).map_err(|s| {
+                format!(
+                    "conversion to `CreateTopUpLinkRequest` for body failed: {}",
+                    s
+                )
+            });
+            self
+        }
+        pub fn body_map<F>(mut self, f: F) -> Self
+        where
+            F: std::ops::FnOnce(
+                types::builder::CreateTopUpLinkRequest,
+            ) -> types::builder::CreateTopUpLinkRequest,
+        {
+            self.body = self.body.map(f);
+            self
+        }
+        ///Sends a `POST` request to `/v2/acceptance/top-up-links`
+        pub async fn send(self) -> Result<ResponseValue<types::TopUpLink>, Error<types::Error>> {
+            let Self {
+                client,
+                x_idempotency_key,
+                body,
+            } = self;
+            let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
+            let body = body
+                .and_then(|v| types::CreateTopUpLinkRequest::try_from(v).map_err(|e| e.to_string()))
+                .map_err(Error::InvalidRequest)?;
+            let url = format!("{}/v2/acceptance/top-up-links", client.baseurl,);
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            if let Some(value) = x_idempotency_key {
+                header_map.append("X-Idempotency-Key", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .post(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "create_top_up_link",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                201u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                422u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
     /**Builder for [`Client::list_foundation_accounts`]
 
     [`Client::list_foundation_accounts`]: super::Client::list_foundation_accounts*/
@@ -208416,6 +217405,349 @@ pub mod builder {
                     ResponseValue::from_response(response).await?,
                 )),
                 500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::get_account_policy`]
+
+    [`Client::get_account_policy`]: super::Client::get_account_policy*/
+    #[derive(Debug, Clone)]
+    pub struct GetAccountPolicy<'a> {
+        client: &'a super::Client,
+        account_id: Result<types::AccountId, String>,
+    }
+    impl<'a> GetAccountPolicy<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                account_id: Err("account_id was not initialized".to_string()),
+            }
+        }
+        pub fn account_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::AccountId>,
+        {
+            self.account_id = value
+                .try_into()
+                .map_err(|_| "conversion to `AccountId` for account_id failed".to_string());
+            self
+        }
+        ///Sends a `GET` request to `/v2/accounts/{accountId}/policy`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::AppliedAccountPolicy>, Error<types::Error>> {
+            let Self { client, account_id } = self;
+            let account_id = account_id.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/accounts/{}/policy",
+                client.baseurl,
+                encode_path(&account_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_account_policy",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::update_account_policy`]
+
+    [`Client::update_account_policy`]: super::Client::update_account_policy*/
+    #[derive(Debug, Clone)]
+    pub struct UpdateAccountPolicy<'a> {
+        client: &'a super::Client,
+        account_id: Result<types::AccountId, String>,
+        x_idempotency_key: Result<Option<types::UpdateAccountPolicyXIdempotencyKey>, String>,
+        body: Result<types::builder::UpdateAccountPolicyRequest, String>,
+    }
+    impl<'a> UpdateAccountPolicy<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                account_id: Err("account_id was not initialized".to_string()),
+                x_idempotency_key: Ok(None),
+                body: Ok(::std::default::Default::default()),
+            }
+        }
+        pub fn account_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::AccountId>,
+        {
+            self.account_id = value
+                .try_into()
+                .map_err(|_| "conversion to `AccountId` for account_id failed".to_string());
+            self
+        }
+        pub fn x_idempotency_key<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::UpdateAccountPolicyXIdempotencyKey>,
+        {
+            self.x_idempotency_key = value.try_into().map(Some).map_err(|_| {
+                "conversion to `UpdateAccountPolicyXIdempotencyKey` for x_idempotency_key failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::UpdateAccountPolicyRequest>,
+            <V as std::convert::TryInto<types::UpdateAccountPolicyRequest>>::Error:
+                std::fmt::Display,
+        {
+            self.body = value.try_into().map(From::from).map_err(|s| {
+                format!(
+                    "conversion to `UpdateAccountPolicyRequest` for body failed: {}",
+                    s
+                )
+            });
+            self
+        }
+        pub fn body_map<F>(mut self, f: F) -> Self
+        where
+            F: std::ops::FnOnce(
+                types::builder::UpdateAccountPolicyRequest,
+            ) -> types::builder::UpdateAccountPolicyRequest,
+        {
+            self.body = self.body.map(f);
+            self
+        }
+        ///Sends a `PUT` request to `/v2/accounts/{accountId}/policy`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::AccountPolicy>, Error<types::Error>> {
+            let Self {
+                client,
+                account_id,
+                x_idempotency_key,
+                body,
+            } = self;
+            let account_id = account_id.map_err(Error::InvalidRequest)?;
+            let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
+            let body = body
+                .and_then(|v| {
+                    types::UpdateAccountPolicyRequest::try_from(v).map_err(|e| e.to_string())
+                })
+                .map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/accounts/{}/policy",
+                client.baseurl,
+                encode_path(&account_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            if let Some(value) = x_idempotency_key {
+                header_map.append("X-Idempotency-Key", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .put(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "update_account_policy",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                422u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::delete_account_policy`]
+
+    [`Client::delete_account_policy`]: super::Client::delete_account_policy*/
+    #[derive(Debug, Clone)]
+    pub struct DeleteAccountPolicy<'a> {
+        client: &'a super::Client,
+        account_id: Result<types::AccountId, String>,
+        x_idempotency_key: Result<Option<types::DeleteAccountPolicyXIdempotencyKey>, String>,
+    }
+    impl<'a> DeleteAccountPolicy<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                account_id: Err("account_id was not initialized".to_string()),
+                x_idempotency_key: Ok(None),
+            }
+        }
+        pub fn account_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::AccountId>,
+        {
+            self.account_id = value
+                .try_into()
+                .map_err(|_| "conversion to `AccountId` for account_id failed".to_string());
+            self
+        }
+        pub fn x_idempotency_key<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::DeleteAccountPolicyXIdempotencyKey>,
+        {
+            self.x_idempotency_key = value.try_into().map(Some).map_err(|_| {
+                "conversion to `DeleteAccountPolicyXIdempotencyKey` for x_idempotency_key failed"
+                    .to_string()
+            });
+            self
+        }
+        ///Sends a `DELETE` request to `/v2/accounts/{accountId}/policy`
+        pub async fn send(self) -> Result<ResponseValue<()>, Error<types::Error>> {
+            let Self {
+                client,
+                account_id,
+                x_idempotency_key,
+            } = self;
+            let account_id = account_id.map_err(Error::InvalidRequest)?;
+            let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/accounts/{}/policy",
+                client.baseurl,
+                encode_path(&account_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            if let Some(value) = x_idempotency_key {
+                header_map.append("X-Idempotency-Key", value.to_string().try_into()?);
+            }
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .delete(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "delete_account_policy",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                204u16 => Ok(ResponseValue::empty(response)),
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                422u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
                     ResponseValue::from_response(response).await?,
                 )),
                 503u16 => Err(Error::ErrorResponse(
@@ -209976,6 +219308,233 @@ pub mod builder {
             }
         }
     }
+    /**Builder for [`Client::list_webhook_subscription_deliveries`]
+
+    [`Client::list_webhook_subscription_deliveries`]: super::Client::list_webhook_subscription_deliveries*/
+    #[derive(Debug, Clone)]
+    pub struct ListWebhookSubscriptionDeliveries<'a> {
+        client: &'a super::Client,
+        subscription_id: Result<::uuid::Uuid, String>,
+        match_id: Result<Option<::uuid::Uuid>, String>,
+        page_size: Result<Option<::std::num::NonZeroU64>, String>,
+        page_token: Result<Option<::std::string::String>, String>,
+    }
+    impl<'a> ListWebhookSubscriptionDeliveries<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                subscription_id: Err("subscription_id was not initialized".to_string()),
+                match_id: Ok(None),
+                page_size: Ok(None),
+                page_token: Ok(None),
+            }
+        }
+        pub fn subscription_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.subscription_id = value.try_into().map_err(|_| {
+                "conversion to `:: uuid :: Uuid` for subscription_id failed".to_string()
+            });
+            self
+        }
+        pub fn match_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.match_id = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `:: uuid :: Uuid` for match_id failed".to_string());
+            self
+        }
+        pub fn page_size<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::num::NonZeroU64>,
+        {
+            self.page_size = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: num :: NonZeroU64` for page_size failed".to_string()
+            });
+            self
+        }
+        pub fn page_token<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.page_token = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: string :: String` for page_token failed".to_string()
+            });
+            self
+        }
+        ///Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::WebhookDeliveryListResponse>, Error<types::Error>>
+        {
+            let Self {
+                client,
+                subscription_id,
+                match_id,
+                page_size,
+                page_token,
+            } = self;
+            let subscription_id = subscription_id.map_err(Error::InvalidRequest)?;
+            let match_id = match_id.map_err(Error::InvalidRequest)?;
+            let page_size = page_size.map_err(Error::InvalidRequest)?;
+            let page_token = page_token.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/data/webhooks/subscriptions/{}/deliveries",
+                client.baseurl,
+                encode_path(&subscription_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "matchId", &match_id,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageSize", &page_size,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageToken",
+                    &page_token,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "list_webhook_subscription_deliveries",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::get_webhook_subscription_delivery`]
+
+    [`Client::get_webhook_subscription_delivery`]: super::Client::get_webhook_subscription_delivery*/
+    #[derive(Debug, Clone)]
+    pub struct GetWebhookSubscriptionDelivery<'a> {
+        client: &'a super::Client,
+        subscription_id: Result<::uuid::Uuid, String>,
+        delivery_id: Result<::std::string::String, String>,
+    }
+    impl<'a> GetWebhookSubscriptionDelivery<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                subscription_id: Err("subscription_id was not initialized".to_string()),
+                delivery_id: Err("delivery_id was not initialized".to_string()),
+            }
+        }
+        pub fn subscription_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.subscription_id = value.try_into().map_err(|_| {
+                "conversion to `:: uuid :: Uuid` for subscription_id failed".to_string()
+            });
+            self
+        }
+        pub fn delivery_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.delivery_id = value.try_into().map_err(|_| {
+                "conversion to `:: std :: string :: String` for delivery_id failed".to_string()
+            });
+            self
+        }
+        ///Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/deliveries/{deliveryId}`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::WebhookDeliveryResponse>, Error<types::Error>> {
+            let Self {
+                client,
+                subscription_id,
+                delivery_id,
+            } = self;
+            let subscription_id = subscription_id.map_err(Error::InvalidRequest)?;
+            let delivery_id = delivery_id.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/data/webhooks/subscriptions/{}/deliveries/{}",
+                client.baseurl,
+                encode_path(&subscription_id.to_string()),
+                encode_path(&delivery_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_webhook_subscription_delivery",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
     /**Builder for [`Client::list_webhook_subscription_events`]
 
     [`Client::list_webhook_subscription_events`]: super::Client::list_webhook_subscription_events*/
@@ -210107,6 +219666,308 @@ pub mod builder {
                 .build()?;
             let info = OperationInfo {
                 operation_id: "list_webhook_subscription_events",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::list_webhook_subscription_matches`]
+
+    [`Client::list_webhook_subscription_matches`]: super::Client::list_webhook_subscription_matches*/
+    #[derive(Debug, Clone)]
+    pub struct ListWebhookSubscriptionMatches<'a> {
+        client: &'a super::Client,
+        subscription_id: Result<::uuid::Uuid, String>,
+        event_id: Result<Option<::uuid::Uuid>, String>,
+        event_types: Result<Option<::std::string::String>, String>,
+        max_created_at: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        min_created_at: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        page_size: Result<Option<::std::num::NonZeroU64>, String>,
+        page_token: Result<Option<::std::string::String>, String>,
+        status: Result<Option<types::WebhookMatchStatus>, String>,
+    }
+    impl<'a> ListWebhookSubscriptionMatches<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                subscription_id: Err("subscription_id was not initialized".to_string()),
+                event_id: Ok(None),
+                event_types: Ok(None),
+                max_created_at: Ok(None),
+                min_created_at: Ok(None),
+                page_size: Ok(None),
+                page_token: Ok(None),
+                status: Ok(None),
+            }
+        }
+        pub fn subscription_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.subscription_id = value.try_into().map_err(|_| {
+                "conversion to `:: uuid :: Uuid` for subscription_id failed".to_string()
+            });
+            self
+        }
+        pub fn event_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.event_id = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `:: uuid :: Uuid` for event_id failed".to_string());
+            self
+        }
+        pub fn event_types<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.event_types = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: string :: String` for event_types failed".to_string()
+            });
+            self
+        }
+        pub fn max_created_at<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.max_created_at = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for max_created_at failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn min_created_at<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+        {
+            self.min_created_at = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for min_created_at failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn page_size<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::num::NonZeroU64>,
+        {
+            self.page_size = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: num :: NonZeroU64` for page_size failed".to_string()
+            });
+            self
+        }
+        pub fn page_token<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.page_token = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: string :: String` for page_token failed".to_string()
+            });
+            self
+        }
+        pub fn status<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::WebhookMatchStatus>,
+        {
+            self.status = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `WebhookMatchStatus` for status failed".to_string());
+            self
+        }
+        ///Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/matches`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::WebhookMatchListResponse>, Error<types::Error>> {
+            let Self {
+                client,
+                subscription_id,
+                event_id,
+                event_types,
+                max_created_at,
+                min_created_at,
+                page_size,
+                page_token,
+                status,
+            } = self;
+            let subscription_id = subscription_id.map_err(Error::InvalidRequest)?;
+            let event_id = event_id.map_err(Error::InvalidRequest)?;
+            let event_types = event_types.map_err(Error::InvalidRequest)?;
+            let max_created_at = max_created_at.map_err(Error::InvalidRequest)?;
+            let min_created_at = min_created_at.map_err(Error::InvalidRequest)?;
+            let page_size = page_size.map_err(Error::InvalidRequest)?;
+            let page_token = page_token.map_err(Error::InvalidRequest)?;
+            let status = status.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/data/webhooks/subscriptions/{}/matches",
+                client.baseurl,
+                encode_path(&subscription_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "eventId", &event_id,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "eventTypes",
+                    &event_types,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "maxCreatedAt",
+                    &max_created_at,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "minCreatedAt",
+                    &min_created_at,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageSize", &page_size,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageToken",
+                    &page_token,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "status", &status,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "list_webhook_subscription_matches",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                429u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::get_webhook_subscription_match`]
+
+    [`Client::get_webhook_subscription_match`]: super::Client::get_webhook_subscription_match*/
+    #[derive(Debug, Clone)]
+    pub struct GetWebhookSubscriptionMatch<'a> {
+        client: &'a super::Client,
+        subscription_id: Result<::uuid::Uuid, String>,
+        match_id: Result<::uuid::Uuid, String>,
+    }
+    impl<'a> GetWebhookSubscriptionMatch<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                subscription_id: Err("subscription_id was not initialized".to_string()),
+                match_id: Err("match_id was not initialized".to_string()),
+            }
+        }
+        pub fn subscription_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.subscription_id = value.try_into().map_err(|_| {
+                "conversion to `:: uuid :: Uuid` for subscription_id failed".to_string()
+            });
+            self
+        }
+        pub fn match_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::uuid::Uuid>,
+        {
+            self.match_id = value
+                .try_into()
+                .map_err(|_| "conversion to `:: uuid :: Uuid` for match_id failed".to_string());
+            self
+        }
+        ///Sends a `GET` request to `/v2/data/webhooks/subscriptions/{subscriptionId}/matches/{matchId}`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::WebhookMatchResponse>, Error<types::Error>> {
+            let Self {
+                client,
+                subscription_id,
+                match_id,
+            } = self;
+            let subscription_id = subscription_id.map_err(Error::InvalidRequest)?;
+            let match_id = match_id.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/data/webhooks/subscriptions/{}/matches/{}",
+                client.baseurl,
+                encode_path(&subscription_id.to_string()),
+                encode_path(&match_id.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "get_webhook_subscription_match",
             };
             client.pre(&mut request, &info).await?;
             let result = client.exec(request, &info).await;
@@ -213735,6 +223596,362 @@ pub mod builder {
             }
         }
     }
+    /**Builder for [`Client::deposit_to_vault_with_end_user_evm_smart_account`]
+
+    [`Client::deposit_to_vault_with_end_user_evm_smart_account`]: super::Client::deposit_to_vault_with_end_user_evm_smart_account*/
+    #[derive(Debug, Clone)]
+    pub struct DepositToVaultWithEndUserEvmSmartAccount<'a> {
+        client: &'a super::Client,
+        user_id: Result<types::DepositToVaultWithEndUserEvmSmartAccountUserId, String>,
+        address: Result<types::BlockchainAddress, String>,
+        project_id:
+            Result<Option<types::DepositToVaultWithEndUserEvmSmartAccountProjectId>, String>,
+        x_wallet_auth: Result<::std::string::String, String>,
+        body: Result<types::builder::SmartAccountVaultDepositRequest, String>,
+    }
+    impl<'a> DepositToVaultWithEndUserEvmSmartAccount<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                user_id: Err("user_id was not initialized".to_string()),
+                address: Err("address was not initialized".to_string()),
+                project_id: Ok(None),
+                x_wallet_auth: Err("x_wallet_auth was not initialized".to_string()),
+                body: Ok(::std::default::Default::default()),
+            }
+        }
+        pub fn user_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::DepositToVaultWithEndUserEvmSmartAccountUserId>,
+        {
+            self.user_id = value.try_into().map_err(|_| {
+                "conversion to `DepositToVaultWithEndUserEvmSmartAccountUserId` for user_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn address<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::BlockchainAddress>,
+        {
+            self.address = value
+                .try_into()
+                .map_err(|_| "conversion to `BlockchainAddress` for address failed".to_string());
+            self
+        }
+        pub fn project_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::DepositToVaultWithEndUserEvmSmartAccountProjectId>,
+        {
+            self.project_id = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `DepositToVaultWithEndUserEvmSmartAccountProjectId` for project_id failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn x_wallet_auth<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.x_wallet_auth = value.try_into().map_err(|_| {
+                "conversion to `:: std :: string :: String` for x_wallet_auth failed".to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::SmartAccountVaultDepositRequest>,
+            <V as std::convert::TryInto<types::SmartAccountVaultDepositRequest>>::Error:
+                std::fmt::Display,
+        {
+            self.body = value.try_into().map(From::from).map_err(|s| {
+                format!(
+                    "conversion to `SmartAccountVaultDepositRequest` for body failed: {}",
+                    s
+                )
+            });
+            self
+        }
+        pub fn body_map<F>(mut self, f: F) -> Self
+        where
+            F: std::ops::FnOnce(
+                types::builder::SmartAccountVaultDepositRequest,
+            ) -> types::builder::SmartAccountVaultDepositRequest,
+        {
+            self.body = self.body.map(f);
+            self
+        }
+        ///Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/deposit`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::SmartAccountVaultDepositResponse>, Error<types::Error>>
+        {
+            let Self {
+                client,
+                user_id,
+                address,
+                project_id,
+                x_wallet_auth,
+                body,
+            } = self;
+            let user_id = user_id.map_err(Error::InvalidRequest)?;
+            let address = address.map_err(Error::InvalidRequest)?;
+            let project_id = project_id.map_err(Error::InvalidRequest)?;
+            let x_wallet_auth = x_wallet_auth.map_err(Error::InvalidRequest)?;
+            let body = body
+                .and_then(|v| {
+                    types::SmartAccountVaultDepositRequest::try_from(v).map_err(|e| e.to_string())
+                })
+                .map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/embedded-wallet-api/end-users/{}/evm/smart-accounts/{}/lend/deposit",
+                client.baseurl,
+                encode_path(&user_id.to_string()),
+                encode_path(&address.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            header_map.append("X-Wallet-Auth", x_wallet_auth.to_string().try_into()?);
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .post(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "projectID",
+                    &project_id,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "deposit_to_vault_with_end_user_evm_smart_account",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                402u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::withdraw_from_vault_with_end_user_evm_smart_account`]
+
+    [`Client::withdraw_from_vault_with_end_user_evm_smart_account`]: super::Client::withdraw_from_vault_with_end_user_evm_smart_account*/
+    #[derive(Debug, Clone)]
+    pub struct WithdrawFromVaultWithEndUserEvmSmartAccount<'a> {
+        client: &'a super::Client,
+        user_id: Result<types::WithdrawFromVaultWithEndUserEvmSmartAccountUserId, String>,
+        address: Result<types::BlockchainAddress, String>,
+        project_id:
+            Result<Option<types::WithdrawFromVaultWithEndUserEvmSmartAccountProjectId>, String>,
+        x_wallet_auth: Result<::std::string::String, String>,
+        body: Result<types::builder::SmartAccountVaultWithdrawRequest, String>,
+    }
+    impl<'a> WithdrawFromVaultWithEndUserEvmSmartAccount<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                user_id: Err("user_id was not initialized".to_string()),
+                address: Err("address was not initialized".to_string()),
+                project_id: Ok(None),
+                x_wallet_auth: Err("x_wallet_auth was not initialized".to_string()),
+                body: Ok(::std::default::Default::default()),
+            }
+        }
+        pub fn user_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::WithdrawFromVaultWithEndUserEvmSmartAccountUserId>,
+        {
+            self.user_id = value
+                .try_into()
+                .map_err(|_| {
+                    "conversion to `WithdrawFromVaultWithEndUserEvmSmartAccountUserId` for user_id failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn address<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::BlockchainAddress>,
+        {
+            self.address = value
+                .try_into()
+                .map_err(|_| "conversion to `BlockchainAddress` for address failed".to_string());
+            self
+        }
+        pub fn project_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::WithdrawFromVaultWithEndUserEvmSmartAccountProjectId>,
+        {
+            self.project_id = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| {
+                    "conversion to `WithdrawFromVaultWithEndUserEvmSmartAccountProjectId` for project_id failed"
+                        .to_string()
+                });
+            self
+        }
+        pub fn x_wallet_auth<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.x_wallet_auth = value.try_into().map_err(|_| {
+                "conversion to `:: std :: string :: String` for x_wallet_auth failed".to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::SmartAccountVaultWithdrawRequest>,
+            <V as std::convert::TryInto<types::SmartAccountVaultWithdrawRequest>>::Error:
+                std::fmt::Display,
+        {
+            self.body = value.try_into().map(From::from).map_err(|s| {
+                format!(
+                    "conversion to `SmartAccountVaultWithdrawRequest` for body failed: {}",
+                    s
+                )
+            });
+            self
+        }
+        pub fn body_map<F>(mut self, f: F) -> Self
+        where
+            F: std::ops::FnOnce(
+                types::builder::SmartAccountVaultWithdrawRequest,
+            ) -> types::builder::SmartAccountVaultWithdrawRequest,
+        {
+            self.body = self.body.map(f);
+            self
+        }
+        ///Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/smart-accounts/{address}/lend/withdraw`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::SmartAccountVaultWithdrawResponse>, Error<types::Error>>
+        {
+            let Self {
+                client,
+                user_id,
+                address,
+                project_id,
+                x_wallet_auth,
+                body,
+            } = self;
+            let user_id = user_id.map_err(Error::InvalidRequest)?;
+            let address = address.map_err(Error::InvalidRequest)?;
+            let project_id = project_id.map_err(Error::InvalidRequest)?;
+            let x_wallet_auth = x_wallet_auth.map_err(Error::InvalidRequest)?;
+            let body = body
+                .and_then(|v| {
+                    types::SmartAccountVaultWithdrawRequest::try_from(v).map_err(|e| e.to_string())
+                })
+                .map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/embedded-wallet-api/end-users/{}/evm/smart-accounts/{}/lend/withdraw",
+                client.baseurl,
+                encode_path(&user_id.to_string()),
+                encode_path(&address.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            header_map.append("X-Wallet-Auth", x_wallet_auth.to_string().try_into()?);
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .post(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "projectID",
+                    &project_id,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "withdraw_from_vault_with_end_user_evm_smart_account",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                402u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
     /**Builder for [`Client::send_user_operation_with_end_user_account`]
 
     [`Client::send_user_operation_with_end_user_account`]: super::Client::send_user_operation_with_end_user_account*/
@@ -214068,6 +224285,507 @@ pub mod builder {
                     ResponseValue::from_response(response).await?,
                 )),
                 404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::deposit_to_vault_with_end_user_account`]
+
+    [`Client::deposit_to_vault_with_end_user_account`]: super::Client::deposit_to_vault_with_end_user_account*/
+    #[derive(Debug, Clone)]
+    pub struct DepositToVaultWithEndUserAccount<'a> {
+        client: &'a super::Client,
+        user_id: Result<types::DepositToVaultWithEndUserAccountUserId, String>,
+        address: Result<types::BlockchainAddress, String>,
+        project_id: Result<Option<types::DepositToVaultWithEndUserAccountProjectId>, String>,
+        x_wallet_auth: Result<::std::string::String, String>,
+        body: Result<types::builder::EoaVaultDepositRequest, String>,
+    }
+    impl<'a> DepositToVaultWithEndUserAccount<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                user_id: Err("user_id was not initialized".to_string()),
+                address: Err("address was not initialized".to_string()),
+                project_id: Ok(None),
+                x_wallet_auth: Err("x_wallet_auth was not initialized".to_string()),
+                body: Ok(::std::default::Default::default()),
+            }
+        }
+        pub fn user_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::DepositToVaultWithEndUserAccountUserId>,
+        {
+            self.user_id = value.try_into().map_err(|_| {
+                "conversion to `DepositToVaultWithEndUserAccountUserId` for user_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn address<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::BlockchainAddress>,
+        {
+            self.address = value
+                .try_into()
+                .map_err(|_| "conversion to `BlockchainAddress` for address failed".to_string());
+            self
+        }
+        pub fn project_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::DepositToVaultWithEndUserAccountProjectId>,
+        {
+            self.project_id = value.try_into().map(Some).map_err(|_| {
+                "conversion to `DepositToVaultWithEndUserAccountProjectId` for project_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn x_wallet_auth<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.x_wallet_auth = value.try_into().map_err(|_| {
+                "conversion to `:: std :: string :: String` for x_wallet_auth failed".to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::EoaVaultDepositRequest>,
+            <V as std::convert::TryInto<types::EoaVaultDepositRequest>>::Error: std::fmt::Display,
+        {
+            self.body = value.try_into().map(From::from).map_err(|s| {
+                format!(
+                    "conversion to `EoaVaultDepositRequest` for body failed: {}",
+                    s
+                )
+            });
+            self
+        }
+        pub fn body_map<F>(mut self, f: F) -> Self
+        where
+            F: std::ops::FnOnce(
+                types::builder::EoaVaultDepositRequest,
+            ) -> types::builder::EoaVaultDepositRequest,
+        {
+            self.body = self.body.map(f);
+            self
+        }
+        ///Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/deposit`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::EoaVaultDepositResponse>, Error<types::Error>> {
+            let Self {
+                client,
+                user_id,
+                address,
+                project_id,
+                x_wallet_auth,
+                body,
+            } = self;
+            let user_id = user_id.map_err(Error::InvalidRequest)?;
+            let address = address.map_err(Error::InvalidRequest)?;
+            let project_id = project_id.map_err(Error::InvalidRequest)?;
+            let x_wallet_auth = x_wallet_auth.map_err(Error::InvalidRequest)?;
+            let body = body
+                .and_then(|v| types::EoaVaultDepositRequest::try_from(v).map_err(|e| e.to_string()))
+                .map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/embedded-wallet-api/end-users/{}/evm/{}/lend/deposit",
+                client.baseurl,
+                encode_path(&user_id.to_string()),
+                encode_path(&address.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            header_map.append("X-Wallet-Auth", x_wallet_auth.to_string().try_into()?);
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .post(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "projectID",
+                    &project_id,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "deposit_to_vault_with_end_user_account",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                402u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::list_lend_positions_with_end_user_account`]
+
+    [`Client::list_lend_positions_with_end_user_account`]: super::Client::list_lend_positions_with_end_user_account*/
+    #[derive(Debug, Clone)]
+    pub struct ListLendPositionsWithEndUserAccount<'a> {
+        client: &'a super::Client,
+        user_id: Result<types::ListLendPositionsWithEndUserAccountUserId, String>,
+        address: Result<types::ListLendPositionsWithEndUserAccountAddress, String>,
+        page_size: Result<Option<i64>, String>,
+        page_token: Result<Option<::std::string::String>, String>,
+        project_id: Result<Option<types::ListLendPositionsWithEndUserAccountProjectId>, String>,
+        vault_ids: Result<Option<Vec<types::VaultId>>, String>,
+    }
+    impl<'a> ListLendPositionsWithEndUserAccount<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                user_id: Err("user_id was not initialized".to_string()),
+                address: Err("address was not initialized".to_string()),
+                page_size: Ok(None),
+                page_token: Ok(None),
+                project_id: Ok(None),
+                vault_ids: Ok(None),
+            }
+        }
+        pub fn user_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListLendPositionsWithEndUserAccountUserId>,
+        {
+            self.user_id = value.try_into().map_err(|_| {
+                "conversion to `ListLendPositionsWithEndUserAccountUserId` for user_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn address<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListLendPositionsWithEndUserAccountAddress>,
+        {
+            self.address = value.try_into().map_err(|_| {
+                "conversion to `ListLendPositionsWithEndUserAccountAddress` for address failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn page_size<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<i64>,
+        {
+            self.page_size = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `i64` for page_size failed".to_string());
+            self
+        }
+        pub fn page_token<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.page_token = value.try_into().map(Some).map_err(|_| {
+                "conversion to `:: std :: string :: String` for page_token failed".to_string()
+            });
+            self
+        }
+        pub fn project_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::ListLendPositionsWithEndUserAccountProjectId>,
+        {
+            self.project_id = value.try_into().map(Some).map_err(|_| {
+                "conversion to `ListLendPositionsWithEndUserAccountProjectId` for project_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn vault_ids<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<Vec<types::VaultId>>,
+        {
+            self.vault_ids = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `Vec < VaultId >` for vault_ids failed".to_string());
+            self
+        }
+        ///Sends a `GET` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/positions`
+        pub async fn send(
+            self,
+        ) -> Result<
+            ResponseValue<types::ListLendPositionsWithEndUserAccountResponse>,
+            Error<types::Error>,
+        > {
+            let Self {
+                client,
+                user_id,
+                address,
+                page_size,
+                page_token,
+                project_id,
+                vault_ids,
+            } = self;
+            let user_id = user_id.map_err(Error::InvalidRequest)?;
+            let address = address.map_err(Error::InvalidRequest)?;
+            let page_size = page_size.map_err(Error::InvalidRequest)?;
+            let page_token = page_token.map_err(Error::InvalidRequest)?;
+            let project_id = project_id.map_err(Error::InvalidRequest)?;
+            let vault_ids = vault_ids.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/embedded-wallet-api/end-users/{}/evm/{}/lend/positions",
+                client.baseurl,
+                encode_path(&user_id.to_string()),
+                encode_path(&address.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .get(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageSize", &page_size,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "pageToken",
+                    &page_token,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "projectID",
+                    &project_id,
+                ))
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "vaultIds", &vault_ids,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "list_lend_positions_with_end_user_account",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                500u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                502u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                503u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                504u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                _ => Err(Error::UnexpectedResponse(response)),
+            }
+        }
+    }
+    /**Builder for [`Client::withdraw_from_vault_with_end_user_account`]
+
+    [`Client::withdraw_from_vault_with_end_user_account`]: super::Client::withdraw_from_vault_with_end_user_account*/
+    #[derive(Debug, Clone)]
+    pub struct WithdrawFromVaultWithEndUserAccount<'a> {
+        client: &'a super::Client,
+        user_id: Result<types::WithdrawFromVaultWithEndUserAccountUserId, String>,
+        address: Result<types::BlockchainAddress, String>,
+        project_id: Result<Option<types::WithdrawFromVaultWithEndUserAccountProjectId>, String>,
+        x_wallet_auth: Result<::std::string::String, String>,
+        body: Result<types::EoaVaultWithdrawRequest, String>,
+    }
+    impl<'a> WithdrawFromVaultWithEndUserAccount<'a> {
+        pub fn new(client: &'a super::Client) -> Self {
+            Self {
+                client: client,
+                user_id: Err("user_id was not initialized".to_string()),
+                address: Err("address was not initialized".to_string()),
+                project_id: Ok(None),
+                x_wallet_auth: Err("x_wallet_auth was not initialized".to_string()),
+                body: Err("body was not initialized".to_string()),
+            }
+        }
+        pub fn user_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::WithdrawFromVaultWithEndUserAccountUserId>,
+        {
+            self.user_id = value.try_into().map_err(|_| {
+                "conversion to `WithdrawFromVaultWithEndUserAccountUserId` for user_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn address<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::BlockchainAddress>,
+        {
+            self.address = value
+                .try_into()
+                .map_err(|_| "conversion to `BlockchainAddress` for address failed".to_string());
+            self
+        }
+        pub fn project_id<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::WithdrawFromVaultWithEndUserAccountProjectId>,
+        {
+            self.project_id = value.try_into().map(Some).map_err(|_| {
+                "conversion to `WithdrawFromVaultWithEndUserAccountProjectId` for project_id failed"
+                    .to_string()
+            });
+            self
+        }
+        pub fn x_wallet_auth<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<::std::string::String>,
+        {
+            self.x_wallet_auth = value.try_into().map_err(|_| {
+                "conversion to `:: std :: string :: String` for x_wallet_auth failed".to_string()
+            });
+            self
+        }
+        pub fn body<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::EoaVaultWithdrawRequest>,
+        {
+            self.body = value
+                .try_into()
+                .map_err(|_| "conversion to `EoaVaultWithdrawRequest` for body failed".to_string());
+            self
+        }
+        ///Sends a `POST` request to `/v2/embedded-wallet-api/end-users/{userId}/evm/{address}/lend/withdraw`
+        pub async fn send(
+            self,
+        ) -> Result<ResponseValue<types::EoaVaultWithdrawResponse>, Error<types::Error>> {
+            let Self {
+                client,
+                user_id,
+                address,
+                project_id,
+                x_wallet_auth,
+                body,
+            } = self;
+            let user_id = user_id.map_err(Error::InvalidRequest)?;
+            let address = address.map_err(Error::InvalidRequest)?;
+            let project_id = project_id.map_err(Error::InvalidRequest)?;
+            let x_wallet_auth = x_wallet_auth.map_err(Error::InvalidRequest)?;
+            let body = body.map_err(Error::InvalidRequest)?;
+            let url = format!(
+                "{}/v2/embedded-wallet-api/end-users/{}/evm/{}/lend/withdraw",
+                client.baseurl,
+                encode_path(&user_id.to_string()),
+                encode_path(&address.to_string()),
+            );
+            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
+            header_map.append(
+                ::reqwest::header::HeaderName::from_static("api-version"),
+                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
+            );
+            header_map.append("X-Wallet-Auth", x_wallet_auth.to_string().try_into()?);
+            #[allow(unused_mut)]
+            let mut request = client
+                .client
+                .post(url)
+                .header(
+                    ::reqwest::header::ACCEPT,
+                    ::reqwest::header::HeaderValue::from_static("application/json"),
+                )
+                .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "projectID",
+                    &project_id,
+                ))
+                .headers(header_map)
+                .build()?;
+            let info = OperationInfo {
+                operation_id: "withdraw_from_vault_with_end_user_account",
+            };
+            client.pre(&mut request, &info).await?;
+            let result = client.exec(request, &info).await;
+            client.post(&result, &info).await?;
+            let response = result?;
+            match response.status().as_u16() {
+                200u16 => ResponseValue::from_response::<types::Error>(response).await,
+                400u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                401u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                402u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                403u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                404u16 => Err(Error::ErrorResponse(
+                    ResponseValue::from_response(response).await?,
+                )),
+                409u16 => Err(Error::ErrorResponse(
                     ResponseValue::from_response(response).await?,
                 )),
                 500u16 => Err(Error::ErrorResponse(
@@ -226809,6 +237527,7 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct ListPolicies<'a> {
         client: &'a super::Client,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         page_size: Result<Option<i64>, String>,
         page_token: Result<Option<::std::string::String>, String>,
         scope: Result<Option<types::ListPoliciesScope>, String>,
@@ -226817,10 +237536,21 @@ pub mod builder {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
+                group_type: Ok(None),
                 page_size: Ok(None),
                 page_token: Ok(None),
                 scope: Ok(None),
             }
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
+            self
         }
         pub fn page_size<V>(mut self, value: V) -> Self
         where
@@ -226857,10 +237587,12 @@ pub mod builder {
         ) -> Result<ResponseValue<types::ListPoliciesResponse>, Error<types::Error>> {
             let Self {
                 client,
+                group_type,
                 page_size,
                 page_token,
                 scope,
             } = self;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let page_size = page_size.map_err(Error::InvalidRequest)?;
             let page_token = page_token.map_err(Error::InvalidRequest)?;
             let scope = scope.map_err(Error::InvalidRequest)?;
@@ -226878,6 +237610,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .query(&progenitor_middleware_client::QueryParam::new(
                     "pageSize", &page_size,
                 ))
@@ -226918,6 +237654,7 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct CreatePolicy<'a> {
         client: &'a super::Client,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         x_idempotency_key: Result<Option<types::CreatePolicyXIdempotencyKey>, String>,
         body: Result<types::builder::CreatePolicyBody, String>,
     }
@@ -226925,9 +237662,20 @@ pub mod builder {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
+                group_type: Ok(None),
                 x_idempotency_key: Ok(None),
                 body: Ok(::std::default::Default::default()),
             }
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
+            self
         }
         pub fn x_idempotency_key<V>(mut self, value: V) -> Self
         where
@@ -226963,9 +237711,11 @@ pub mod builder {
         pub async fn send(self) -> Result<ResponseValue<types::Policy>, Error<types::Error>> {
             let Self {
                 client,
+                group_type,
                 x_idempotency_key,
                 body,
             } = self;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
             let body = body
                 .and_then(|v| types::CreatePolicyBody::try_from(v).map_err(|e| e.to_string()))
@@ -226988,6 +237738,10 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227028,12 +237782,14 @@ pub mod builder {
     pub struct GetPolicyById<'a> {
         client: &'a super::Client,
         policy_id: Result<types::GetPolicyByIdPolicyId, String>,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
     }
     impl<'a> GetPolicyById<'a> {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
                 policy_id: Err("policy_id was not initialized".to_string()),
+                group_type: Ok(None),
             }
         }
         pub fn policy_id<V>(mut self, value: V) -> Self
@@ -227045,10 +237801,25 @@ pub mod builder {
             });
             self
         }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
+            self
+        }
         ///Sends a `GET` request to `/v2/policy-engine/policies/{policyId}`
         pub async fn send(self) -> Result<ResponseValue<types::Policy>, Error<types::Error>> {
-            let Self { client, policy_id } = self;
+            let Self {
+                client,
+                policy_id,
+                group_type,
+            } = self;
             let policy_id = policy_id.map_err(Error::InvalidRequest)?;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let url = format!(
                 "{}/v2/policy-engine/policies/{}",
                 client.baseurl,
@@ -227067,6 +237838,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227101,6 +237876,7 @@ pub mod builder {
     pub struct UpdatePolicy<'a> {
         client: &'a super::Client,
         policy_id: Result<types::UpdatePolicyPolicyId, String>,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         x_idempotency_key: Result<Option<types::UpdatePolicyXIdempotencyKey>, String>,
         body: Result<types::builder::UpdatePolicyBody, String>,
     }
@@ -227109,6 +237885,7 @@ pub mod builder {
             Self {
                 client: client,
                 policy_id: Err("policy_id was not initialized".to_string()),
+                group_type: Ok(None),
                 x_idempotency_key: Ok(None),
                 body: Ok(::std::default::Default::default()),
             }
@@ -227120,6 +237897,16 @@ pub mod builder {
             self.policy_id = value.try_into().map_err(|_| {
                 "conversion to `UpdatePolicyPolicyId` for policy_id failed".to_string()
             });
+            self
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
             self
         }
         pub fn x_idempotency_key<V>(mut self, value: V) -> Self
@@ -227157,10 +237944,12 @@ pub mod builder {
             let Self {
                 client,
                 policy_id,
+                group_type,
                 x_idempotency_key,
                 body,
             } = self;
             let policy_id = policy_id.map_err(Error::InvalidRequest)?;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
             let body = body
                 .and_then(|v| types::UpdatePolicyBody::try_from(v).map_err(|e| e.to_string()))
@@ -227187,6 +237976,10 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227230,6 +238023,7 @@ pub mod builder {
     pub struct DeletePolicy<'a> {
         client: &'a super::Client,
         policy_id: Result<types::DeletePolicyPolicyId, String>,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         x_idempotency_key: Result<Option<types::DeletePolicyXIdempotencyKey>, String>,
     }
     impl<'a> DeletePolicy<'a> {
@@ -227237,6 +238031,7 @@ pub mod builder {
             Self {
                 client: client,
                 policy_id: Err("policy_id was not initialized".to_string()),
+                group_type: Ok(None),
                 x_idempotency_key: Ok(None),
             }
         }
@@ -227247,6 +238042,16 @@ pub mod builder {
             self.policy_id = value.try_into().map_err(|_| {
                 "conversion to `DeletePolicyPolicyId` for policy_id failed".to_string()
             });
+            self
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
             self
         }
         pub fn x_idempotency_key<V>(mut self, value: V) -> Self
@@ -227264,9 +238069,11 @@ pub mod builder {
             let Self {
                 client,
                 policy_id,
+                group_type,
                 x_idempotency_key,
             } = self;
             let policy_id = policy_id.map_err(Error::InvalidRequest)?;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
             let url = format!(
                 "{}/v2/policy-engine/policies/{}",
@@ -227289,6 +238096,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227332,6 +238143,7 @@ pub mod builder {
     pub struct PausePolicy<'a> {
         client: &'a super::Client,
         policy_id: Result<types::PausePolicyPolicyId, String>,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         x_idempotency_key: Result<Option<types::PausePolicyXIdempotencyKey>, String>,
         body: Result<types::builder::PausePolicyRequest, String>,
     }
@@ -227340,6 +238152,7 @@ pub mod builder {
             Self {
                 client: client,
                 policy_id: Err("policy_id was not initialized".to_string()),
+                group_type: Ok(None),
                 x_idempotency_key: Ok(None),
                 body: Ok(::std::default::Default::default()),
             }
@@ -227351,6 +238164,16 @@ pub mod builder {
             self.policy_id = value.try_into().map_err(|_| {
                 "conversion to `PausePolicyPolicyId` for policy_id failed".to_string()
             });
+            self
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
             self
         }
         pub fn x_idempotency_key<V>(mut self, value: V) -> Self
@@ -227388,10 +238211,12 @@ pub mod builder {
             let Self {
                 client,
                 policy_id,
+                group_type,
                 x_idempotency_key,
                 body,
             } = self;
             let policy_id = policy_id.map_err(Error::InvalidRequest)?;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
             let body = body
                 .and_then(|v| types::PausePolicyRequest::try_from(v).map_err(|e| e.to_string()))
@@ -227418,6 +238243,10 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227458,6 +238287,7 @@ pub mod builder {
     pub struct ResumePolicy<'a> {
         client: &'a super::Client,
         policy_id: Result<types::ResumePolicyPolicyId, String>,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         x_idempotency_key: Result<Option<types::ResumePolicyXIdempotencyKey>, String>,
     }
     impl<'a> ResumePolicy<'a> {
@@ -227465,6 +238295,7 @@ pub mod builder {
             Self {
                 client: client,
                 policy_id: Err("policy_id was not initialized".to_string()),
+                group_type: Ok(None),
                 x_idempotency_key: Ok(None),
             }
         }
@@ -227475,6 +238306,16 @@ pub mod builder {
             self.policy_id = value.try_into().map_err(|_| {
                 "conversion to `ResumePolicyPolicyId` for policy_id failed".to_string()
             });
+            self
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
             self
         }
         pub fn x_idempotency_key<V>(mut self, value: V) -> Self
@@ -227492,9 +238333,11 @@ pub mod builder {
             let Self {
                 client,
                 policy_id,
+                group_type,
                 x_idempotency_key,
             } = self;
             let policy_id = policy_id.map_err(Error::InvalidRequest)?;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
             let url = format!(
                 "{}/v2/policy-engine/policies/{}/resume",
@@ -227517,6 +238360,10 @@ pub mod builder {
                     ::reqwest::header::ACCEPT,
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -227556,14 +238403,26 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct SimulatePolicies<'a> {
         client: &'a super::Client,
+        group_type: Result<Option<types::PolicyGroupType>, String>,
         body: Result<types::SimulatePoliciesRequest, String>,
     }
     impl<'a> SimulatePolicies<'a> {
         pub fn new(client: &'a super::Client) -> Self {
             Self {
                 client: client,
+                group_type: Ok(None),
                 body: Err("body was not initialized".to_string()),
             }
+        }
+        pub fn group_type<V>(mut self, value: V) -> Self
+        where
+            V: std::convert::TryInto<types::PolicyGroupType>,
+        {
+            self.group_type = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `PolicyGroupType` for group_type failed".to_string());
+            self
         }
         pub fn body<V>(mut self, value: V) -> Self
         where
@@ -227578,7 +238437,12 @@ pub mod builder {
         pub async fn send(
             self,
         ) -> Result<ResponseValue<types::PolicySimulationResult>, Error<types::Error>> {
-            let Self { client, body } = self;
+            let Self {
+                client,
+                group_type,
+                body,
+            } = self;
+            let group_type = group_type.map_err(Error::InvalidRequest)?;
             let body = body.map_err(Error::InvalidRequest)?;
             let url = format!("{}/v2/policy-engine/simulate", client.baseurl,);
             let mut header_map = ::reqwest::header::HeaderMap::with_capacity(1usize);
@@ -227595,6 +238459,10 @@ pub mod builder {
                     ::reqwest::header::HeaderValue::from_static("application/json"),
                 )
                 .json(&body)
+                .query(&progenitor_middleware_client::QueryParam::new(
+                    "groupType",
+                    &group_type,
+                ))
                 .headers(header_map)
                 .build()?;
             let info = OperationInfo {
@@ -229267,123 +240135,6 @@ pub mod builder {
                     ResponseValue::from_response(response).await?,
                 )),
                 502u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                503u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                _ => Err(Error::UnexpectedResponse(response)),
-            }
-        }
-    }
-    /**Builder for [`Client::create_top_up_link`]
-
-    [`Client::create_top_up_link`]: super::Client::create_top_up_link*/
-    #[derive(Debug, Clone)]
-    pub struct CreateTopUpLink<'a> {
-        client: &'a super::Client,
-        x_idempotency_key: Result<Option<types::CreateTopUpLinkXIdempotencyKey>, String>,
-        body: Result<types::builder::CreateTopUpLinkRequest, String>,
-    }
-    impl<'a> CreateTopUpLink<'a> {
-        pub fn new(client: &'a super::Client) -> Self {
-            Self {
-                client: client,
-                x_idempotency_key: Ok(None),
-                body: Ok(::std::default::Default::default()),
-            }
-        }
-        pub fn x_idempotency_key<V>(mut self, value: V) -> Self
-        where
-            V: std::convert::TryInto<types::CreateTopUpLinkXIdempotencyKey>,
-        {
-            self.x_idempotency_key = value.try_into().map(Some).map_err(|_| {
-                "conversion to `CreateTopUpLinkXIdempotencyKey` for x_idempotency_key failed"
-                    .to_string()
-            });
-            self
-        }
-        pub fn body<V>(mut self, value: V) -> Self
-        where
-            V: std::convert::TryInto<types::CreateTopUpLinkRequest>,
-            <V as std::convert::TryInto<types::CreateTopUpLinkRequest>>::Error: std::fmt::Display,
-        {
-            self.body = value.try_into().map(From::from).map_err(|s| {
-                format!(
-                    "conversion to `CreateTopUpLinkRequest` for body failed: {}",
-                    s
-                )
-            });
-            self
-        }
-        pub fn body_map<F>(mut self, f: F) -> Self
-        where
-            F: std::ops::FnOnce(
-                types::builder::CreateTopUpLinkRequest,
-            ) -> types::builder::CreateTopUpLinkRequest,
-        {
-            self.body = self.body.map(f);
-            self
-        }
-        ///Sends a `POST` request to `/v2/top-up-links`
-        pub async fn send(self) -> Result<ResponseValue<types::TopUpLink>, Error<types::Error>> {
-            let Self {
-                client,
-                x_idempotency_key,
-                body,
-            } = self;
-            let x_idempotency_key = x_idempotency_key.map_err(Error::InvalidRequest)?;
-            let body = body
-                .and_then(|v| types::CreateTopUpLinkRequest::try_from(v).map_err(|e| e.to_string()))
-                .map_err(Error::InvalidRequest)?;
-            let url = format!("{}/v2/top-up-links", client.baseurl,);
-            let mut header_map = ::reqwest::header::HeaderMap::with_capacity(2usize);
-            header_map.append(
-                ::reqwest::header::HeaderName::from_static("api-version"),
-                ::reqwest::header::HeaderValue::from_static(super::Client::api_version()),
-            );
-            if let Some(value) = x_idempotency_key {
-                header_map.append("X-Idempotency-Key", value.to_string().try_into()?);
-            }
-            #[allow(unused_mut)]
-            let mut request = client
-                .client
-                .post(url)
-                .header(
-                    ::reqwest::header::ACCEPT,
-                    ::reqwest::header::HeaderValue::from_static("application/json"),
-                )
-                .json(&body)
-                .headers(header_map)
-                .build()?;
-            let info = OperationInfo {
-                operation_id: "create_top_up_link",
-            };
-            client.pre(&mut request, &info).await?;
-            let result = client.exec(request, &info).await;
-            client.post(&result, &info).await?;
-            let response = result?;
-            match response.status().as_u16() {
-                201u16 => ResponseValue::from_response::<types::Error>(response).await,
-                400u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                401u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                403u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                409u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                422u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                429u16 => Err(Error::ErrorResponse(
-                    ResponseValue::from_response(response).await?,
-                )),
-                500u16 => Err(Error::ErrorResponse(
                     ResponseValue::from_response(response).await?,
                 )),
                 503u16 => Err(Error::ErrorResponse(

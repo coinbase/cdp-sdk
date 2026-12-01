@@ -18,7 +18,9 @@ import { Analytics } from "../../analytics.js";
 import {
   CdpOpenApiClient,
   CreatePolicyBody,
+  PolicyGroupType,
   PolicySimulationResult,
+  SimulatePoliciesRequest,
   UpdatePolicyBody,
 } from "../../openapi-client/index.js";
 import {
@@ -27,6 +29,16 @@ import {
   UpdatePolicyBodySchema,
   PausePolicyBodySchema,
 } from "../../policies/types.js";
+
+/**
+ * Builds the query params for a policy-engine request, or undefined to send no query parameter.
+ *
+ * @param groupType - The optional policy group type.
+ * @returns The query params carrying `groupType`, or undefined when it is omitted.
+ */
+function groupTypeParams(groupType?: PolicyGroupType): { groupType: PolicyGroupType } | undefined {
+  return groupType === undefined ? undefined : { groupType };
+}
 
 /**
  * The namespace containing all Policy methods.
@@ -205,7 +217,7 @@ export class PoliciesClient implements PoliciesClientInterface {
       return CdpOpenApiClient.createPolicy(
         // There are arbitrary differences between the abitype Abi and the openapi Abi
         options.policy as CreatePolicyBody,
-
+        groupTypeParams(options.groupType),
         options.idempotencyKey,
       ) as Promise<Policy>;
     } catch (error) {
@@ -238,7 +250,10 @@ export class PoliciesClient implements PoliciesClientInterface {
     });
 
     try {
-      return CdpOpenApiClient.getPolicyById(options.id) as Promise<Policy>;
+      return CdpOpenApiClient.getPolicyById(
+        options.id,
+        groupTypeParams(options.groupType),
+      ) as Promise<Policy>;
     } catch (error) {
       Analytics.trackError(error, "getPolicyById");
       throw error;
@@ -279,7 +294,11 @@ export class PoliciesClient implements PoliciesClientInterface {
     });
 
     try {
-      return await CdpOpenApiClient.simulatePolicies(options);
+      const { groupType, ...request } = options;
+      return await CdpOpenApiClient.simulatePolicies(
+        request as SimulatePoliciesRequest,
+        groupTypeParams(groupType),
+      );
     } catch (error) {
       Analytics.trackError(error, "simulate");
       throw error;
@@ -320,7 +339,11 @@ export class PoliciesClient implements PoliciesClientInterface {
     });
 
     try {
-      return CdpOpenApiClient.deletePolicy(options.id, options.idempotencyKey);
+      return CdpOpenApiClient.deletePolicy(
+        options.id,
+        groupTypeParams(options.groupType),
+        options.idempotencyKey,
+      );
     } catch (error) {
       Analytics.trackError(error, "deletePolicy");
       throw error;
@@ -418,6 +441,7 @@ export class PoliciesClient implements PoliciesClientInterface {
         options.id,
         // There are arbitrary differences between the abitype Abi and the openapi Abi
         options.policy as UpdatePolicyBody,
+        groupTypeParams(options.groupType),
         options.idempotencyKey,
       ) as Promise<Policy>;
     } catch (error) {
@@ -467,6 +491,7 @@ export class PoliciesClient implements PoliciesClientInterface {
       return (await CdpOpenApiClient.pausePolicy(
         options.id,
         body,
+        groupTypeParams(options.groupType),
         options.idempotencyKey,
       )) as Policy;
     } catch (error) {
@@ -500,7 +525,11 @@ export class PoliciesClient implements PoliciesClientInterface {
   async resumePolicy(options: ResumePolicyOptions): Promise<Policy> {
     Analytics.trackAction({ action: "resume_policy" });
     try {
-      return (await CdpOpenApiClient.resumePolicy(options.id, options.idempotencyKey)) as Policy;
+      return (await CdpOpenApiClient.resumePolicy(
+        options.id,
+        groupTypeParams(options.groupType),
+        options.idempotencyKey,
+      )) as Policy;
     } catch (error) {
       Analytics.trackError(error, "resumePolicy");
       throw error;

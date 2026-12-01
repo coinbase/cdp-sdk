@@ -45,6 +45,8 @@ class TestTravelRuleOriginator(unittest.TestCase):
                     post_code = '94105', 
                     country_code = 'US', ),
                 financial_institution = 'PayPal, Inc.',
+                financial_service_provider = {name=Fidelity Digital Asset Services, LLC, identifier={type=lei, value=5493001KJTIIGC8Y1R17}, address={line1=123 Market St, line2=Suite 400, city=San Francisco, state=California, postCode=94105, countryCode=US}},
+                account_number = '123456789',
                 virtual_asset_service_provider = cdp.openapi_client.models.travel_rule_originator_all_of_virtual_asset_service_provider.TravelRuleOriginator_allOf_virtualAssetServiceProvider(
                     identifier = '5493001KJTIIGC8Y1R17', 
                     name = 'Fidelity Digital Asset Services, LLC', 

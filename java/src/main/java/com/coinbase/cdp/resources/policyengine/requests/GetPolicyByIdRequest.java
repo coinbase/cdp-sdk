@@ -5,36 +5,63 @@
 package com.coinbase.cdp.resources.policyengine.requests;
 
 import com.coinbase.cdp.core.ObjectMappers;
+import com.coinbase.cdp.types.PolicyGroupType;
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import java.lang.Object;
 import java.lang.String;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(
     builder = GetPolicyByIdRequest.Builder.class
 )
 public final class GetPolicyByIdRequest {
+  private final Optional<PolicyGroupType> groupType;
+
   private final Map<String, Object> additionalProperties;
 
-  private GetPolicyByIdRequest(Map<String, Object> additionalProperties) {
+  private GetPolicyByIdRequest(Optional<PolicyGroupType> groupType,
+      Map<String, Object> additionalProperties) {
+    this.groupType = groupType;
     this.additionalProperties = additionalProperties;
+  }
+
+  /**
+   * @return Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.
+   */
+  @JsonProperty("groupType")
+  public Optional<PolicyGroupType> getGroupType() {
+    return groupType;
   }
 
   @java.lang.Override
   public boolean equals(Object other) {
     if (this == other) return true;
-    return other instanceof GetPolicyByIdRequest;
+    return other instanceof GetPolicyByIdRequest && equalTo((GetPolicyByIdRequest) other);
   }
 
   @JsonAnyGetter
   public Map<String, Object> getAdditionalProperties() {
     return this.additionalProperties;
+  }
+
+  private boolean equalTo(GetPolicyByIdRequest other) {
+    return groupType.equals(other.groupType);
+  }
+
+  @java.lang.Override
+  public int hashCode() {
+    return Objects.hash(this.groupType);
   }
 
   @java.lang.Override
@@ -50,6 +77,8 @@ public final class GetPolicyByIdRequest {
       ignoreUnknown = true
   )
   public static final class Builder {
+    private Optional<PolicyGroupType> groupType = Optional.empty();
+
     @JsonAnySetter
     private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -57,11 +86,29 @@ public final class GetPolicyByIdRequest {
     }
 
     public Builder from(GetPolicyByIdRequest other) {
+      groupType(other.getGroupType());
+      return this;
+    }
+
+    /**
+     * <p>Selects whether this request uses the entity ID or the project ID from the caller's credential as the policy group for lookups, writes, and simulation. Defaults to <code>project</code>. Use <code>entity</code> for the policies of an entity's custodial accounts. This is independent of a policy's <code>scope</code>, which says whether a policy applies to a single account or to the whole project.</p>
+     */
+    @JsonSetter(
+        value = "groupType",
+        nulls = Nulls.SKIP
+    )
+    public Builder groupType(Optional<PolicyGroupType> groupType) {
+      this.groupType = groupType;
+      return this;
+    }
+
+    public Builder groupType(PolicyGroupType groupType) {
+      this.groupType = Optional.ofNullable(groupType);
       return this;
     }
 
     public GetPolicyByIdRequest build() {
-      return new GetPolicyByIdRequest(additionalProperties);
+      return new GetPolicyByIdRequest(groupType, additionalProperties);
     }
 
     public Builder additionalProperty(String key, Object value) {

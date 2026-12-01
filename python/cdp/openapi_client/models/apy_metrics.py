@@ -28,7 +28,7 @@ class ApyMetrics(BaseModel):
     """
     The trailing 30-day net APY of a lend resource, along with the timestamp of observation.
     """ # noqa: E501
-    apy_bps: Optional[StrictInt] = Field(default=None, description="The trailing 30-day net APY, in basis points, after all applicable performance fees. For example, `500` equates to 5%. Only present once sufficient history has been observed.", alias="apyBps")
+    apy_bps: Optional[StrictInt] = Field(default=None, description="The trailing 30-day net APY, in basis points, after fees. It includes incentive rewards as well as base yield. For example, `590` equates to 5.9%. Only present once sufficient history has been observed.", alias="apyBps")
     apy_updated_at: Optional[datetime] = Field(default=None, description="The time the APY metrics were last updated, in RFC 3339 format. Only present when `apyBps` is present.", alias="apyUpdatedAt")
     __properties: ClassVar[List[str]] = ["apyBps", "apyUpdatedAt"]
 

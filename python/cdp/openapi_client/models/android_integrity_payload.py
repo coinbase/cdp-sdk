@@ -27,7 +27,7 @@ class AndroidIntegrityPayload(BaseModel):
     """
     Android Play Integrity Standard API payload for verifying a signed challenge.
     """ # noqa: E501
-    integrity_token: StrictStr = Field(description="Play Integrity token (JWT) obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. The token must have been requested with `requestHash = base64url(SHA256(challenge))`, where `challenge` is the opaque token issued by the [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge) endpoint.", alias="integrityToken")
+    integrity_token: StrictStr = Field(description="Play Integrity token obtained from `StandardIntegrityManager.requestToken()`, proving this request originates from a genuine, unmodified installation of the partner app. Request the token with `requestHash` set to the challenge string returned by [Create Onramp Mobile Challenge](#operation/createOnrampMobileChallenge). Pass that string through unchanged. Do not hash it.", alias="integrityToken")
     __properties: ClassVar[List[str]] = ["integrityToken"]
 
     model_config = ConfigDict(

@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-01
+
+### 🚀 Features
+
+- Added `getAccountPolicy`, `updateAccountPolicy` and `deleteAccountPolicy` to the accounts client (`GET`, `PUT` and `DELETE /v2/accounts/{accountId}/policy`), plus the `AccountPolicy` and `AppliedAccountPolicy` types. Also regenerated with the policy engine `groupType` parameter and the `transfer` policy rule.
+- Synced the OpenAPI spec and regenerated the clients from cdp-api 2d5950f33.
+
 ## [1.3.0] - 2026-10-22
 
 ### 🚀 Features

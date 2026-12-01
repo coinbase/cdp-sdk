@@ -132,6 +132,7 @@ class ErrorType(str, Enum):
     MANDATE_CANCELED = 'mandate_canceled'
     MANDATE_REVOKED = 'mandate_revoked'
     MANDATE_INVALID_STATUS = 'mandate_invalid_status'
+    POLICY_NOT_APPLICABLE = 'policy_not_applicable'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

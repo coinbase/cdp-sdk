@@ -43,7 +43,7 @@ public final class TravelRuleOriginatorVirtualAssetServiceProvider {
   }
 
   /**
-   * @return The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).
+   * @return Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.
    */
   @JsonProperty("identifier")
   public Optional<String> getIdentifier() {
@@ -119,7 +119,7 @@ public final class TravelRuleOriginatorVirtualAssetServiceProvider {
     }
 
     /**
-     * <p>The Legal Entity Identifier of the originating Virtual Asset Service Provider (VASP).</p>
+     * <p>Identifier of the originating Virtual Asset Service Provider (VASP), passed through as provided.</p>
      */
     @JsonSetter(
         value = "identifier",

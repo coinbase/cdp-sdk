@@ -107,5 +107,6 @@ export const ErrorType = {
     MandateCanceled: "mandate_canceled",
     MandateRevoked: "mandate_revoked",
     MandateInvalidStatus: "mandate_invalid_status",
+    PolicyNotApplicable: "policy_not_applicable",
 } as const;
 export type ErrorType = (typeof ErrorType)[keyof typeof ErrorType];

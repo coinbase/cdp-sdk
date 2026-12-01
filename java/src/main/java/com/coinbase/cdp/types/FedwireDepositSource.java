@@ -59,7 +59,7 @@ public final class FedwireDepositSource {
   }
 
   /**
-   * @return The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.
+   * @return The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.
    */
   @JsonProperty("omad")
   public String getOmad() {
@@ -67,7 +67,7 @@ public final class FedwireDepositSource {
   }
 
   /**
-   * @return The originator's bank account number. Masked on webhook payloads.
+   * @return The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
    */
   @JsonProperty("accountNumber")
   public String getAccountNumber() {
@@ -75,7 +75,7 @@ public final class FedwireDepositSource {
   }
 
   /**
-   * @return The name of the originator. Masked on webhook payloads.
+   * @return The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.
    */
   @JsonProperty("originatorName")
   public String getOriginatorName() {
@@ -83,7 +83,7 @@ public final class FedwireDepositSource {
   }
 
   /**
-   * @return The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.
+   * @return The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.
    */
   @JsonProperty("originatorToBeneficiary")
   public Optional<List<String>> getOriginatorToBeneficiary() {
@@ -130,21 +130,21 @@ public final class FedwireDepositSource {
 
   public interface OmadStage {
     /**
-     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.</p>
+     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.</p>
      */
     AccountNumberStage omad(@NotNull String omad);
   }
 
   public interface AccountNumberStage {
     /**
-     * <p>The originator's bank account number. Masked on webhook payloads.</p>
+     * <p>The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
      */
     OriginatorNameStage accountNumber(@NotNull String accountNumber);
   }
 
   public interface OriginatorNameStage {
     /**
-     * <p>The name of the originator. Masked on webhook payloads.</p>
+     * <p>The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
      */
     _FinalStage originatorName(@NotNull String originatorName);
   }
@@ -157,7 +157,7 @@ public final class FedwireDepositSource {
     _FinalStage additionalProperties(Map<String, Object> additionalProperties);
 
     /**
-     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.</p>
+     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.</p>
      */
     _FinalStage originatorToBeneficiary(Optional<List<String>> originatorToBeneficiary);
 
@@ -207,8 +207,8 @@ public final class FedwireDepositSource {
     }
 
     /**
-     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.</p>
-     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message.</p>
+     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.</p>
+     * <p>The Output Message Accountability Data (OMAD), a unique identifier assigned by the Fedwire network to the wire transfer message. Returned empty for entity Fedwire deposits.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -219,8 +219,8 @@ public final class FedwireDepositSource {
     }
 
     /**
-     * <p>The originator's bank account number. Masked on webhook payloads.</p>
-     * <p>The originator's bank account number. Masked on webhook payloads.</p>
+     * <p>The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
+     * <p>The originator's bank account number. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -231,8 +231,8 @@ public final class FedwireDepositSource {
     }
 
     /**
-     * <p>The name of the originator. Masked on webhook payloads.</p>
-     * <p>The name of the originator. Masked on webhook payloads.</p>
+     * <p>The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
+     * <p>The name of the originator. Masked on webhook payloads. Returned empty for entity Fedwire deposits.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -243,7 +243,7 @@ public final class FedwireDepositSource {
     }
 
     /**
-     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.</p>
+     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.</p>
      * @return Reference to {@code this} so that method calls can be chained together.
      */
     @java.lang.Override
@@ -253,7 +253,7 @@ public final class FedwireDepositSource {
     }
 
     /**
-     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads.</p>
+     * <p>The Originator to Beneficiary Information (OBI) lines from the Fedwire message. Up to 4 lines, each up to 35 characters. Free-form and may contain identifying information about the originator. Masked on webhook payloads. May be absent for entity Fedwire deposits.</p>
      */
     @java.lang.Override
     @JsonSetter(
