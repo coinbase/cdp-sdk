@@ -1,5 +1,11 @@
 # CDP SDK Changelog
 
+## 1.64.0
+
+### Minor Changes
+
+- 1f2740b: Upgraded `zod` to `^4.6.7` (fixing GHSA-mrhx-c7xc-m3w5 / CVE-2023-54404) and `abitype` to `1.3.0` for Zod v4 compatibility. Note: the exported policy schemas (`CreatePolicyBodySchema`, `UpdatePolicyBodySchema`, and `PausePolicyBodySchema`) now use Zod v4 types and error shapes (e.g. `ZodError.issues` rather than `.errors`); consumers composing those schemas or catching `ZodError` directly should use `zod@^4`.
+
 ## 1.63.0
 
 ### Minor Changes
