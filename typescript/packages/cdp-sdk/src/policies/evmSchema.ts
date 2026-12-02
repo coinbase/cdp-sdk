@@ -1,5 +1,11 @@
-import { Abi, Address } from "abitype/zod";
+import { Abi as AbitypeAbi, Address as AbitypeAddress } from "abitype/zod";
 import { z } from "zod";
+
+import type { Abi as AbiType, Address as AddressType } from "abitype";
+
+// abitype/zod still types these with Zod v3's ZodEffects; narrow to Zod v4 ZodType so emitted .d.ts files compile under Zod v4.
+const Address = AbitypeAddress as unknown as z.ZodType<AddressType>;
+const Abi = AbitypeAbi as unknown as z.ZodType<AbiType>;
 
 /**
  * Enum for EthValueOperator values
@@ -262,6 +268,7 @@ export const SignEvmTypedDataFieldCriterionSchema = z.object({
      * EIP-712 compliant map of model names to model definitions.
      */
     types: z.record(
+      z.string(),
       z.array(
         z.object({
           name: z.string(),
