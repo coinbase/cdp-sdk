@@ -1,7 +1,7 @@
 import base64
 import hashlib
 import json
-import random
+import secrets
 import time
 import uuid
 from datetime import datetime
@@ -196,6 +196,8 @@ def generate_jwt(options: JwtOptions) -> str:
             "nbf": now,
             "exp": now + expires_in,
         }
+        if options.audience:
+            claims["aud"] = options.audience
 
         # RFC 7519 allows only string or array values, so omit aud when unset
         if options.audience:
@@ -310,4 +312,4 @@ def _generate_nonce() -> str:
         A 16-character random string of digits
 
     """
-    return "".join(random.choices("0123456789", k=16))
+    return "".join(secrets.choice("0123456789") for _ in range(16))
