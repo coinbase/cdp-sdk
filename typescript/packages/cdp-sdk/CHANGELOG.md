@@ -1,5 +1,12 @@
 # CDP SDK Changelog
 
+## 1.64.1
+
+### Patch Changes
+
+- 500c117: Enforce `allowedPayees` on `extra.feeRecipient` for fee-bearing x402 requirements (`extra.maxFeeBps > 0`), rejecting missing, zero-address, or non-allowlisted fee recipients and malformed `maxFeeBps` values with `payee_not_allowed`.
+- 9653d94: Removed the static `@x402/evm` value import from `account-signers` and switched optional `@x402/*` peer loads in `signX402Payment` to a runtime specifier with bundler ignore hints so `@coinbase/cdp-sdk` consumers without `@x402/*` peers can bundle cleanly across Vite/Rolldown, webpack, Turbopack, esbuild, and Bun. Documented enforcing URL- and host-level x402 payment policy via `x402HTTPClient.onPaymentRequired`.
+
 ## 1.64.0
 
 ### Minor Changes

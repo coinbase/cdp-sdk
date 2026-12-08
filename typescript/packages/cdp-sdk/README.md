@@ -1868,6 +1868,29 @@ const client = new CdpX402Client({
 
 Spend controls can also be applied to any `@x402/core` client directly via `applySpendControls(client, controls)`. Provide a persistent `SpendStore` (via the `store` option) if you need the cumulative ledger to survive process restarts — the default store is in-memory.
 
+When `allowedPayees` is non-empty, fee-bearing requirements with a non-zero `extra.maxFeeBps` (such as `auth-capture` payments with fees) must also specify a non-zero `extra.feeRecipient` in that allowlist, or they are rejected with `payee_not_allowed` before signing. Requirements with `extra.maxFeeBps` absent or `0` are unaffected.
+
+`spendControls` validates payment requirements (amount, cumulative spend, network, asset, and payee) and does not inspect the HTTP request URL. To enforce URL- or host-level rules (such as an allowed-hosts list), wrap `CdpX402Client` in `x402HTTPClient` and register an `onPaymentRequired` hook before passing it to `wrapFetchWithPayment`:
+
+```typescript
+import { CdpX402Client } from "@coinbase/cdp-sdk/x402";
+import { wrapFetchWithPayment, x402HTTPClient } from "@x402/fetch";
+
+const ALLOWED_HOSTS = new Set(["api.example.com"]);
+
+const client = new CdpX402Client({ spendControls });
+const httpClient = new x402HTTPClient(client).onPaymentRequired(async ({ requestUrl }) => {
+  const { hostname } = new URL(requestUrl);
+  if (!ALLOWED_HOSTS.has(hostname)) {
+    throw new Error(`Refusing x402 payment for disallowed host: ${hostname}`);
+  }
+});
+
+const fetchWithPayment = wrapFetchWithPayment(fetch, httpClient);
+```
+
+Throwing from `onPaymentRequired` rejects before the CDP wallet is initialized or asked to sign and before `spendControls` run. `requestUrl` is the final URL after redirects (`response.url || request.url`), and the hook receives `{ paymentRequired, requestUrl }` (not the HTTP method). Import `x402HTTPClient` from `@x402/fetch` so it matches the class `wrapFetchWithPayment` checks with `instanceof`.
+
 ### Gate an HTTP endpoint
 
 `createX402Server` provisions a receiver wallet and returns a server descriptor you can hand to an `@x402` HTTP middleware (for example `@x402/express`).

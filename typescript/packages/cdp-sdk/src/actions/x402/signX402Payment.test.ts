@@ -1,3 +1,8 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import ts from "typescript";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PaymentPayload, PaymentRequired } from "@x402/core/types";
@@ -487,5 +492,137 @@ describe("signEvmSmartAccountX402Payment RPC URL gap detection", () => {
     });
 
     expect(result).toBe(mockPayload);
+  });
+});
+
+// ─── Optional peer bundler isolation ──────────────────────────────────────────
+
+describe("root entry optional @x402/* peer isolation", () => {
+  it("keeps no static @x402/* value imports or literal dynamic import('@x402/...') reachable from src/index.ts", () => {
+    const srcDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+    const rootEntry = path.join(srcDir, "index.ts");
+    const visited = new Set<string>();
+    const violations: string[] = [];
+
+    const resolveRelativeTs = (fromFile: string, specifier: string): string | null => {
+      if (!specifier.startsWith(".")) return null;
+      const base = path.resolve(path.dirname(fromFile), specifier);
+      const candidates = base.endsWith(".js")
+        ? [base.replace(/\.js$/, ".ts"), base.replace(/\.js$/, ".tsx")]
+        : [base, `${base}.ts`, `${base}.tsx`, path.join(base, "index.ts")];
+      return candidates.find(candidate => fs.existsSync(candidate)) ?? null;
+    };
+
+    const visitFile = (filePath: string): void => {
+      if (visited.has(filePath)) return;
+      visited.add(filePath);
+      const relPath = path.relative(srcDir, filePath);
+      const content = fs.readFileSync(filePath, "utf-8");
+      const sourceFile = ts.createSourceFile(filePath, content, ts.ScriptTarget.Latest, true);
+
+      const walk = (node: ts.Node): void => {
+        if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+          const specifier = node.moduleSpecifier.text;
+          const clause = node.importClause;
+          const isTypeOnly =
+            clause?.isTypeOnly ||
+            (clause !== undefined &&
+              clause.name === undefined &&
+              clause.namedBindings !== undefined &&
+              ts.isNamedImports(clause.namedBindings) &&
+              clause.namedBindings.elements.length > 0 &&
+              clause.namedBindings.elements.every(el => el.isTypeOnly));
+          if (!isTypeOnly) {
+            if (specifier.startsWith("@x402/")) {
+              violations.push(`${relPath}: static runtime import "${specifier}"`);
+            } else {
+              const target = resolveRelativeTs(filePath, specifier);
+              if (target) visitFile(target);
+            }
+          }
+        } else if (
+          ts.isExportDeclaration(node) &&
+          !node.isTypeOnly &&
+          node.moduleSpecifier &&
+          ts.isStringLiteral(node.moduleSpecifier)
+        ) {
+          const specifier = node.moduleSpecifier.text;
+          const isTypeOnlyNamed =
+            node.exportClause !== undefined &&
+            ts.isNamedExports(node.exportClause) &&
+            node.exportClause.elements.length > 0 &&
+            node.exportClause.elements.every(el => el.isTypeOnly);
+          if (!isTypeOnlyNamed) {
+            if (specifier.startsWith("@x402/")) {
+              violations.push(`${relPath}: static runtime re-export "${specifier}"`);
+            } else {
+              const target = resolveRelativeTs(filePath, specifier);
+              if (target) visitFile(target);
+            }
+          }
+        } else if (
+          ts.isCallExpression(node) &&
+          node.arguments.length === 1 &&
+          (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+            (ts.isIdentifier(node.expression) && node.expression.text === "require"))
+        ) {
+          const [arg] = node.arguments;
+          if (ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg)) {
+            const specifier = arg.text;
+            if (specifier.startsWith("@x402/")) {
+              const kind =
+                node.expression.kind === ts.SyntaxKind.ImportKeyword ? "import" : "require";
+              violations.push(`${relPath}: literal dynamic ${kind}("${specifier}")`);
+            } else {
+              const target = resolveRelativeTs(filePath, specifier);
+              if (target) visitFile(target);
+            }
+          }
+        }
+        ts.forEachChild(node, walk);
+      };
+
+      walk(sourceFile);
+    };
+
+    visitFile(rootEntry);
+    expect(visited.has(path.join(srcDir, "actions/x402/signX402Payment.ts"))).toBe(true);
+    expect(visited.has(path.join(srcDir, "x402/account-signers.ts"))).toBe(true);
+    expect(violations).toEqual([]);
+  });
+
+  it("wraps missing optional @x402/* peer import failures with an actionable install hint", async () => {
+    const missingPeerError = new Error("Cannot find package '@x402/svm'");
+    vi.resetModules();
+    vi.doMock("@x402/svm/exact/client", () => {
+      throw missingPeerError;
+    });
+    try {
+      const { signSolanaX402Payment: freshSignSolana } = await import("./signX402Payment.js");
+      const account = {
+        address: "SolanaAddress",
+        signTransaction: vi.fn(),
+      };
+      let caught: unknown;
+      try {
+        await freshSignSolana(account, {
+          paymentRequired: solanaPaymentRequired,
+          acceptedIndex: 0,
+        });
+      } catch (error) {
+        caught = error;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect((caught as Error).message).toMatch(
+        /Failed to load "@x402\/svm\/exact\/client".*@x402\/svm/,
+      );
+      expect((caught as Error).cause).toBeInstanceOf(Error);
+    } finally {
+      vi.doMock("@x402/svm/exact/client", () => ({
+        registerExactSvmScheme,
+        ExactSvmScheme,
+      }));
+      vi.resetModules();
+    }
   });
 });

@@ -3,6 +3,7 @@
  */
 
 import { PaymentRequirementsV1Schema, PaymentRequirementsV2Schema } from "@x402/core/schemas";
+import { zeroAddress } from "viem";
 
 import { normalizeAsset, normalizeNetwork, normalizePayee } from "./normalize.js";
 import { SpendTracker } from "./spend-tracker.js";
@@ -480,7 +481,32 @@ export function applySpendControls(
           );
           normalizedAllowedPayeesByNetwork.set(canonicalReqNetwork, normalizedAllowList);
         }
-        return normalizedAllowList.has(normalizedPayee);
+        if (!normalizedAllowList.has(normalizedPayee)) return false;
+
+        /*
+         * For auth-capture (or any fee-bearing) requirements, a non-zero maxFeeBps lets the
+         * operator route up to maxFeeBps of the payment to feeRecipient (or any address if zero).
+         */
+        const extra = (
+          req as unknown as { extra?: { maxFeeBps?: unknown; feeRecipient?: unknown } }
+        ).extra;
+        if (extra?.maxFeeBps === undefined || extra.maxFeeBps === 0) return true;
+
+        if (
+          typeof extra.maxFeeBps !== "number" ||
+          !Number.isSafeInteger(extra.maxFeeBps) ||
+          extra.maxFeeBps < 0 ||
+          typeof extra.feeRecipient !== "string"
+        ) {
+          return false;
+        }
+
+        const normalizedFeeRecipient = normalizePayee(req.network, extra.feeRecipient);
+        return (
+          normalizedFeeRecipient !== "" &&
+          normalizedFeeRecipient !== normalizePayee(req.network, zeroAddress) &&
+          normalizedAllowList.has(normalizedFeeRecipient)
+        );
       },
     },
   ];
