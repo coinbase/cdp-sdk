@@ -193,6 +193,7 @@ def generate_jwt(options: JwtOptions) -> str:
         claims = {
             "sub": options.api_key_id,
             "iss": "cdp",
+            "iat": now,
             "nbf": now,
             "exp": now + expires_in,
         }
