@@ -2,13 +2,12 @@
  * Account-level x402 payment signing.
  *
  * `@x402/*` packages are optional peer dependencies of the SDK — most
- * consumers of `@coinbase/cdp-sdk` never touch x402, so every module reached
- * from an account's `signX402Payment()` method (this file, and the
- * `../../x402/account-signers.js` adapters it uses) loads them lazily via
- * dynamic `import()` instead of a static top-level import. That keeps a bare
+ * consumers of `@coinbase/cdp-sdk` never touch x402, so optional peer modules
+ * are loaded lazily at runtime through a non-literal `import()` with bundler
+ * ignore hints instead of static or string-literal imports. That keeps a bare
  * `import { CdpClient } from "@coinbase/cdp-sdk"` from requiring `@x402/*` to
- * be installed at all; they're only resolved the first time a caller
- * actually signs an x402 payment.
+ * be installed at build or runtime; they're only resolved the first time a
+ * caller actually signs an x402 payment.
  */
 import { getDefaultEvmRpcUrls } from "../../x402/constants.js";
 
@@ -16,18 +15,32 @@ import type { CdpSmartAccount, CdpSolanaAccount } from "../../x402/account-signe
 import type { Network, PaymentPayload, PaymentRequired } from "@x402/core/types";
 import type { ClientEvmSigner } from "@x402/evm";
 
+type X402PeerModules = {
+  "@x402/core/client": typeof import("@x402/core/client");
+  "@x402/evm/exact/client": typeof import("@x402/evm/exact/client");
+  "@x402/evm/upto/client": typeof import("@x402/evm/upto/client");
+  "@x402/svm/exact/client": typeof import("@x402/svm/exact/client");
+};
+
 /**
- * Dynamically imports an optional `@x402/*` peer dependency (or an internal
- * module that itself imports one), wrapping module-not-found failures with
- * an actionable install hint instead of a raw resolution error.
+ * Dynamically imports an optional `@x402/*` peer dependency at runtime,
+ * wrapping module-not-found failures with an actionable install hint instead
+ * of a raw resolution error.
  *
- * @param specifier - The module specifier to import.
- * @param loader - Thunk performing the dynamic `import()`, so callers keep accurate typing.
+ * Passing `specifier` as a runtime parameter with bundler ignore comments
+ * prevents static module analyzers (webpack, Turbopack, Vite/Rolldown, esbuild,
+ * Bun) from failing consumer builds when optional `@x402/*` peers are absent.
+ *
+ * @param specifier - The optional `@x402/*` module specifier to import.
  * @returns The imported module's exports.
  */
-async function importX402Dependency<T>(specifier: string, loader: () => Promise<T>): Promise<T> {
+async function importX402Dependency<K extends keyof X402PeerModules>(
+  specifier: K,
+): Promise<X402PeerModules[K]> {
   try {
-    return await loader();
+    return (await import(
+      /* webpackIgnore: true */ /* turbopackIgnore: true */ /* @vite-ignore */ specifier
+    )) as X402PeerModules[K];
   } catch (error) {
     throw new Error(
       `Failed to load "${specifier}", which is required to sign x402 payments. ` +
@@ -275,9 +288,9 @@ export async function signEvmX402Payment(
   assertEvmRpcConfigured(selected.network, rpcUrlsByChainId);
 
   const [{ x402Client }, { registerExactEvmScheme }, { UptoEvmScheme }] = await Promise.all([
-    importX402Dependency("@x402/core/client", () => import("@x402/core/client")),
-    importX402Dependency("@x402/evm/exact/client", () => import("@x402/evm/exact/client")),
-    importX402Dependency("@x402/evm/upto/client", () => import("@x402/evm/upto/client")),
+    importX402Dependency("@x402/core/client"),
+    importX402Dependency("@x402/evm/exact/client"),
+    importX402Dependency("@x402/evm/upto/client"),
   ]);
 
   const client = new x402Client();
@@ -322,12 +335,9 @@ export async function signEvmSmartAccountX402Payment(
   }
 
   const [{ x402Client }, { registerExactEvmScheme }, { fromCdpSmartWallet }] = await Promise.all([
-    importX402Dependency("@x402/core/client", () => import("@x402/core/client")),
-    importX402Dependency("@x402/evm/exact/client", () => import("@x402/evm/exact/client")),
-    importX402Dependency(
-      "../../x402/account-signers.js",
-      () => import("../../x402/account-signers.js"),
-    ),
+    importX402Dependency("@x402/core/client"),
+    importX402Dependency("@x402/evm/exact/client"),
+    import("../../x402/account-signers.js"),
   ]);
 
   const signer = fromCdpSmartWallet(account);
@@ -359,12 +369,9 @@ export async function signSolanaX402Payment(
     { ExactSvmScheme, registerExactSvmScheme },
     { cdpSolanaAccountToSvmSigner },
   ] = await Promise.all([
-    importX402Dependency("@x402/core/client", () => import("@x402/core/client")),
-    importX402Dependency("@x402/svm/exact/client", () => import("@x402/svm/exact/client")),
-    importX402Dependency(
-      "../../x402/account-signers.js",
-      () => import("../../x402/account-signers.js"),
-    ),
+    importX402Dependency("@x402/core/client"),
+    importX402Dependency("@x402/svm/exact/client"),
+    import("../../x402/account-signers.js"),
   ]);
 
   const signer = cdpSolanaAccountToSvmSigner(account);

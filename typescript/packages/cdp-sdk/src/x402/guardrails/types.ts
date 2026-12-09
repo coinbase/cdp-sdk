@@ -141,6 +141,10 @@ export interface SpendStore {
 /**
  * Configuration for spend controls. All fields are optional.
  *
+ * Validates payment requirements (amount, cumulative spend, network, asset, and
+ * payee). For URL- or host-level policy (such as an allowed-hosts list), wrap
+ * `CdpX402Client` in `x402HTTPClient` and register an `onPaymentRequired` hook.
+ *
  * @example
  * ```ts
  * const USDC_BASE = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
@@ -169,6 +173,11 @@ export type SpendControls = {
   maxCumulativeSpendWindow?: Duration;
   allowedNetworks?: Network[];
   allowedAssets?: Asset[];
+  /**
+   * Allowed payment recipients. When set, fee-bearing requirements with a non-zero
+   * `extra.maxFeeBps` also require a non-zero `extra.feeRecipient` in this allowlist.
+   * Omitted or empty means unrestricted.
+   */
   allowedPayees?: Address[];
   onApproachingLimit?: (spent: Amount, limit: Amount) => void;
   approachingLimitThresholds?: number[];

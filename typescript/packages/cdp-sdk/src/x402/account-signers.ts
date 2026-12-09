@@ -3,7 +3,6 @@
  */
 
 import { address as toSolanaAddress, getTransactionEncoder } from "@solana/kit";
-import { toClientEvmSigner } from "@x402/evm";
 
 import { CHAIN_ID_TO_CDP_NETWORK } from "./constants.js";
 
@@ -18,7 +17,9 @@ import type { Address, Hex } from "viem";
  * Derived from the SDK's {@link EvmAccount} type so the adapter stays in sync
  * with the real account surface.
  */
-export type CdpEvmAccount = Pick<EvmAccount, "address" | "signTypedData">;
+export type CdpEvmAccount = Pick<EvmAccount, "address" | "signTypedData"> & {
+  signTransaction?: EvmAccount["signTransaction"] | NonNullable<ClientEvmSigner["signTransaction"]>;
+} & Partial<Pick<ClientEvmSigner, "readContract" | "getTransactionCount" | "estimateFeesPerGas">>;
 
 /**
  * Converts a CDP EVM server account (EOA) into an x402-compatible signer.
@@ -27,7 +28,33 @@ export type CdpEvmAccount = Pick<EvmAccount, "address" | "signTypedData">;
  * @returns A `ClientEvmSigner` compatible with `@x402/evm`'s `registerExactEvmScheme`
  */
 export function fromCdpEvmAccount(account: CdpEvmAccount): ClientEvmSigner {
-  return toClientEvmSigner(account);
+  /*
+   * Inline the `@x402/evm` `toClientEvmSigner` shape so this module has no
+   * static value import from the optional peer. Bundlers follow the dynamic
+   * import of this file from `signX402Payment` and fail when `@x402/evm` is
+   * not installed.
+   */
+  const signer: ClientEvmSigner = {
+    address: account.address,
+    signTypedData: msg => account.signTypedData(msg),
+  };
+  if (typeof account.readContract === "function") {
+    const readContract = account.readContract.bind(account);
+    signer.readContract = args => readContract(args);
+  }
+  if (typeof account.signTransaction === "function") {
+    const signTransaction = account.signTransaction.bind(account);
+    signer.signTransaction = args => signTransaction({ ...args, type: "eip1559" as const });
+  }
+  if (typeof account.getTransactionCount === "function") {
+    const getTransactionCount = account.getTransactionCount.bind(account);
+    signer.getTransactionCount = args => getTransactionCount(args);
+  }
+  if (typeof account.estimateFeesPerGas === "function") {
+    const estimateFeesPerGas = account.estimateFeesPerGas.bind(account);
+    signer.estimateFeesPerGas = () => estimateFeesPerGas();
+  }
+  return signer;
 }
 
 // ─── Smart Contract Wallet Adapter ────────────────────────────────────────────
@@ -77,7 +104,7 @@ export function resolveNetworkFromChainId(chainId: number | undefined): string {
  * @returns A `ClientEvmSigner` compatible with `@x402/evm`'s `registerExactEvmScheme`
  */
 export function fromCdpSmartWallet(account: CdpSmartAccount): ClientEvmSigner {
-  const signerShape = {
+  return {
     address: account.address,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async signTypedData({ domain, types, primaryType, message }: any): Promise<Hex> {
@@ -86,7 +113,6 @@ export function fromCdpSmartWallet(account: CdpSmartAccount): ClientEvmSigner {
       return account.signTypedData({ domain, types, primaryType, message, network });
     },
   };
-  return toClientEvmSigner(signerShape);
 }
 
 // ─── Solana Account Adapter ───────────────────────────────────────────────────

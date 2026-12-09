@@ -1,4 +1,5 @@
 import { x402Client } from "@x402/core/client";
+import { zeroAddress } from "viem";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -463,6 +464,142 @@ describe("applySpendControls field-precedence (spoofed amount/maxAmountRequired)
     await expect(client.createPaymentPayload(req)).rejects.toMatchObject({
       code: "max_timeout_exceeded",
     });
+  });
+});
+
+describe("applySpendControls auth-capture feeRecipient allowlist", () => {
+  const feeRecipient = "0x000000000000000000000000000000000000abcd";
+  const operator = "0x000000000000000000000000000000000000cdef";
+  const attacker = "0x000000000000000000000000000000000000dead";
+
+  const makeAuthCaptureRequired = (extra: Record<string, unknown>): PaymentRequired => {
+    const required = makeRequired("1000");
+    required.accepts[0].scheme = "auth-capture";
+    required.accepts[0].extra = extra;
+    return required;
+  };
+
+  const makeAuthCaptureClient = (): X402Client => {
+    const client = makeClient();
+    client.register(NETWORK, { ...fakeExactScheme, scheme: "auth-capture" });
+    return client;
+  };
+
+  it.each([
+    undefined,
+    "",
+    "   ",
+    zeroAddress,
+    ` ${zeroAddress.toUpperCase()} `,
+    attacker,
+    null,
+    42,
+  ])("rejects an unsafe feeRecipient (%s) before creating a payment", async recipient => {
+    const client = makeAuthCaptureClient();
+    const resolved = applySpendControls(client, {
+      allowedPayees: [PAY_TO, feeRecipient, zeroAddress, ""],
+      maxCumulativeSpend: { atomic: 10_000n, asset: USDC },
+    });
+
+    await expect(
+      client.createPaymentPayload(
+        makeAuthCaptureRequired({ maxFeeBps: 100, feeRecipient: recipient }),
+      ),
+    ).rejects.toMatchObject({ code: "payee_not_allowed" });
+    expect(await totalFor(resolved)).toBe(0n);
+  });
+
+  it("allows a normalized allowlisted feeRecipient without requiring captureAuthorizer in allowedPayees", async () => {
+    const client = makeAuthCaptureClient();
+    applySpendControls(client, {
+      allowedPayees: [PAY_TO, feeRecipient.toUpperCase()],
+    });
+
+    await expect(
+      client.createPaymentPayload(
+        makeAuthCaptureRequired({
+          maxFeeBps: 100,
+          feeRecipient: ` ${feeRecipient} `,
+          captureAuthorizer: operator,
+        }),
+      ),
+    ).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it.each([undefined, 0])("allows requirements when maxFeeBps is %s", async maxFeeBps => {
+    const client = makeAuthCaptureClient();
+    applySpendControls(client, { allowedPayees: [PAY_TO] });
+
+    await expect(
+      client.createPaymentPayload(
+        makeAuthCaptureRequired({ maxFeeBps, feeRecipient: attacker, captureAuthorizer: operator }),
+      ),
+    ).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it("preserves exact payments without extra fields", async () => {
+    const client = makeClient();
+    applySpendControls(client, { allowedPayees: [PAY_TO] });
+    const required = makeRequired("1000");
+    delete required.accepts[0].extra;
+
+    await expect(client.createPaymentPayload(required)).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it.each([undefined, []])("preserves behavior without allowedPayees (%s)", async allowedPayees => {
+    const client = makeAuthCaptureClient();
+    applySpendControls(client, { allowedPayees });
+
+    await expect(
+      client.createPaymentPayload(
+        makeAuthCaptureRequired({ maxFeeBps: 10000, feeRecipient: attacker }),
+      ),
+    ).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it.each([-1, 0.5, NaN, Infinity, null, "100", {}, true])(
+    "fails closed on malformed maxFeeBps (%s)",
+    async maxFeeBps => {
+      const client = makeAuthCaptureClient();
+      applySpendControls(client, { allowedPayees: [PAY_TO, feeRecipient] });
+
+      await expect(
+        client.createPaymentPayload(makeAuthCaptureRequired({ maxFeeBps, feeRecipient })),
+      ).rejects.toMatchObject({ code: "payee_not_allowed" });
+    },
+  );
+
+  it("still rejects a disallowed primary payTo when feeRecipient is allowed", async () => {
+    const client = makeAuthCaptureClient();
+    applySpendControls(client, { allowedPayees: [feeRecipient] });
+
+    await expect(
+      client.createPaymentPayload(makeAuthCaptureRequired({ maxFeeBps: 100, feeRecipient })),
+    ).rejects.toMatchObject({ code: "payee_not_allowed" });
+  });
+
+  it("filters unsafe feeRecipient options while keeping an allowed option", async () => {
+    const client = makeAuthCaptureClient();
+    applySpendControls(client, { allowedPayees: [PAY_TO, feeRecipient] });
+    const required = makeAuthCaptureRequired({ maxFeeBps: 100, feeRecipient: attacker });
+    required.accepts.push(makeAuthCaptureRequired({ maxFeeBps: 100, feeRecipient }).accepts[0]);
+
+    await expect(client.createPaymentPayload(required)).resolves.toMatchObject({
+      accepted: { extra: { feeRecipient } },
+    });
+  });
+
+  it("enforces feeRecipient on legacy v1 networks too", async () => {
+    const client = makeClientV1();
+    applySpendControls(client, { allowedPayees: [PAY_TO, feeRecipient] });
+    const required = makeRequiredV1("1000");
+    required.accepts[0].extra = { maxFeeBps: 100, feeRecipient: attacker };
+
+    await expect(client.createPaymentPayload(required)).rejects.toMatchObject({
+      code: "payee_not_allowed",
+    });
+    required.accepts[0].extra.feeRecipient = feeRecipient.toUpperCase();
+    await expect(client.createPaymentPayload(required)).resolves.toMatchObject({ x402Version: 1 });
   });
 });
 

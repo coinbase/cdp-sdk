@@ -1,7 +1,12 @@
 import { getTransactionEncoder } from "@solana/kit";
 import { describe, expect, it, vi } from "vitest";
 
-import { cdpSolanaAccountToSvmSigner, resolveNetworkFromChainId } from "./account-signers.js";
+import {
+  cdpSolanaAccountToSvmSigner,
+  fromCdpEvmAccount,
+  fromCdpSmartWallet,
+  resolveNetworkFromChainId,
+} from "./account-signers.js";
 
 import type { CdpSolanaAccount } from "./account-signers.js";
 
@@ -125,5 +130,128 @@ describe("cdpSolanaAccountToSvmSigner", () => {
         },
       ]),
     ).rejects.toThrow("is out of bounds for 1 signatures");
+  });
+});
+
+describe("fromCdpEvmAccount", () => {
+  it("returns a ClientEvmSigner shape without importing @x402/evm at runtime", async () => {
+    const signTypedData = vi.fn(async () => "0xsig" as const);
+    const signer = fromCdpEvmAccount({
+      address: "0x1111111111111111111111111111111111111111",
+      signTypedData,
+    });
+
+    expect(signer.address).toBe("0x1111111111111111111111111111111111111111");
+    expect(signer.readContract).toBeUndefined();
+    expect(signer.signTransaction).toBeUndefined();
+    expect(signer.getTransactionCount).toBeUndefined();
+    expect(signer.estimateFeesPerGas).toBeUndefined();
+
+    const payload = {
+      domain: {},
+      types: {},
+      primaryType: "Mail",
+      message: {},
+    };
+    await expect(signer.signTypedData(payload)).resolves.toBe("0xsig");
+    expect(signTypedData).toHaveBeenCalledWith(payload);
+  });
+
+  it("forwards optional signer capabilities with preserved this binding when present", async () => {
+    const account = {
+      address: "0x1111111111111111111111111111111111111111" as const,
+      tag: "bound",
+      signTypedData: vi.fn(async () => "0xtyped" as const),
+      async readContract(args: {
+        address: `0x${string}`;
+        abi: readonly unknown[];
+        functionName: string;
+      }) {
+        return `${this.tag}:${args.functionName}`;
+      },
+      async signTransaction(args: {
+        to?: `0x${string}` | null;
+        data?: `0x${string}`;
+        nonce?: number;
+        gas?: bigint;
+        maxFeePerGas?: bigint;
+        maxPriorityFeePerGas?: bigint;
+        chainId?: number;
+        type?: string;
+      }) {
+        return `0x${this.tag}:${args.type}:${args.nonce}` as `0x${string}`;
+      },
+      async getTransactionCount() {
+        return this.tag === "bound" ? 7 : 0;
+      },
+      async estimateFeesPerGas() {
+        return {
+          maxFeePerGas: this.tag === "bound" ? 2n : 0n,
+          maxPriorityFeePerGas: 1n,
+        };
+      },
+    };
+
+    const signer = fromCdpEvmAccount(account);
+    await expect(
+      signer.readContract!({
+        address: "0x1111111111111111111111111111111111111111",
+        abi: [],
+        functionName: "balanceOf",
+      }),
+    ).resolves.toBe("bound:balanceOf");
+    await expect(
+      signer.signTransaction!({
+        to: "0x2222222222222222222222222222222222222222",
+        data: "0x",
+        nonce: 3,
+        gas: 21_000n,
+        maxFeePerGas: 2n,
+        maxPriorityFeePerGas: 1n,
+        chainId: 8453,
+      }),
+    ).resolves.toBe("0xbound:eip1559:3");
+    await expect(signer.getTransactionCount!({ address: account.address })).resolves.toBe(7);
+    await expect(signer.estimateFeesPerGas!()).resolves.toEqual({
+      maxFeePerGas: 2n,
+      maxPriorityFeePerGas: 1n,
+    });
+  });
+});
+
+describe("fromCdpSmartWallet", () => {
+  it("derives network from domain.chainId when signing", async () => {
+    const signTypedData = vi.fn(async () => "0xsig" as const);
+    const signer = fromCdpSmartWallet({
+      address: "0x2222222222222222222222222222222222222222",
+      signTypedData,
+    });
+
+    expect(signer.address).toBe("0x2222222222222222222222222222222222222222");
+    await expect(
+      signer.signTypedData({
+        domain: { chainId: 8453 },
+        types: {},
+        primaryType: "Mail",
+        message: {},
+      }),
+    ).resolves.toBe("0xsig");
+    expect(signTypedData).toHaveBeenCalledWith(expect.objectContaining({ network: "base" }));
+  });
+
+  it("throws when domain.chainId is missing", async () => {
+    const signer = fromCdpSmartWallet({
+      address: "0x2222222222222222222222222222222222222222",
+      signTypedData: vi.fn(),
+    });
+
+    await expect(
+      signer.signTypedData({
+        domain: {},
+        types: {},
+        primaryType: "Mail",
+        message: {},
+      }),
+    ).rejects.toThrow("domain.chainId is missing");
   });
 });
