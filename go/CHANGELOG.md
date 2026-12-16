@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Documentation
+
+- A matching reject rule now takes precedence over a matching accept rule for the same operation, regardless of rule order.
+
 ### Features
 
 - Synced the OpenAPI spec and regenerated the clients from cdp-api 2d5950f33.

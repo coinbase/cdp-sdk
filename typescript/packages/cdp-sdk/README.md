@@ -1053,6 +1053,8 @@ const entityPolicies = await cdp.policies.listPolicies({ groupType: "entity" });
 
 Entity policies only support `transfer` rules. Transfer rules require `groupType: "entity"`.
 
+In `transfer` rules, `evmAddress` and `solAddress` criteria only accept `operator: "in"`. Transaction rules still support `"not in"` for these criteria.
+
 ```typescript
 const policy = await cdp.policies.createPolicy({
   groupType: "entity",
@@ -1868,7 +1870,7 @@ const client = new CdpX402Client({
 
 Spend controls can also be applied to any `@x402/core` client directly via `applySpendControls(client, controls)`. Provide a persistent `SpendStore` (via the `store` option) if you need the cumulative ledger to survive process restarts — the default store is in-memory.
 
-When `allowedPayees` is non-empty, fee-bearing requirements with a non-zero `extra.maxFeeBps` (such as `auth-capture` payments with fees) must also specify a non-zero `extra.feeRecipient` in that allowlist, or they are rejected with `payee_not_allowed` before signing. Requirements with `extra.maxFeeBps` absent or `0` are unaffected.
+When `allowedPayees` is non-empty, fee-bearing requirements with a non-zero `extra.maxFeeBps` (such as `auth-capture` payments with fees) must also specify a non-zero `extra.feeRecipient` in that allowlist, or they are rejected with `payee_not_allowed` before signing. Requirements with `extra.maxFeeBps` absent or `0` are unaffected. Likewise, Solana split payments (`extra.splits`) require every split `payTo` address to be in `allowedPayees`.
 
 `spendControls` validates payment requirements (amount, cumulative spend, network, asset, and payee) and does not inspect the HTTP request URL. To enforce URL- or host-level rules (such as an allowed-hosts list), wrap `CdpX402Client` in `x402HTTPClient` and register an `onPaymentRequired` hook before passing it to `wrapFetchWithPayment`:
 

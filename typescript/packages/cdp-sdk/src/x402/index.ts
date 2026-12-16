@@ -86,7 +86,12 @@ export {
   CDP_SUPPORTED_EXTENSIONS,
   buildBazaarDeclaration,
 } from "./server-extensions.js";
-export type { CdpSchemeRegistration } from "./server-extensions.js";
+export { getCdpBatchSettlementSchemes } from "./server-extensions.js";
+export type {
+  CdpSchemeRegistration,
+  CdpBatchSettlementSchemesConfig,
+  CdpBatchSettlementSchemes,
+} from "./server-extensions.js";
 
 // Main client
 export { CdpX402Client } from "./client.js";
@@ -96,6 +101,9 @@ export type {
   WalletConfig,
   NetworkConfig,
   SchemesConfig,
+  BatchSettlementEvmClientOptions,
+  BatchSettlementOptions,
+  BatchSvmClientOptions,
 } from "./client.js";
 
 // Facilitator
@@ -136,7 +144,13 @@ export {
   fromCdpSmartWallet,
   cdpSolanaAccountToSvmSigner,
 } from "./account-signers.js";
-export type { CdpEvmAccount, CdpSmartAccount, CdpSolanaAccount } from "./account-signers.js";
+export type {
+  CdpEvmAccount,
+  CdpSmartAccount,
+  CdpSolanaAccount,
+  CdpSolanaBatchAccount,
+  CdpSvmSigner,
+} from "./account-signers.js";
 
 // Constants
 export { getDefaultEvmRpcUrls } from "./constants.js";

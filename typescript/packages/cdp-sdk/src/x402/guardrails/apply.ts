@@ -50,6 +50,7 @@ const RECORDED_ENTRY = Symbol("@coinbase/cdp-sdk/x402/spend-controls/recorded-en
  * Symbol-keyed property on a client that carries its settlement-aware confirm/rollback registry.
  */
 export const SPEND_CONTROLS_REGISTRY = Symbol.for("@coinbase/cdp-sdk/x402/spend-controls/registry");
+const SPEND_CONTROLS_RESOLVED = Symbol("@coinbase/cdp-sdk/x402/spend-controls/resolved");
 
 type PendingPayment = {
   entry: SpendLedgerEntry;
@@ -165,7 +166,7 @@ const dedupeThresholds = (thresholds: number[] | undefined): number[] => {
   );
 };
 
-const assetMatches = (capAsset: string | undefined, requirementAsset: string): boolean => {
+export const assetMatches = (capAsset: string | undefined, requirementAsset: string): boolean => {
   if (!capAsset) return true;
   return normalizeAsset(capAsset) === normalizeAsset(requirementAsset);
 };
@@ -483,13 +484,35 @@ export function applySpendControls(
         }
         if (!normalizedAllowList.has(normalizedPayee)) return false;
 
+        const extra = (
+          req as unknown as {
+            extra?: { maxFeeBps?: unknown; feeRecipient?: unknown; splits?: unknown };
+          }
+        ).extra;
+
+        /*
+         * Solana exact split payments distribute `amount` between `payTo` and each
+         * recipient in `extra.splits`. Every split payee must also be allowlisted.
+         */
+        if (extra?.splits !== undefined && extra.splits !== null) {
+          if (!Array.isArray(extra.splits)) return false;
+          for (const split of extra.splits) {
+            if (typeof split !== "object" || split === null || Array.isArray(split)) {
+              return false;
+            }
+            const splitPayTo = (split as { payTo?: unknown }).payTo;
+            if (typeof splitPayTo !== "string") return false;
+            const normalizedSplitPayee = normalizePayee(req.network, splitPayTo);
+            if (normalizedSplitPayee === "" || !normalizedAllowList.has(normalizedSplitPayee)) {
+              return false;
+            }
+          }
+        }
+
         /*
          * For auth-capture (or any fee-bearing) requirements, a non-zero maxFeeBps lets the
          * operator route up to maxFeeBps of the payment to feeRecipient (or any address if zero).
          */
-        const extra = (
-          req as unknown as { extra?: { maxFeeBps?: unknown; feeRecipient?: unknown } }
-        ).extra;
         if (extra?.maxFeeBps === undefined || extra.maxFeeBps === 0) return true;
 
         if (
@@ -755,7 +778,7 @@ export function applySpendControls(
 
   taggedClient[APPLIED_MARKER] = true;
 
-  return Object.freeze({
+  const resolved: ResolvedSpendControls = Object.freeze({
     maxAmountPerPayment,
     maxCumulativeSpend,
     maxCumulativeSpendWindowMs,
@@ -770,6 +793,9 @@ export function applySpendControls(
     onApproachingLimit: controls.onApproachingLimit,
     tracker,
   });
+  taggedClient[SPEND_CONTROLS_RESOLVED] = resolved;
+
+  return resolved;
 }
 
 /**
@@ -782,4 +808,18 @@ export function applySpendControls(
 export function getSpendControlsRegistry(client: x402Client): SpendControlsRegistry | undefined {
   const tagged = client as unknown as Record<symbol, SpendControlsRegistry | undefined>;
   return tagged[SPEND_CONTROLS_REGISTRY];
+}
+
+/**
+ * Look up the active {@link ResolvedSpendControls} attached to an `x402Client`
+ * by {@link applySpendControls}. Internal: lets scheme wrappers (such as
+ * `withBatchDepositCap`) read controls regardless of whether they were passed to
+ * `CdpX402Client` or attached later via `applySpendControls()`.
+ *
+ * @param client - The x402Client to look up spend controls for.
+ * @returns The resolved controls, or undefined if spend controls were not applied.
+ */
+export function getResolvedSpendControls(client: x402Client): ResolvedSpendControls | undefined {
+  const tagged = client as unknown as Record<symbol, ResolvedSpendControls | undefined>;
+  return tagged[SPEND_CONTROLS_RESOLVED];
 }

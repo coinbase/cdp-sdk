@@ -18,8 +18,15 @@ const {
   mockListSmartAccounts,
   mockGetSmartAccount,
   mockSolanaGetOrCreateAccount,
+  mockEvmBatchRefund,
+  mockSvmBatchRefund,
+  mockSvmBatchCreatePayload,
   MockCdpClient,
+  mockFromCdpEvmAccount,
 } = vi.hoisted(() => {
+  const mockSvmBatchCreatePayload = vi.fn();
+  const mockEvmBatchRefund = vi.fn();
+  const mockSvmBatchRefund = vi.fn();
   const mockCreatePaymentPayload = vi.fn();
   const mockRegister = vi.fn();
   const mockRegisterV1 = vi.fn();
@@ -33,6 +40,10 @@ const {
   const mockListSmartAccounts = vi.fn();
   const mockGetSmartAccount = vi.fn();
   const mockSolanaGetOrCreateAccount = vi.fn();
+  const mockFromCdpEvmAccount = vi.fn().mockImplementation(() => ({
+    address: "0xEvm",
+    signTypedData: vi.fn(),
+  }));
 
   const mockCdpClientInstance = {
     evm: {
@@ -63,6 +74,10 @@ const {
     mockListSmartAccounts,
     mockGetSmartAccount,
     mockSolanaGetOrCreateAccount,
+    mockFromCdpEvmAccount,
+    mockEvmBatchRefund,
+    mockSvmBatchRefund,
+    mockSvmBatchCreatePayload,
     MockCdpClient,
   };
 });
@@ -109,6 +124,10 @@ vi.mock("@x402/core/client", () => {
     onPaymentCreationFailure(...args: unknown[]) {
       return mockOnPaymentCreationFailure(...args);
     }
+
+    onPaymentResponse() {
+      return this;
+    }
   }
   return {
     x402Client: MockX402Client,
@@ -129,7 +148,14 @@ vi.mock("@x402/evm/upto/client", () => ({
   UptoEvmScheme: vi.fn().mockImplementation(() => ({})),
 }));
 vi.mock("@x402/evm/batch-settlement/client", () => ({
-  BatchSettlementEvmScheme: vi.fn().mockImplementation(() => ({})),
+  BatchSettlementEvmScheme: vi.fn().mockImplementation(() => ({ refund: mockEvmBatchRefund })),
+}));
+vi.mock("@x402/svm/batch-settlement/client", () => ({
+  BatchSvmScheme: vi.fn().mockImplementation(() => ({
+    createPaymentPayload: mockSvmBatchCreatePayload,
+    refund: mockSvmBatchRefund,
+    marker: "svm-batch",
+  })),
 }));
 vi.mock("@x402/evm/auth-capture/client", () => ({
   AuthCaptureEvmScheme: vi.fn().mockImplementation(() => ({})),
@@ -147,7 +173,7 @@ vi.mock("@x402/svm/upto/client", () => ({
 vi.mock("../client/cdp.js", () => ({ CdpClient: MockCdpClient }));
 
 vi.mock("./account-signers.js", () => ({
-  fromCdpEvmAccount: vi.fn().mockReturnValue({ address: "0xEvm", signTypedData: vi.fn() }),
+  fromCdpEvmAccount: mockFromCdpEvmAccount,
   fromCdpSmartWallet: vi.fn().mockReturnValue({ address: "0xScw", signTypedData: vi.fn() }),
   cdpSolanaAccountToSvmSigner: vi.fn().mockReturnValue({ address: "SolMock" }),
 }));
@@ -169,6 +195,7 @@ vi.mock("../accounts/evm/getBaseNodeRpcUrl.js", () => ({
 // ─── Imports after mocks ──────────────────────────────────────────────────────
 
 import { CdpX402Client } from "./client.js";
+import { decodePaymentRequiredHeader, encodePaymentRequiredHeader } from "@x402/core/http";
 import { AuthCaptureEvmScheme } from "@x402/evm/auth-capture/client";
 import { BatchSettlementEvmScheme } from "@x402/evm/batch-settlement/client";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
@@ -177,6 +204,7 @@ import { UptoEvmScheme } from "@x402/evm/upto/client";
 import { BuilderCodeClientExtension } from "@x402/extensions/builder-code";
 import { ExactSvmScheme } from "@x402/svm/exact/client";
 import { ExactSvmSchemeV1 } from "@x402/svm/exact/v1/client";
+import { BatchSvmScheme } from "@x402/svm/batch-settlement/client";
 import { UptoSvmScheme } from "@x402/svm/upto/client";
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -405,6 +433,8 @@ describe("CdpX402Client", () => {
 
       expect(ExactSvmScheme).not.toHaveBeenCalled();
       expect(ExactSvmSchemeV1).not.toHaveBeenCalled();
+      expect(UptoSvmScheme).not.toHaveBeenCalled();
+      expect(BatchSvmScheme).not.toHaveBeenCalled();
     });
 
     it("registers an exact Solana scheme when added via networkSchemes with an rpcUrl", async () => {
@@ -434,7 +464,9 @@ describe("CdpX402Client", () => {
       });
       await client.createPaymentPayload(mockPaymentRequired);
 
-      expect(ExactSvmScheme).toHaveBeenCalledWith(expect.anything(), { rpcUrl: undefined });
+      expect(ExactSvmScheme).toHaveBeenCalledWith(expect.anything(), {
+        rpcUrl: undefined,
+      });
       expect(mockRegister).toHaveBeenCalledWith(
         "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
         expect.anything(),
@@ -913,6 +945,330 @@ describe("CdpX402Client", () => {
 
       expect(BatchSettlementEvmScheme).toHaveBeenCalledWith(expect.anything(), {
         rpcUrl: "https://my-rpc.example.com",
+      });
+    });
+  });
+
+  describe("batch-settlement", () => {
+    const SOLANA_MAINNET = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+    const solanaBatch = { network: "solana", scheme: { exact: false, batchSettlement: true } };
+
+    it("registers batch settlement on Base by default with an RPC-backed signer", async () => {
+      const client = new CdpX402Client();
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(BatchSettlementEvmScheme).toHaveBeenCalledTimes(1);
+      expect(mockRegister).toHaveBeenCalledWith("eip155:8453", expect.anything());
+      const batchSigner = vi.mocked(BatchSettlementEvmScheme).mock.calls[0]?.[0];
+      expect(batchSigner?.readContract).toEqual(expect.any(Function));
+    });
+
+    it("preserves an EVM signer's existing readContract", async () => {
+      const readContract = vi.fn();
+      const signer = { address: MOCK_EVM_ADDRESS, signTypedData: vi.fn(), readContract };
+      mockFromCdpEvmAccount.mockReturnValueOnce(signer);
+
+      const client = new CdpX402Client();
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(vi.mocked(BatchSettlementEvmScheme).mock.calls[0]?.[0]).toBe(signer);
+    });
+
+    it("warns when an EVM batch network has no RPC URL or signer readContract", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const client = new CdpX402Client({
+        networkSchemes: [{ network: "polygon", scheme: { batchSettlement: true } }],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          'CdpX402Client: batch-settlement on network "polygon" has no RPC URL or signer readContract.',
+        ),
+      );
+      warn.mockRestore();
+    });
+
+    it("registers BatchSvmScheme on Solana with the CDP signer and RPC, without warning", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const client = new CdpX402Client({
+        spendControls: { maxAmountPerPayment: { atomic: 10_000n } },
+        networkSchemes: [{ ...solanaBatch, rpcUrl: "https://solana-rpc.example.com" }],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(BatchSvmScheme).toHaveBeenCalledWith(expect.objectContaining({ address: "SolMock" }), {
+        rpcUrl: "https://solana-rpc.example.com",
+      });
+      expect(mockRegister).toHaveBeenCalledWith(SOLANA_MAINNET, expect.anything());
+      expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/batch/i));
+      warn.mockRestore();
+    });
+
+    it("passes the svm batchSettlementOptions to the Solana scheme, with the client's rpcUrl winning", async () => {
+      const depositPolicy = { maxDeposit: "500000" };
+      const client = new CdpX402Client({
+        networkSchemes: [
+          {
+            ...solanaBatch,
+            rpcUrl: "https://solana-rpc.example.com",
+            scheme: {
+              ...solanaBatch.scheme,
+              batchSettlementOptions: {
+                svm: { depositPolicy, rpcUrl: "ignored" } as never,
+                evm: { channelStorage: "evm-only" } as never,
+              },
+            },
+          },
+        ],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(BatchSvmScheme).toHaveBeenCalledWith(expect.anything(), {
+        depositPolicy,
+        rpcUrl: "https://solana-rpc.example.com",
+      });
+    });
+
+    it("forwards only EVM options and wraps its deposit strategy", async () => {
+      const depositPolicy = { depositMultiplier: 3 };
+      const depositStrategy = vi.fn(async () => 10_000n);
+      const client = new CdpX402Client({
+        networkSchemes: [
+          {
+            network: "base",
+            scheme: {
+              batchSettlement: true,
+              batchSettlementOptions: {
+                evm: { depositPolicy, depositStrategy },
+                svm: { serverSignedChannelsPolicy: "svm-only" } as never,
+              },
+            },
+          },
+        ],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(BatchSettlementEvmScheme).toHaveBeenCalledWith(expect.anything(), {
+        depositPolicy,
+        depositStrategy: expect.any(Function),
+        rpcUrl: expect.any(String),
+      });
+      const options = vi.mocked(BatchSettlementEvmScheme).mock.calls[0]?.[1];
+      expect(options?.depositStrategy).not.toBe(depositStrategy);
+    });
+
+    it("is skipped with a warning for smart wallets on EVM", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      const client = new CdpX402Client({
+        walletConfig: { type: "smart", ownerAccountName: "my-owner" },
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      expect(BatchSettlementEvmScheme).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringMatching(/skipping network "base": batch-settlement is not supported/),
+      );
+      warn.mockRestore();
+    });
+
+    it("applies the per-payment cap to the registered scheme so deposits are bounded", async () => {
+      const client = new CdpX402Client({
+        spendControls: { maxAmountPerPayment: { atomic: 10_000n } },
+        networkSchemes: [solanaBatch],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      const registered = mockRegister.mock.calls.find(
+        ([network]) => network === SOLANA_MAINNET,
+      )![1];
+      await registered.createPaymentPayload(2, { asset: "USDC-mint" }, { other: true });
+
+      expect(mockSvmBatchCreatePayload).toHaveBeenCalledWith(
+        2,
+        { asset: "USDC-mint" },
+        { other: true, maxAmountPerPayment: "10000" },
+      );
+    });
+
+    it("bounds deposits by maxCumulativeSpend even when maxAmountPerPayment is unset", async () => {
+      const client = new CdpX402Client({
+        spendControls: { maxCumulativeSpend: { atomic: 10_000n, asset: "USDC-mint" } },
+        networkSchemes: [solanaBatch],
+      });
+      await client.createPaymentPayload(mockPaymentRequired);
+
+      const registered = mockRegister.mock.calls.find(
+        ([network]) => network === SOLANA_MAINNET,
+      )![1];
+      await registered.createPaymentPayload(2, { asset: "USDC-mint", amount: "100" }, {});
+
+      expect(mockSvmBatchCreatePayload).toHaveBeenCalledWith(
+        2,
+        { asset: "USDC-mint", amount: "100" },
+        { maxAmountPerPayment: "2000" },
+      );
+    });
+
+    describe("refund", () => {
+      const refundResponse = { success: true, transaction: "0xrefund", network: "eip155:8453" };
+
+      it("routes to the only registered scheme without a network", async () => {
+        mockEvmBatchRefund.mockResolvedValue(refundResponse);
+        const client = new CdpX402Client();
+
+        await expect(client.refund("https://example.com/report")).resolves.toBe(refundResponse);
+        expect(mockEvmBatchRefund).toHaveBeenCalledWith("https://example.com/report", {
+          fetch: expect.any(Function),
+        });
+      });
+
+      it("forwards a partial amount on EVM", async () => {
+        mockEvmBatchRefund.mockResolvedValue(refundResponse);
+        const client = new CdpX402Client();
+
+        await client.refund("https://example.com/report", { amount: "250" });
+
+        expect(mockEvmBatchRefund).toHaveBeenCalledWith("https://example.com/report", {
+          fetch: expect.any(Function),
+          amount: "250",
+        });
+      });
+
+      it("routes by network, accepting a CDP name or a CAIP-2 id", async () => {
+        mockSvmBatchRefund.mockResolvedValue(refundResponse);
+        const client = new CdpX402Client({ networkSchemes: [solanaBatch] });
+
+        await client.refund("https://example.com/report", { network: "solana" });
+        await client.refund("https://example.com/report", { network: SOLANA_MAINNET });
+
+        expect(mockSvmBatchRefund).toHaveBeenCalledTimes(2);
+        expect(mockSvmBatchRefund).toHaveBeenCalledWith("https://example.com/report", {
+          fetch: expect.any(Function),
+        });
+        expect(mockEvmBatchRefund).not.toHaveBeenCalled();
+      });
+
+      describe("refund probe", () => {
+        const accept = (network: string) => ({
+          scheme: "batch-settlement",
+          network,
+          asset: "0xasset",
+          amount: "1",
+          payTo: "0xpayto",
+          maxTimeoutSeconds: 60,
+          extra: {},
+        });
+        const paymentRequired = (networks: string[]) => ({
+          x402Version: 2,
+          resource: { url: "https://example.com/report" },
+          accepts: [...networks.map(accept), { ...accept("eip155:8453"), scheme: "exact" }],
+        });
+        const respond402 = (networks: string[]) =>
+          new Response("{}", {
+            status: 402,
+            headers: {
+              "PAYMENT-REQUIRED": encodePaymentRequiredHeader(paymentRequired(networks) as never),
+            },
+          });
+
+        it("only advertises batch-settlement accepts on the refunded network", async () => {
+          mockEvmBatchRefund.mockResolvedValue(refundResponse);
+          const fetchSpy = vi
+            .spyOn(globalThis, "fetch")
+            .mockImplementation(async () => respond402(["eip155:8453", "eip155:84532"]));
+          try {
+            const client = new CdpX402Client({
+              networkSchemes: [
+                { network: "base", scheme: { batchSettlement: true } },
+                { network: "base-sepolia", scheme: { batchSettlement: true } },
+              ],
+            });
+            await client.refund("https://example.com/report", { network: "base-sepolia" });
+
+            const { fetch: scopedFetch } = mockEvmBatchRefund.mock.calls[0]![1];
+            const probe = await scopedFetch("https://example.com/report", { method: "GET" });
+            const decoded = decodePaymentRequiredHeader(probe.headers.get("PAYMENT-REQUIRED")!);
+            expect(decoded.accepts.map(a => `${a.scheme}:${a.network}`)).toEqual([
+              "batch-settlement:eip155:84532",
+              "exact:eip155:8453",
+            ]);
+            // Only the probe is rewritten; later (signed) calls pass through untouched.
+            const second = await scopedFetch("https://example.com/report", { method: "GET" });
+            const secondDecoded = decodePaymentRequiredHeader(
+              second.headers.get("PAYMENT-REQUIRED")!,
+            );
+            expect(secondDecoded.accepts).toHaveLength(3);
+          } finally {
+            fetchSpy.mockRestore();
+          }
+        });
+
+        it("leaves non-402 probe responses untouched", async () => {
+          mockEvmBatchRefund.mockResolvedValue(refundResponse);
+          const fetchSpy = vi
+            .spyOn(globalThis, "fetch")
+            .mockImplementation(async () => new Response("ok", { status: 200 }));
+          try {
+            const client = new CdpX402Client();
+            await client.refund("https://example.com/report");
+            const { fetch: scopedFetch } = mockEvmBatchRefund.mock.calls[0]![1];
+            const probe = await scopedFetch("https://example.com/report");
+            expect(probe.status).toBe(200);
+            expect(await probe.text()).toBe("ok");
+          } finally {
+            fetchSpy.mockRestore();
+          }
+        });
+      });
+
+      it("requires a network when batch-settlement is registered on several", async () => {
+        const client = new CdpX402Client({ networkSchemes: [solanaBatch] });
+
+        await expect(client.refund("https://example.com/report")).rejects.toThrow(
+          /several networks.*Pass `network`/,
+        );
+        expect(mockEvmBatchRefund).not.toHaveBeenCalled();
+        expect(mockSvmBatchRefund).not.toHaveBeenCalled();
+      });
+
+      it("rejects a network without a batch-settlement scheme", async () => {
+        const client = new CdpX402Client();
+
+        await expect(
+          client.refund("https://example.com/report", { network: "base-sepolia" }),
+        ).rejects.toThrow(/not registered on "base-sepolia"/);
+      });
+
+      it("rejects a partial amount on Solana without touching the scheme", async () => {
+        const client = new CdpX402Client({ networkSchemes: [solanaBatch] });
+
+        await expect(
+          client.refund("https://example.com/report", { network: "solana", amount: "1" }),
+        ).rejects.toThrow(/partial refunds are not supported on Solana/);
+        expect(mockSvmBatchRefund).not.toHaveBeenCalled();
+      });
+
+      it.each(["abc", "0", "-5", "1.5", ""])(
+        "rejects an invalid amount %j before the refund is sent",
+        async amount => {
+          const client = new CdpX402Client();
+
+          await expect(client.refund("https://example.com/report", { amount })).rejects.toThrow(
+            /invalid amount/,
+          );
+          expect(mockEvmBatchRefund).not.toHaveBeenCalled();
+        },
+      );
+
+      it("rejects when no batch-settlement scheme is registered", async () => {
+        const client = new CdpX402Client({
+          networkSchemes: [{ network: "base", scheme: { batchSettlement: false } }],
+        });
+
+        await expect(client.refund("https://example.com/report")).rejects.toThrow(
+          /no batch-settlement scheme is registered/,
+        );
       });
     });
   });

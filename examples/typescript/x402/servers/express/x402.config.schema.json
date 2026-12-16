@@ -159,7 +159,11 @@
           "type": "string",
           "description": "Receiver address. Leave as \"\" (empty) to have createX402Server fill in the provisioned/configured address for the option's network family."
         },
-        "maxTimeoutSeconds": { "type": "number", "minimum": 1 }
+        "maxTimeoutSeconds": { "type": "number", "minimum": 1 },
+        "extra": {
+          "type": "object",
+          "description": "Scheme-specific metadata passed through to PaymentRequirements.extra (for example, `splits` on Solana `exact` routes)."
+        }
       },
       "required": ["scheme", "price", "network", "payTo"]
     },

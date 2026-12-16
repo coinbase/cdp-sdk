@@ -8,30 +8,37 @@
  * RPC URLs are supplied explicitly via config.
  */
 import { x402Client } from "@x402/core/client";
+import { decodePaymentRequiredHeader, encodePaymentRequiredHeader } from "@x402/core/http";
 import { AuthCaptureEvmScheme } from "@x402/evm/auth-capture/client";
 import { BatchSettlementEvmScheme } from "@x402/evm/batch-settlement/client";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { ExactEvmSchemeV1 } from "@x402/evm/exact/v1/client";
 import { UptoEvmScheme } from "@x402/evm/upto/client";
 import { BuilderCodeClientExtension } from "@x402/extensions/builder-code";
+import { BatchSvmScheme } from "@x402/svm/batch-settlement/client";
 import { ExactSvmScheme } from "@x402/svm/exact/client";
 import { ExactSvmSchemeV1 } from "@x402/svm/exact/v1/client";
 import { UptoSvmScheme } from "@x402/svm/upto/client";
+import { createPublicClient, http } from "viem";
 
 import {
   cdpSolanaAccountToSvmSigner,
   fromCdpEvmAccount,
   fromCdpSmartWallet,
 } from "./account-signers.js";
+import { withBatchDepositCap, withBatchDepositCapStrategy } from "./batch-deposit-cap.js";
 import { CDP_SDK_CLIENT_BUILDER_CODE, toServiceBuilderCodes } from "./builder-code.js";
 import { baseMainnetCaip2, baseSepoliaCaip2, getDefaultEvmRpcUrls } from "./constants.js";
 import { CdpClient } from "../client/cdp.js";
-import { applySpendControls } from "./guardrails/apply.js";
+import { applySpendControls, getResolvedSpendControls } from "./guardrails/apply.js";
 import { normalizeNetwork } from "./guardrails/normalize.js";
 import { findSmartAccountByOwner, isOwnerAlreadyHasSmartWalletError } from "./smart-account.js";
 
 import type { SpendControls } from "./guardrails/types.js";
-import type { Network, PaymentPayload, PaymentRequired } from "@x402/core/types";
+import type { Network, PaymentPayload, PaymentRequired, SettleResponse } from "@x402/core/types";
+import type { ClientEvmSigner } from "@x402/evm";
+import type { BatchSettlementEvmSchemeOptions } from "@x402/evm/batch-settlement/client";
+import type { BatchSvmClientConfig } from "@x402/svm/batch-settlement/client";
 import type { Address } from "viem";
 
 /** Wallet type for CDP Server Wallet (EOA) or Smart Contract Wallet. */
@@ -72,6 +79,23 @@ export type WalletConfig =
       ownerAccountName: string;
     };
 
+/** `BatchSettlementEvmScheme` options other than the `rpcUrl` this client supplies. */
+export type BatchSettlementEvmClientOptions = Omit<BatchSettlementEvmSchemeOptions, "rpcUrl">;
+
+/** `BatchSvmScheme` options other than the `rpcUrl` this client supplies. */
+export type BatchSvmClientOptions = Omit<BatchSvmClientConfig, "rpcUrl">;
+
+/**
+ * Per-family options for the `batch-settlement` scheme. Only the side matching the network's
+ * family is used, so EVM-only options never reach the Solana scheme and vice versa.
+ */
+export type BatchSettlementOptions = {
+  /** Options for `BatchSettlementEvmScheme`, used on EVM networks. */
+  evm?: BatchSettlementEvmClientOptions;
+  /** Options for `BatchSvmScheme`, used on Solana networks. */
+  svm?: BatchSvmClientOptions;
+};
+
 export type SchemesConfig = {
   /** Registers the `exact` scheme: transfers a fixed amount. On by default. */
   exact?: boolean;
@@ -83,10 +107,22 @@ export type SchemesConfig = {
    */
   upto?: boolean;
   /**
-   * Registers the `batch-settlement` scheme (EVM only): reuses an off-chain
-   * voucher channel across multiple payments. Opt-in.
+   * Registers the `batch-settlement` scheme: reuses an off-chain voucher channel
+   * across multiple payments, on EVM and Solana. On by default for the prescribed
+   * Base network — except on EVM for a `"smart"` {@link WalletConfig}, which can't
+   * sign the channel deposit. Registering it only makes the client able to pay a
+   * `batch-settlement` accept; the server's accept order still decides which one is used.
+   * Channels are refunded with {@link CdpX402Client.refund}.
    */
   batchSettlement?: boolean;
+  /**
+   * Options for the `batch-settlement` scheme on this network, keyed by family: `evm` is
+   * passed to `BatchSettlementEvmScheme` (`depositPolicy`, `channelStorage`, `salt`, ...) on an
+   * EVM network, and `svm` to `BatchSvmScheme` (`depositPolicy`, `storage`, `salt`,
+   * `serverSignedChannelsPolicy`, ...) on a Solana network. The other side is ignored.
+   * `rpcUrl` comes from {@link NetworkConfig.rpcUrl}.
+   */
+  batchSettlementOptions?: BatchSettlementOptions;
   /**
    * Registers the `auth-capture` scheme (EVM only): the client signs a
    * payer-agnostic authorization that the resource server's captureAuthorizer
@@ -123,6 +159,14 @@ export interface CdpX402ClientConfig {
    * `x402Client` (which defaults to a $1 per-payment cap), `CdpX402Client`
    * applies no cap unless you set one here. The constructor emits a
    * `console.warn` when this is unset.
+   *
+   * `batch-settlement` is enabled by default on Base (for EOA wallets). Spend controls limit paid
+   * requests (vouchers), since channel deposits are refundable rather than spent. To prevent
+   * locking unbounded capital, deposits are still bounded per deposit: `depositMultiplier` (5 by
+   * default) times `maxAmountPerPayment`, and at most the remaining `maxCumulativeSpend` budget
+   * when set. When `spendControls` is unset, deposits default to `depositMultiplier × $1` ($5) on
+   * recognized default assets (matching upstream `x402Client`) or `depositMultiplier × price` on
+   * other assets.
    */
   spendControls?: SpendControls;
 
@@ -159,7 +203,7 @@ export interface CdpX402ClientConfig {
    * baseline, regardless of this option, since CDP hosts a default RPC for it:
    *
    * Defaults to [
-   *    { network: "base", scheme: { exact: true, upto: true, authCapture: true } },
+   *    { network: "base", scheme: { exact: true, upto: true, authCapture: true, batchSettlement: true } },
    * ]
    * (or `"base-sepolia"` instead of `"base"` when `environment` is `"development"`)
    *
@@ -170,13 +214,16 @@ export interface CdpX402ClientConfig {
    * the CDP-hosted default RPC injected for it.
    *
    * Solana has no CDP-hosted default RPC and no override is required for
-   * `exact` or `upto` — both fall back to a public default RPC. `authCapture`
-   * isn't supported for Solana (skipped with a warning), regardless of
-   * `rpcUrl` — it's an EVM-only scheme upstream. It's also skipped (with a
-   * warning) on EVM for a `"smart"` {@link WalletConfig}, since a Smart
-   * Contract Wallet's ERC-1271/ERC-6492-wrapped signature isn't supported by
-   * the `auth-capture` settlement path yet. `batchSettlement` is opt-in on
-   * top of the default baseline (EVM-only as well).
+   * `exact`, `upto` or `batchSettlement` — all fall back to a public default
+   * RPC. `authCapture` isn't supported for Solana (skipped with a warning),
+   * regardless of `rpcUrl` — it's an EVM-only scheme upstream. It's also
+   * skipped (with a warning) on EVM for a `"smart"` {@link WalletConfig},
+   * since a Smart Contract Wallet's ERC-1271/ERC-6492-wrapped signature isn't
+   * supported by the `auth-capture` settlement path yet. `batchSettlement` is
+   * on in the default baseline and, like `upto`, is skipped (with a warning) on
+   * EVM for a `"smart"` wallet. On Solana it is on only when you set it, since
+   * a network added here enables just the fields you set. Its deposit is
+   * bounded by `spendControls.maxAmountPerPayment` when set.
    */
   networkSchemes?: NetworkConfig[];
 }
@@ -224,11 +271,55 @@ const buildEvmRpcUrlsByChainId = (
   return result;
 };
 
+/**
+ * Wraps `fetch` so the refund probe only advertises `batch-settlement` accepts on `network`.
+ *
+ * Upstream's refund probe takes the first advertised `batch-settlement` accept, so on a
+ * resource that lists several networks it could sign and send a refund for the wrong one.
+ * Only the first (unsigned) probe response is rewritten; later calls pass through untouched.
+ *
+ * @param network - CAIP-2 network the refund must target.
+ * @returns A `fetch` to hand to the scheme's `refund`.
+ */
+const scopeRefundProbeToNetwork = (network: string): typeof fetch => {
+  let probed = false;
+  return async (input, init) => {
+    const response = await globalThis.fetch(input, init);
+    if (probed) return response;
+    probed = true;
+    const header = response.status === 402 ? response.headers.get("PAYMENT-REQUIRED") : null;
+    if (!header) return response;
+
+    let paymentRequired: PaymentRequired;
+    try {
+      paymentRequired = decodePaymentRequiredHeader(header);
+    } catch {
+      return response;
+    }
+    const accepts = paymentRequired.accepts.filter(
+      accept =>
+        accept.scheme !== "batch-settlement" || normalizeNetwork(accept.network) === network,
+    );
+    const headers = new Headers(response.headers);
+    headers.set("PAYMENT-REQUIRED", encodePaymentRequiredHeader({ ...paymentRequired, accepts }));
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  };
+};
+
+type BatchSchemeHandle =
+  | { family: "evm"; scheme: BatchSettlementEvmScheme }
+  | { family: "svm"; scheme: BatchSvmScheme };
+
 type SignerSetup = {
   cdpClient: CdpClient;
   evmAddress: Address;
   svmAddress: string;
   ownerWallet?: string;
+  batchSchemes: ReadonlyMap<string, BatchSchemeHandle>;
 };
 
 const setupCdpSigners = async (
@@ -323,14 +414,14 @@ const setupCdpSigners = async (
           {
             network: "base-sepolia",
             rpcUrl: defaultBaseSepoliaRpcUrl,
-            scheme: { exact: true, upto: true, authCapture: true },
+            scheme: { exact: true, upto: true, authCapture: true, batchSettlement: true },
           },
         ]
       : [
           {
             network: "base",
             rpcUrl: defaultBaseRpcUrl,
-            scheme: { exact: true, upto: true, authCapture: true },
+            scheme: { exact: true, upto: true, authCapture: true, batchSettlement: true },
           },
         ];
 
@@ -370,6 +461,12 @@ const setupCdpSigners = async (
   }
   const evmRpcUrlsByChainId = buildEvmRpcUrlsByChainId(evmRpcUrlsByCaip2);
 
+  if (config?.spendControls) {
+    applySpendControls(client, config.spendControls);
+  }
+  const getSpendControls = () => getResolvedSpendControls(client);
+  const batchSchemes = new Map<string, BatchSchemeHandle>();
+
   for (const [network, netConfig] of networksByName) {
     const caip2Network = normalizeNetwork(network) as Network;
     const isSolana = network === "solana" || network === "solana-devnet";
@@ -407,16 +504,64 @@ const setupCdpSigners = async (
     }
 
     if (netConfig.scheme.batchSettlement) {
+      const batchOptions = netConfig.scheme.batchSettlementOptions;
       if (isSolana) {
-        // eslint-disable-next-line no-console
-        console.warn(
-          `CdpX402Client: skipping network "${network}": Solana Batch Settlement scheme is not yet supported.`,
-        );
-      } else {
+        const svmBatchOptions = batchOptions?.svm;
+        const scheme = new BatchSvmScheme(svmSigner, {
+          ...svmBatchOptions,
+          rpcUrl: netConfig.rpcUrl,
+        });
         client.register(
           caip2Network,
-          new BatchSettlementEvmScheme(evmSigner, { rpcUrl: netConfig.rpcUrl }),
+          withBatchDepositCap(scheme, {
+            getSpendControls,
+            depositMultiplier: svmBatchOptions?.depositPolicy?.depositMultiplier,
+          }),
         );
+        batchSchemes.set(caip2Network, { family: "svm", scheme });
+      } else if (walletType === "smart") {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `CdpX402Client: skipping network "${network}": batch-settlement is not supported for Smart Contract Wallets (their ERC-1271/ERC-6492-wrapped signatures can't authorize channel vouchers and deposits).`,
+        );
+      } else {
+        const evmBatchOptions = batchOptions?.evm;
+        /*
+         * Cold-start and corrective-402 recovery read `channels(channelId)` through the
+         * signer's `readContract`. A CDP account has none, so without one a fresh client
+         * signs from `totalClaimed = 0` and every later channel call is rejected as
+         * `cumulative_below_claimed`.
+         */
+        if (!evmSigner.readContract && !netConfig.rpcUrl) {
+          // eslint-disable-next-line no-console
+          console.warn(
+            `CdpX402Client: batch-settlement on network "${network}" has no RPC URL or signer readContract. ` +
+              "Cold-start and corrective-402 recovery require one; set rpcUrl in networkSchemes.",
+          );
+        }
+        const batchSigner =
+          evmSigner.readContract || !netConfig.rpcUrl
+            ? evmSigner
+            : {
+                ...evmSigner,
+                readContract: createPublicClient({ transport: http(netConfig.rpcUrl) })
+                  .readContract as NonNullable<ClientEvmSigner["readContract"]>,
+              };
+        const scheme = new BatchSettlementEvmScheme(batchSigner, {
+          ...evmBatchOptions,
+          ...(evmBatchOptions?.depositStrategy
+            ? { depositStrategy: withBatchDepositCapStrategy(evmBatchOptions.depositStrategy) }
+            : {}),
+          rpcUrl: netConfig.rpcUrl,
+        });
+        client.register(
+          caip2Network,
+          withBatchDepositCap(scheme, {
+            getSpendControls,
+            depositMultiplier: evmBatchOptions?.depositPolicy?.depositMultiplier,
+          }),
+        );
+        batchSchemes.set(caip2Network, { family: "evm", scheme });
       }
     }
 
@@ -445,11 +590,13 @@ const setupCdpSigners = async (
     }
   }
 
-  if (config?.spendControls) {
-    applySpendControls(client, config.spendControls);
-  }
-
-  return { cdpClient, evmAddress, svmAddress: svmAccount.address, ownerWallet };
+  return {
+    cdpClient,
+    evmAddress,
+    svmAddress: svmAccount.address,
+    ownerWallet,
+    batchSchemes,
+  };
 };
 
 /**
@@ -512,6 +659,7 @@ export class CdpX402Client extends x402Client {
   private readonly _serviceBuilderCodes: string[];
   private _initPromise: Promise<void> | null = null;
   private _addresses: CdpX402WalletAddresses | null = null;
+  private _batchSchemes: ReadonlyMap<string, BatchSchemeHandle> = new Map();
 
   /**
    * Creates a CdpX402Client that initializes lazily on first payment.
@@ -532,7 +680,8 @@ export class CdpX402Client extends x402Client {
     if (!config?.spendControls) {
       // eslint-disable-next-line no-console
       console.warn(
-        "CdpX402Client: spendControls not configured. No default spend cap is applied. " +
+        "CdpX402Client: spendControls not configured. No default spend cap is applied " +
+          "(batch-settlement deposits are still bounded to $5 on default assets or 5x the price). " +
           "Set `spendControls` to bound payment size.",
       );
     }
@@ -584,11 +733,101 @@ export class CdpX402Client extends x402Client {
   }
 
   /**
+   * Closes the `batch-settlement` channel backing `url` and refunds its unused escrow.
+   *
+   * Uses the scheme instance that paid for the channel, so its in-memory channel state
+   * is kept. On EVM, `amount` requests a partial refund and omitting it drains the
+   * channel. On Solana the refund closes the channel and returns the whole unused deposit
+   * (a forced close returns it after the withdraw delay), so `amount` is rejected.
+   *
+   * @param url - Any protected route on the channel to refund.
+   * @param options - Refund options.
+   * @param options.network - Network of the channel, as a CAIP-2 id or CDP name (e.g. `"base"`).
+   *   Required when `batch-settlement` is registered on more than one network.
+   * @param options.amount - Atomic token amount to refund. EVM only.
+   * @returns The settlement response describing the refund.
+   * @throws If no `batch-settlement` scheme is registered, `network` is missing or not
+   *   registered, or `amount` is set for a Solana channel.
+   */
+  async refund(
+    url: string,
+    options: { network?: string; amount?: string } = {},
+  ): Promise<SettleResponse> {
+    if (
+      options.amount !== undefined &&
+      (!/^\d+$/.test(options.amount) || /^0+$/.test(options.amount))
+    ) {
+      // Validate before any funds move, so a bad amount never hides a settled refund.
+      throw new Error(
+        `CdpX402Client.refund: invalid amount "${options.amount}": must be a positive integer string of atomic units.`,
+      );
+    }
+    await this._ensureInitialized();
+    const { handle, network } = this._resolveBatchScheme(options.network);
+    const fetchOption = { fetch: scopeRefundProbeToNetwork(network) };
+    if (handle.family === "svm" && options.amount !== undefined) {
+      throw new Error(
+        "CdpX402Client.refund: partial refunds are not supported on Solana. " +
+          "A Solana refund closes the channel and returns the whole unused deposit; omit `amount`.",
+      );
+    }
+
+    return handle.family === "svm"
+      ? handle.scheme.refund(url, fetchOption)
+      : handle.scheme.refund(url, {
+          ...fetchOption,
+          ...(options.amount !== undefined ? { amount: options.amount } : {}),
+        });
+  }
+
+  /**
+   * Picks the registered `batch-settlement` scheme a refund targets.
+   *
+   * @param network - Requested network, or `undefined` to use the only registered one.
+   * @returns The matching scheme handle and its CAIP-2 network.
+   */
+  private _resolveBatchScheme(network: string | undefined): {
+    handle: BatchSchemeHandle;
+    network: string;
+  } {
+    const registered = [...this._batchSchemes.keys()];
+    if (registered.length === 0) {
+      throw new Error(
+        "CdpX402Client.refund: no batch-settlement scheme is registered. " +
+          "Enable `batchSettlement` for a network in `networkSchemes`.",
+      );
+    }
+    if (network === undefined) {
+      if (registered.length > 1) {
+        throw new Error(
+          `CdpX402Client.refund: batch-settlement is registered on several networks (${registered.join(", ")}). ` +
+            "Pass `network` to choose which channel to refund.",
+        );
+      }
+      const [[onlyNetwork, only]] = [...this._batchSchemes.entries()];
+      return { handle: only!, network: onlyNetwork! };
+    }
+    const normalized = normalizeNetwork(network);
+    const handle = this._batchSchemes.get(normalized);
+    if (!handle) {
+      throw new Error(
+        `CdpX402Client.refund: batch-settlement is not registered on "${network}". ` +
+          `Registered networks: ${registered.join(", ")}.`,
+      );
+    }
+    return { handle, network: normalized };
+  }
+
+  /**
    * Provisions CDP accounts and registers payment schemes.
    */
   private async _initialize(): Promise<void> {
-    const { evmAddress, svmAddress, ownerWallet } = await setupCdpSigners(this, this._config);
+    const { evmAddress, svmAddress, ownerWallet, batchSchemes } = await setupCdpSigners(
+      this,
+      this._config,
+    );
     this._addresses = { evmAddress, svmAddress, ownerWallet };
+    this._batchSchemes = batchSchemes;
   }
 
   /**

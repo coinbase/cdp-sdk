@@ -80,19 +80,19 @@ describe("transfer rules", () => {
     criteria,
   });
 
-  const validCriteria: Record<string, unknown> = {
+  const validCriteria = {
     evmAddress: {
       type: "evmAddress",
       addresses: ["0x742d35Cc6634C0532925a3b844Bc454e4438f44e"],
       operator: "in",
     },
-    evmNetwork: { type: "evmNetwork", networks: ["base", "ethereum"], operator: "in" },
+    evmNetwork: { type: "evmNetwork", networks: ["base", "ethereum"], operator: "not in" },
     solAddress: {
       type: "solAddress",
       addresses: ["HpabPRRCFbBKSuJr5PdkVvQc85FyxyTWkFM2obBRSvHT"],
-      operator: "not in",
+      operator: "in",
     },
-    solNetwork: { type: "solNetwork", networks: ["solana"], operator: "in" },
+    solNetwork: { type: "solNetwork", networks: ["solana"], operator: "not in" },
     transferAmount: {
       type: "transferAmount",
       currency: "usd",
@@ -114,6 +114,25 @@ describe("transfer rules", () => {
       rules: [transferRule(Object.values(validCriteria))],
     });
     expect(result.success).toBe(true);
+  });
+
+  it.each([
+    ["evmAddress", "signEvmTransaction"],
+    ["solAddress", "signSolTransaction"],
+  ] as const)("should reject 'not in' for %s only on transfer rules", (type, operation) => {
+    const criterion = { ...validCriteria[type], operator: "not in" };
+    const rule = transferRule([criterion]);
+
+    expect(CreatePolicyBodySchema.safeParse({ scope: "account", rules: [rule] }).success).toBe(
+      false,
+    );
+    expect(UpdatePolicyBodySchema.safeParse({ rules: [rule] }).success).toBe(false);
+    expect(
+      CreatePolicyBodySchema.safeParse({
+        scope: "account",
+        rules: [{ ...rule, operation }],
+      }).success,
+    ).toBe(true);
   });
 
   it.each([

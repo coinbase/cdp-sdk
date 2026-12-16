@@ -67,15 +67,27 @@ export const TransferAmountCriterionSchema = z.object({
 });
 export type TransferAmountCriterion = z.infer<typeof TransferAmountCriterionSchema>;
 
+/** Schema for matching a custodial transfer against a list of EVM addresses. */
+export const TransferEvmAddressCriterionSchema = EvmAddressCriterionSchema.extend({
+  operator: z.literal("in"),
+});
+export type TransferEvmAddressCriterion = z.infer<typeof TransferEvmAddressCriterionSchema>;
+
+/** Schema for matching a custodial transfer against a list of Solana addresses. */
+export const TransferSolAddressCriterionSchema = SolAddressCriterionSchema.extend({
+  operator: z.literal("in"),
+});
+export type TransferSolAddressCriterion = z.infer<typeof TransferSolAddressCriterionSchema>;
+
 /**
  * Schema for criteria used in transfer operations.
  */
 export const TransferCriteriaSchema = z
   .array(
     z.discriminatedUnion("type", [
-      EvmAddressCriterionSchema,
+      TransferEvmAddressCriterionSchema,
       TransferEvmNetworkCriterionSchema,
-      SolAddressCriterionSchema,
+      TransferSolAddressCriterionSchema,
       SolNetworkCriterionSchema,
       TransferAmountCriterionSchema,
     ]),

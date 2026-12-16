@@ -51,6 +51,9 @@ Run from the `examples/typescript` directory. Every client uses the same CDP pri
   (`wrapAxiosWithPayment`). Only the transport differs.
 - `pnpm tsx x402/clients/payForApiWithSpendControls.ts` — fetch, plus per-payment and cumulative
   spend caps, an `allowedNetworks` allowlist, and an `onApproachingLimit` callback.
+- `pnpm tsx x402/clients/payForBatchSettlement.ts` — **batch-settlement**: pay the Express
+  server's `GET /batch` route over one reusable payment channel, then `client.refund(url)` to close
+  it and reclaim the unused deposit. `spendControls.maxAmountPerPayment` bounds the deposit.
 - `pnpm tsx x402/clients/x402DevMigration.ts` — migrating from a self-managed private key, shown two
   ways: swapping `x402Client` for `CdpX402Client`, and slotting a CDP signer into an existing
   `x402Client`.
@@ -164,8 +167,8 @@ settlement actually happened. Running `payForSchemes.ts` against it therefore ex
 that `501` — that's expected; it's proof `CdpX402Client.createPaymentPayload` produces a valid
 `auth-capture` payload, not an end-to-end settlement test.
 
-**`batch-settlement` on Base** is supported by `CdpX402Client` (opt-in via
-`scheme: { batchSettlement: true }`) but isn't covered by this CLI matrix yet — it needs a
+**`batch-settlement` on Base** is supported by `CdpX402Client` (on by default;
+`scheme: { batchSettlement: false }` disables it) but isn't covered by this CLI matrix yet — it needs a
 long-lived client process to exercise its off-chain voucher-channel reuse correctly, which doesn't
 fit this harness's one-shot-per-command model. Tracked separately.
 

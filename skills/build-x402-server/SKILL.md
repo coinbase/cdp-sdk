@@ -164,6 +164,15 @@ authorized ceiling (`"50%"`) — pick whichever the usage calculation produces n
 defaults to the same networks as `exact`, so under `"development"` it resolves to Base Sepolia and
 Solana Devnet. Solana voucher signing delegates to the facilitator.
 
+**High-frequency calls (`batch-settlement`)** only when the user asks for it. One payment channel
+serves many requests, and the route price is a per-request ceiling. `scheme: "batch-settlement"`
+defaults to the EVM network only; it takes a list too, and clients pay the first accept they
+support, so `scheme: ["batch-settlement", "exact"]` prefers batch and falls back to `exact` for
+clients that cannot open a channel. The facilitator holds and claims the vouchers, so the server runs
+nothing extra. Solana batch and self-managed EVM batch (your own voucher store and channel manager)
+are not offered by `createX402Server`; assemble your own `x402ResourceServer` with
+`getCdpBatchSettlementSchemes` for those. `paymentFlow` applies to the `exact` accepts only.
+
 #### Python
 
 There is no `createX402Server` in Python, so assemble the pieces by hand. It is two halves, and

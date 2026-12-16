@@ -6,6 +6,7 @@ import {
 } from "../openapi-client/generated/coinbaseDeveloperPlatformAPIs.schemas.js";
 
 const EIP155_CAIP2_PREFIX = "eip155:";
+const SOLANA_CAIP2_PREFIX = "solana:";
 
 const baseMainnetChainId = 8453;
 const baseSepoliaChainId = 84532;
@@ -47,6 +48,18 @@ export const worldCaip2 = toEip155Caip2(worldChainId);
 export const worldSepoliaCaip2 = toEip155Caip2(worldSepoliaChainId);
 export const solanaMainnetCaip2 = X402V2Network["solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp"];
 export const solanaDevnetCaip2 = X402V2Network["solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"];
+
+/**
+ * Classifies a CAIP-2 network identifier into a receiver-wallet family.
+ *
+ * @param network - CAIP-2 network identifier, e.g. `"eip155:8453"`.
+ * @returns `"evm"` for `eip155:*`, `"svm"` for `solana:*`, otherwise `"other"`.
+ */
+export function networkFamily(network: string): "evm" | "svm" | "other" {
+  if (network.startsWith(EIP155_CAIP2_PREFIX)) return "evm";
+  if (network.startsWith(SOLANA_CAIP2_PREFIX)) return "svm";
+  return "other";
+}
 
 /**
  * Converts an EIP-155 chain ID into a typed CAIP-2 identifier.

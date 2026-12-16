@@ -1,5 +1,17 @@
 # CDP SDK Changelog
 
+## 1.65.0
+
+### Minor Changes
+
+- afdeed0: Added `batch-settlement` to `createX402Server` and `CdpX402Client`. Server routes accept `scheme: "batch-settlement"` or an ordered list such as `["batch-settlement", "exact"]` (clients pay the first accept they support). Batch is EVM only and facilitator-managed: the facilitator holds and claims the vouchers, so the server runs nothing extra, and a batch route defaults to the EVM network only. Self-managed EVM batch and Solana batch are left to a custom `x402ResourceServer`. `CdpX402Client` registers `batchSettlement` on Base by default, supports Solana via `networkSchemes`, bounds each batch deposit by `depositMultiplier × spendControls.maxAmountPerPayment` and by the remaining `maxCumulativeSpend` budget (defaulting to `$5` on default assets or `5×` the request price when `spendControls` is not configured), and adds `client.refund(url, { network?, amount? })` (`amount` is EVM only). `networkSchemes[].scheme.batchSettlementOptions` is keyed by family (`{ evm?, svm? }`). The CDP Solana signer reads signatures from version-1 (message-first) transactions too. `solana.signMessage` accepts `encoding: "base64"`. Added `getCdpBatchSettlementSchemes` for manual setups. The `@x402/*` peer range is now `^2.33.0` (requires wildcard scheme lookup fix in `@x402/core` 2.33.0). Routes without `batch-settlement` are unchanged on the wire.
+
+### Patch Changes
+
+- 6f78a5e: Documented that a matching reject rule takes precedence over a matching accept rule for the same operation, regardless of rule order.
+- d132868: Fixed custodial `transfer` rules to accept only the `in` operator for `evmAddress` and `solAddress` criteria. Transaction rules still accept `not in`.
+- 41d1c28: Enforce `allowedPayees` on `extra.splits[].payTo` for Solana `exact` split payments, rejecting missing, empty, non-allowlisted, or malformed split entries with `payee_not_allowed`.
+
 ## 1.64.1
 
 ### Patch Changes

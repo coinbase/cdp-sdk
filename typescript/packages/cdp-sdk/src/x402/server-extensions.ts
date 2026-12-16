@@ -20,14 +20,21 @@
  * their value takes precedence over the auto-generated one.
  */
 
+import { BatchSettlementEvmScheme } from "@x402/evm/batch-settlement/server";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { UptoEvmScheme } from "@x402/evm/upto/server";
 import { bazaarResourceServerExtension } from "@x402/extensions/bazaar";
 import { BUILDER_CODE, builderCodeResourceServerExtension } from "@x402/extensions/builder-code";
+import { BatchSvmScheme } from "@x402/svm/batch-settlement/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { UptoSvmScheme } from "@x402/svm/upto/server";
 
+import { baseMainnetCaip2, solanaMainnetCaip2 } from "./constants.js";
+
 import type { ResourceServerExtension, Network, SchemeNetworkServer } from "@x402/core/types";
+import type { BatchSettlementEvmSchemeServerConfig } from "@x402/evm/batch-settlement/server";
+import type { BatchSvmServerConfig } from "@x402/svm/batch-settlement/server";
+import type { Address } from "viem";
 
 /*
  * ---------------------------------------------------------------------------
@@ -208,6 +215,81 @@ export function getCdpDefaultSchemes(): CdpSchemeRegistration[] {
     { network: "solana:*" as Network, server: new ExactSvmScheme() },
     { network: "solana:*" as Network, server: new UptoSvmScheme() },
   ];
+}
+
+/**
+ * Input for {@link getCdpBatchSettlementSchemes}. Each side is optional; omit one to skip it.
+ */
+export interface CdpBatchSettlementSchemesConfig {
+  /** EVM `batch-settlement`. */
+  evm?: {
+    /** Receiver address (`payTo`) the channel manager redeems to. Must equal the route's `payTo`. */
+    payTo: Address;
+    /** Exact CAIP-2 networks to register on. Defaults to Base mainnet. */
+    networks?: readonly Network[];
+    /** Scheme config. Defaults to the facilitator-managed voucher store. */
+    config?: BatchSettlementEvmSchemeServerConfig;
+  };
+  /** Solana `batch-settlement`, which is self-managed only. */
+  svm?: {
+    /** Exact CAIP-2 networks to register on. Defaults to Solana mainnet. */
+    networks?: readonly Network[];
+    /** Scheme config: channel `store`, `receiverAuthorizer`, `operator`, and so on. */
+    config?: BatchSvmServerConfig;
+  };
+}
+
+/**
+ * Result of {@link getCdpBatchSettlementSchemes}.
+ */
+export interface CdpBatchSettlementSchemes {
+  /** Scheme and network pairs, for `x402ResourceServer.register`. */
+  registrations: CdpSchemeRegistration[];
+  /** EVM scheme, shared by every EVM network in `registrations`. Use it to reach `createChannelManager`. */
+  evm?: BatchSettlementEvmScheme;
+  /** Solana scheme, shared by every Solana network in `registrations`. Use it to reach `createChannelManager`. */
+  svm?: BatchSvmScheme;
+}
+
+/**
+ * Builds `batch-settlement` scheme registrations for manual setups.
+ *
+ * `batch-settlement` is not part of {@link getCdpDefaultSchemes}: the EVM scheme needs the
+ * receiver address and Solana needs a channel store and a redemption worker. Registrations
+ * use exact networks, not wildcards, so a network without a batch route never runs batch
+ * validation against the facilitator. `createX402Server` calls this for the EVM networks its
+ * routes use, facilitator-managed. Call it directly when assembling an `x402ResourceServer`
+ * yourself, for self-managed EVM or Solana batch, and then run `createChannelManager` on the
+ * returned schemes.
+ *
+ * @param config - Which sides to build, with their receiver, networks, and scheme config.
+ * @returns The registrations, and the scheme instances for reaching `createChannelManager`.
+ */
+export function getCdpBatchSettlementSchemes(
+  config: CdpBatchSettlementSchemesConfig,
+): CdpBatchSettlementSchemes {
+  const result: CdpBatchSettlementSchemes = { registrations: [] };
+
+  if (config.evm) {
+    const scheme = new BatchSettlementEvmScheme(
+      config.evm.payTo,
+      config.evm.config ?? { voucherStoreMode: "facilitator" },
+    );
+    result.evm = scheme;
+    for (const network of config.evm.networks ?? [baseMainnetCaip2 as Network]) {
+      result.registrations.push({ network, server: scheme });
+    }
+  }
+
+  if (config.svm) {
+    const scheme = new BatchSvmScheme(config.svm.config ?? {});
+    result.svm = scheme;
+    for (const network of config.svm.networks ?? [solanaMainnetCaip2 as Network]) {
+      result.registrations.push({ network, server: scheme });
+    }
+  }
+
+  return result;
 }
 
 /*

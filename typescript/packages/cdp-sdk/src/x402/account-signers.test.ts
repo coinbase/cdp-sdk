@@ -1,4 +1,4 @@
-import { getTransactionEncoder } from "@solana/kit";
+import { getBase58Decoder, getTransactionEncoder } from "@solana/kit";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,7 +8,7 @@ import {
   resolveNetworkFromChainId,
 } from "./account-signers.js";
 
-import type { CdpSolanaAccount } from "./account-signers.js";
+import type { CdpSolanaAccount, CdpSolanaBatchAccount } from "./account-signers.js";
 
 /**
  * Narrows the SVM signer (a `TransactionSigner` union) to the partial-signer
@@ -27,8 +27,17 @@ type SvmPartialSigner = {
  * @returns The signer narrowed to its partial-signer shape.
  */
 function toSvmPartialSigner(account: CdpSolanaAccount): SvmPartialSigner {
-  return cdpSolanaAccountToSvmSigner(account) as unknown as SvmPartialSigner;
+  return cdpSolanaAccountToSvmSigner({
+    signMessage: vi.fn(),
+    ...account,
+  }) as unknown as SvmPartialSigner;
 }
+
+type SvmMessageSigner = {
+  signMessages: (
+    messages: readonly { content: Uint8Array; signatures: Record<string, unknown> }[],
+  ) => Promise<readonly Record<string, Uint8Array>[]>;
+};
 
 // Valid base58 Solana addresses (so `address()` from @solana/kit accepts them).
 const SIGNER_ADDRESS = "So11111111111111111111111111111111111111112";
@@ -77,6 +86,48 @@ describe("cdpSolanaAccountToSvmSigner", () => {
     ]);
 
     expect(new Uint8Array(signatureDictionary[SIGNER_ADDRESS])).toEqual(knownSignature);
+  });
+
+  it("extracts the signer's signature from a message-first (version 1) signed transaction", async () => {
+    // Version-1 messages start with 0x81 followed by the required-signature count; the wire
+    // format appends the signatures after the message, without a length prefix.
+    const v1MessageBytes = new Uint8Array([0x81, 2, 0, 9, 9, 9, 9]);
+    const knownSignature = new Uint8Array(64).fill(5);
+    const signedTransaction = Buffer.from(
+      getTransactionEncoder().encode({
+        messageBytes: v1MessageBytes as never,
+        signatures: {
+          [OTHER_ADDRESS]: new Uint8Array(64).fill(1),
+          [SIGNER_ADDRESS]: knownSignature,
+        } as never,
+      }),
+    ).toString("base64");
+    const signTransaction = vi.fn().mockResolvedValue({ signedTransaction });
+
+    const signer = toSvmPartialSigner({ address: SIGNER_ADDRESS, signTransaction });
+    const [signatureDictionary] = await signer.signTransactions([
+      {
+        messageBytes: v1MessageBytes as never,
+        signatures: { [OTHER_ADDRESS]: null, [SIGNER_ADDRESS]: null } as never,
+      },
+    ]);
+
+    expect(new Uint8Array(signatureDictionary[SIGNER_ADDRESS])).toEqual(knownSignature);
+  });
+
+  it("throws when a signed version-1 transaction is missing signature bytes", async () => {
+    const v1MessageBytes = new Uint8Array([0x81, 1, 0, 9]);
+    const signTransaction = vi.fn().mockResolvedValue({
+      signedTransaction: Buffer.from(v1MessageBytes).toString("base64"),
+    });
+
+    const signer = toSvmPartialSigner({ address: SIGNER_ADDRESS, signTransaction });
+
+    await expect(
+      signer.signTransactions([
+        { messageBytes: v1MessageBytes as never, signatures: { [SIGNER_ADDRESS]: null } as never },
+      ]),
+    ).rejects.toThrow("missing signature bytes");
   });
 
   it("sends the re-encoded unsigned transaction to CDP for signing", async () => {
@@ -130,6 +181,77 @@ describe("cdpSolanaAccountToSvmSigner", () => {
         },
       ]),
     ).rejects.toThrow("is out of bounds for 1 signatures");
+  });
+
+  describe("signMessages", () => {
+    const signatureBytes = new Uint8Array(64).fill(3);
+    const toMessageSigner = (
+      account: CdpSolanaAccount & Partial<Pick<CdpSolanaBatchAccount, "signMessage">>,
+    ) => cdpSolanaAccountToSvmSigner(account) as unknown as SvmMessageSigner;
+
+    it("sends each message as base64 and returns the base58 signature keyed by the signer address", async () => {
+      const content = new Uint8Array([0, 255, 16, 32]);
+      const signMessage = vi
+        .fn()
+        .mockResolvedValue({ signature: getBase58Decoder().decode(signatureBytes) });
+      const signer = toMessageSigner({
+        address: SIGNER_ADDRESS,
+        signTransaction: vi.fn(),
+        signMessage,
+      });
+
+      const [dictionary] = await signer.signMessages([{ content, signatures: {} }]);
+
+      expect(signMessage).toHaveBeenCalledWith({
+        message: Buffer.from(content).toString("base64"),
+        encoding: "base64",
+      });
+      expect(Object.keys(dictionary)).toEqual([SIGNER_ADDRESS]);
+      expect(new Uint8Array(dictionary[SIGNER_ADDRESS])).toEqual(signatureBytes);
+    });
+
+    it("signs messages in order, one CDP call per message", async () => {
+      const signMessage = vi
+        .fn()
+        .mockResolvedValue({ signature: getBase58Decoder().decode(signatureBytes) });
+      const signer = toMessageSigner({
+        address: SIGNER_ADDRESS,
+        signTransaction: vi.fn(),
+        signMessage,
+      });
+
+      const results = await signer.signMessages([
+        { content: new Uint8Array([1]), signatures: {} },
+        { content: new Uint8Array([2]), signatures: {} },
+      ]);
+
+      expect(results).toHaveLength(2);
+      expect(signMessage.mock.calls.map(([options]) => options.message)).toEqual(["AQ==", "Ag=="]);
+    });
+
+    it("rejects without returning a partial result when CDP fails to sign", async () => {
+      const signMessage = vi.fn().mockRejectedValue(new Error("signing unavailable"));
+      const signer = toMessageSigner({
+        address: SIGNER_ADDRESS,
+        signTransaction: vi.fn(),
+        signMessage,
+      });
+
+      await expect(
+        signer.signMessages([{ content: new Uint8Array([1]), signatures: {} }]),
+      ).rejects.toThrow("signing unavailable");
+    });
+
+    it("rejects batch signing when the account lacks signMessage", async () => {
+      const signer = toMessageSigner({
+        address: SIGNER_ADDRESS,
+        signTransaction: vi.fn(),
+      });
+
+      await expect(
+        signer.signMessages([{ content: new Uint8Array([1]), signatures: {} }]),
+      ).rejects.toThrow("Batch-settlement requires an account with signMessage support.");
+    });
   });
 });
 

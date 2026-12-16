@@ -433,6 +433,30 @@ describe("SolanaClient", () => {
         message: "someMessage",
       });
       expect(result).toEqual({ signature: "someSignature" });
+      expect(signSolanaMessageMock).toHaveBeenCalledWith(
+        "cdpSolanaAccount",
+        { message: "someMessage" },
+        undefined,
+      );
+    });
+
+    it("should forward a base64 encoding so binary messages are signed as bytes", async () => {
+      const signSolanaMessageMock = CdpOpenApiClient.signSolanaMessage as MockedFunction<
+        typeof CdpOpenApiClient.signSolanaMessage
+      >;
+      signSolanaMessageMock.mockResolvedValue({ signature: "someSignature" });
+
+      await client.signMessage({
+        address: "cdpSolanaAccount",
+        message: "AP8QIA==",
+        encoding: "base64",
+      });
+
+      expect(signSolanaMessageMock).toHaveBeenCalledWith(
+        "cdpSolanaAccount",
+        { message: "AP8QIA==", encoding: "base64" },
+        undefined,
+      );
     });
   });
 

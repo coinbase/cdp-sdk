@@ -45,6 +45,7 @@ export type AccountActions = {
    * @param {SignMessageOptions} options - Parameters for signing the message.
    * @param {string} options.address - The address to sign the message for.
    * @param {string} options.message - The message to sign.
+   * @param {"utf8" | "base64"} [options.encoding] - How `message` is decoded before signing. Defaults to `"utf8"`.
    * @param {string} [options.idempotencyKey] - An idempotency key.
    *
    * @returns A promise that resolves to the signature.
