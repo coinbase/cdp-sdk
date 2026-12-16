@@ -1909,7 +1909,7 @@ async def test_simulate_policies_sign_evm_transaction(cdp_client):
             ],
         )
     )
-    account = await cdp_client.evm.get_or_create_account(name="EVME2EPolicySimulation")
+    account = await cdp_client.evm.create_account()
     await cdp_client.evm.update_account(
         address=account.address,
         update=UpdateAccountOptions(account_policy=policy.id),
