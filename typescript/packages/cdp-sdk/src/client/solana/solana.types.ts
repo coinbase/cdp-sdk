@@ -149,6 +149,12 @@ export interface SignMessageOptions {
   address: string;
   /** The message to sign. */
   message: string;
+  /**
+   * How `message` is decoded before signing: `"utf8"` signs the literal UTF-8 bytes,
+   * `"base64"` decodes standard Base64 first (use it for binary payloads).
+   * Defaults to `"utf8"` on the API.
+   */
+  encoding?: "utf8" | "base64";
   /** The idempotency key. */
   idempotencyKey?: string;
 }

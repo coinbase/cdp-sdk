@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   applySpendControls,
+  getResolvedSpendControls,
   getSpendControlsRegistry,
   MAX_PAYMENT_TIMEOUT_SECONDS,
 } from "./apply.js";
@@ -140,6 +141,18 @@ const makeRequiredV1 = (maxAmountRequired: string, spoofedAmount?: string): Paym
 });
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe("getResolvedSpendControls", () => {
+  it("returns undefined before applySpendControls and the resolved snapshot after", () => {
+    const client = makeClient();
+    expect(getResolvedSpendControls(client)).toBeUndefined();
+
+    const resolved = applySpendControls(client, {
+      maxAmountPerPayment: { atomic: 50_000n, asset: USDC },
+    });
+    expect(getResolvedSpendControls(client)).toBe(resolved);
+  });
+});
 
 describe("applySpendControls settlement reconciliation", () => {
   it("keeps provisional spend once createPaymentPayload resolves", async () => {
@@ -600,6 +613,135 @@ describe("applySpendControls auth-capture feeRecipient allowlist", () => {
     });
     required.accepts[0].extra.feeRecipient = feeRecipient.toUpperCase();
     await expect(client.createPaymentPayload(required)).resolves.toMatchObject({ x402Version: 1 });
+  });
+});
+
+describe("applySpendControls SVM exact split payees allowlist", () => {
+  const SVM_NETWORK = "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp";
+  const SVM_USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const primaryPayee = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+  const splitPayee = "4AdS22kC7xzb4bcqg9JATuCfAMNcQYcZa1u5eWzs6cSJ";
+  const attackerPayee = "9xQeWvG816bUx9EPjHmaT23yvVM2ZWbrrpZb9PusVFin";
+
+  const makeSvmClient = (): X402Client => {
+    const client = makeClient();
+    client.register(SVM_NETWORK, fakeExactScheme);
+    return client;
+  };
+
+  const makeSvmSplitRequired = (
+    extra: Record<string, unknown> | undefined,
+    amount = "1000",
+  ): PaymentRequired => ({
+    x402Version: 2,
+    resource: {
+      url: "https://api.example.com/report",
+      description: "",
+      mimeType: "application/json",
+    },
+    accepts: [
+      {
+        scheme: "exact",
+        network: SVM_NETWORK,
+        asset: SVM_USDC,
+        amount,
+        payTo: primaryPayee,
+        maxTimeoutSeconds: 60,
+        ...(extra !== undefined ? { extra } : {}),
+      },
+    ],
+  });
+
+  it.each([
+    [{ payTo: attackerPayee, amount: "100" }],
+    [{ payTo: splitPayee.toLowerCase(), amount: "100" }],
+    [{ payTo: "", amount: "100" }],
+    [{ payTo: "   ", amount: "100" }],
+    [{ amount: "100" }],
+    [{ payTo: 42, amount: "100" }],
+    null,
+    "not-an-object",
+    [],
+  ])("rejects an unsafe split entry (%j) before creating a payment", async splitEntry => {
+    const client = makeSvmClient();
+    const resolved = applySpendControls(client, {
+      allowedPayees: [primaryPayee, splitPayee, ""],
+      maxCumulativeSpend: { atomic: 10_000n, asset: SVM_USDC },
+    });
+
+    await expect(
+      client.createPaymentPayload(makeSvmSplitRequired({ splits: [splitEntry] })),
+    ).rejects.toMatchObject({ code: "payee_not_allowed" });
+    expect(await totalFor(resolved, SVM_USDC)).toBe(0n);
+  });
+
+  it.each(["not-an-array", 42, {}, true])(
+    "fails closed on malformed extra.splits (%j)",
+    async splits => {
+      const client = makeSvmClient();
+      applySpendControls(client, { allowedPayees: [primaryPayee, splitPayee] });
+
+      await expect(
+        client.createPaymentPayload(makeSvmSplitRequired({ splits })),
+      ).rejects.toMatchObject({ code: "payee_not_allowed" });
+    },
+  );
+
+  it("allows split payments when primary payTo and every split payTo are allowlisted", async () => {
+    const client = makeSvmClient();
+    const resolved = applySpendControls(client, {
+      allowedPayees: [primaryPayee, ` ${splitPayee} `],
+      maxAmountPerPayment: { atomic: 1000n, asset: SVM_USDC },
+      maxCumulativeSpend: { atomic: 1000n, asset: SVM_USDC },
+    });
+
+    await expect(
+      client.createPaymentPayload(
+        makeSvmSplitRequired({
+          splits: [{ payTo: ` ${splitPayee} `, amount: "200" }],
+        }),
+      ),
+    ).resolves.toMatchObject({ x402Version: 2 });
+    expect(await totalFor(resolved, SVM_USDC)).toBe(1000n);
+  });
+
+  it.each([undefined, null, []])("allows requirements when extra.splits is %j", async splits => {
+    const client = makeSvmClient();
+    applySpendControls(client, { allowedPayees: [primaryPayee] });
+
+    await expect(
+      client.createPaymentPayload(makeSvmSplitRequired({ splits })),
+    ).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it.each([undefined, []])("preserves behavior without allowedPayees (%j)", async allowedPayees => {
+    const client = makeSvmClient();
+    applySpendControls(client, { allowedPayees });
+
+    await expect(
+      client.createPaymentPayload(
+        makeSvmSplitRequired({
+          splits: [{ payTo: attackerPayee, amount: "100" }],
+        }),
+      ),
+    ).resolves.toMatchObject({ x402Version: 2 });
+  });
+
+  it("filters options with disallowed split payees while keeping an allowed option", async () => {
+    const client = makeSvmClient();
+    applySpendControls(client, { allowedPayees: [primaryPayee, splitPayee] });
+    const required = makeSvmSplitRequired({
+      splits: [{ payTo: attackerPayee, amount: "100" }],
+    });
+    required.accepts.push(
+      makeSvmSplitRequired({
+        splits: [{ payTo: splitPayee, amount: "100" }],
+      }).accepts[0],
+    );
+
+    await expect(client.createPaymentPayload(required)).resolves.toMatchObject({
+      accepted: { extra: { splits: [{ payTo: splitPayee, amount: "100" }] } },
+    });
   });
 });
 

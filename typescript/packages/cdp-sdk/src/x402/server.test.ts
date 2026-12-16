@@ -654,6 +654,34 @@ describe("createX402Server", () => {
       expect(passedRoutes["GET /report"].accepts.extra?.paymentFlow).toBeUndefined();
     });
 
+    it("preserves extra.splits on Solana exact RouteConfig and fills vacant primary payTo", async () => {
+      const { x402HTTPResourceServer } = await import("@x402/core/server");
+      const splits = [{ payTo: "4AdS22kC7xzb4bcqg9JATuCfAMNcQYcZa1u5eWzs6cSJ", amount: "100" }];
+
+      const server = await createX402Server({
+        routes: {
+          "GET /split": {
+            accepts: [
+              {
+                scheme: "exact",
+                network: "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+                price: "$0.001",
+                payTo: "",
+                extra: { splits },
+              },
+            ],
+          },
+        },
+      });
+
+      const [, passedRoutes] = vi.mocked(x402HTTPResourceServer).mock.calls[0] as [
+        unknown,
+        Record<string, { accepts: Array<{ payTo: string; extra?: { splits?: typeof splits } }> }>,
+      ];
+      expect(passedRoutes["GET /split"].accepts[0].payTo).toBe(server.payToSvmAddress);
+      expect(passedRoutes["GET /split"].accepts[0].extra?.splits).toEqual(splits);
+    });
+
     it("throws when paymentFlow is set on a non-exact scheme", async () => {
       await expect(
         createX402Server({
@@ -743,6 +771,58 @@ describe("createX402Server", () => {
           routes: { "GET /report": { price: "$0.01", networks: ["bitcoin:mainnet"] } },
         }),
       ).rejects.toThrow('Unsupported network family for simplified route: "bitcoin:mainnet"');
+
+      expect(CdpClient).not.toHaveBeenCalled();
+    });
+
+    it("rejects a full-route batch accept with dynamic payTo before wallet provisioning", async () => {
+      const { CdpClient } = await import("../client/cdp.js");
+
+      await expect(
+        createX402Server({
+          routes: {
+            "GET /report": {
+              accepts: [
+                {
+                  scheme: "batch-settlement",
+                  price: "$0.01",
+                  network: "eip155:8453",
+                  payTo: () => MOCK_EVM_ADDRESS,
+                },
+              ],
+            },
+          } as unknown as CdpX402ServerConfig["routes"],
+        }),
+      ).rejects.toThrow(/needs a fixed `payTo` address/);
+
+      expect(CdpClient).not.toHaveBeenCalled();
+    });
+
+    it("rejects conflicting full-route batch receivers before wallet provisioning", async () => {
+      const { CdpClient } = await import("../client/cdp.js");
+
+      await expect(
+        createX402Server({
+          routes: {
+            "GET /report": {
+              accepts: [
+                {
+                  scheme: "batch-settlement",
+                  price: "$0.01",
+                  network: "eip155:8453",
+                  payTo: MOCK_EVM_ADDRESS,
+                },
+                {
+                  scheme: "batch-settlement",
+                  price: "$0.02",
+                  network: "eip155:8453",
+                  payTo: "0x1111111111111111111111111111111111111111",
+                },
+              ],
+            },
+          } as unknown as CdpX402ServerConfig["routes"],
+        }),
+      ).rejects.toThrow(/use different `payTo` addresses/);
 
       expect(CdpClient).not.toHaveBeenCalled();
     });

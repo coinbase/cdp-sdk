@@ -75,11 +75,17 @@ if (APPROACH === "1") {
         description:
           "Usage-based billing — authorize up to $0.10, settle actual usage",
       },
+      "GET /batch": {
+        price: "$0.001",
+        scheme: ["batch-settlement", "exact"],
+        description: "High-frequency calls over one payment channel",
+      },
     },
   });
 
   app.use(paymentMiddlewareFromHTTPServer(server));
   app.get("/report", (_req, res) => res.json({ report: "..." }));
+  app.get("/batch", (_req, res) => res.json({ result: "..." }));
 
   // Settles a random amount at or below the route's authorized max, via setSettlementOverrides.
   function handleUsageRequest(res: express.Response, resultLabel: string) {

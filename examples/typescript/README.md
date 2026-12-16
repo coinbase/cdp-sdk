@@ -17,6 +17,8 @@ To run an example, use `pnpm tsx` followed by the path to the example file, for 
 pnpm tsx evm/createAccount.ts
 ```
 
+To see a reject rule override a matching accept rule, run [`evm/policies/createPolicyWithOverlappingRules.ts`](./evm/policies/createPolicyWithOverlappingRules.ts).
+
 ## x402 Payment Protocol
 
 Examples for paying for and gating x402-protected APIs with CDP-managed wallets live in [`x402/`](./x402). See the [x402 examples README](./x402/README.md) for setup, funding, and environment variables.

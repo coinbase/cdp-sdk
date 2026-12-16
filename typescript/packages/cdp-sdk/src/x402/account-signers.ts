@@ -2,14 +2,21 @@
  * Pure CDP-account-to-x402-signer adapters.
  */
 
-import { address as toSolanaAddress, getTransactionEncoder } from "@solana/kit";
+import {
+  address as toSolanaAddress,
+  getBase58Encoder,
+  getTransactionEncoder,
+  getTransactionVersionDecoder,
+} from "@solana/kit";
 
 import { CHAIN_ID_TO_CDP_NETWORK } from "./constants.js";
 
 import type { EvmAccount } from "../accounts/evm/types.js";
 import type { SignTypedDataOptions } from "../client/evm/evm.types.js";
-import type { TransactionSigner } from "@solana/kit";
+import type { SignMessageOptions } from "../client/solana/solana.types.js";
+import type { SignatureBytes, SignatureDictionary } from "@solana/kit";
 import type { ClientEvmSigner } from "@x402/evm";
+import type { BatchClientSigner } from "@x402/svm/batch-settlement/client";
 import type { Address, Hex } from "viem";
 
 /**
@@ -126,6 +133,17 @@ export interface CdpSolanaAccount {
   signTransaction(options: { transaction: string }): Promise<{ signedTransaction: string }>;
 }
 
+/** A CDP Solana account with message signing, required for batch-settlement vouchers. */
+export type CdpSolanaBatchAccount = CdpSolanaAccount & {
+  signMessage(options: Pick<SignMessageOptions, "message" | "encoding">): Promise<{
+    /** Base58-encoded Ed25519 signature. */
+    signature: string;
+  }>;
+};
+
+/** A Solana signer that signs both transactions and arbitrary messages. */
+export type CdpSvmSigner = BatchClientSigner;
+
 type ShortVecLength = {
   value: number;
   bytesRead: number;
@@ -175,21 +193,88 @@ function resolveSignerIndex(transaction: any, signerAddress: string): number {
 }
 
 /**
+ * Locates a signer's 64-byte signature in a signed Solana transaction's wire bytes.
+ *
+ * Legacy and version-0 transactions put a shortvec-prefixed signature list before the message.
+ * Version-1 transactions put the message first and append exactly one signature per required
+ * signer, with no length prefix.
+ *
+ * @param signedBytes - Wire bytes of the signed transaction.
+ * @param messageBytes - Message bytes of the transaction that was sent for signing.
+ * @param signerIndex - Zero-based index of the signer among the required signers.
+ * @param signerCount - Number of required signers.
+ * @returns The signer's signature bytes.
+ */
+function extractSignature(
+  signedBytes: Uint8Array,
+  messageBytes: Uint8Array,
+  signerIndex: number,
+  signerCount: number,
+): Uint8Array {
+  let signatureOffset: number;
+  if (messageBytes.length > 0 && getTransactionVersionDecoder().decode(messageBytes) === 1) {
+    signatureOffset = signedBytes.length - (signerCount - signerIndex) * 64;
+    if (signedBytes.length < messageBytes.length + signerCount * 64 || signatureOffset < 0) {
+      throw new Error(
+        "Invalid Solana transaction wire format: signed transaction is missing signature bytes.",
+      );
+    }
+  } else {
+    const { value: signatureCount, bytesRead: signatureSectionOffset } =
+      decodeShortVecLength(signedBytes);
+    if (signerIndex >= signatureCount) {
+      throw new Error(
+        `Signer index ${signerIndex} is out of bounds for ${signatureCount} signatures.`,
+      );
+    }
+    signatureOffset = signatureSectionOffset + signerIndex * 64;
+  }
+  const signatureEnd = signatureOffset + 64;
+  if (signatureEnd > signedBytes.length) {
+    throw new Error(
+      "Invalid Solana transaction wire format: signed transaction is missing signature bytes.",
+    );
+  }
+  return new Uint8Array(signedBytes.slice(signatureOffset, signatureEnd));
+}
+
+/**
  * Converts a CDP Solana account into an x402-compatible `TransactionSigner`.
  *
  * Handles the translation between CDP's base64-encoded transaction strings and
- * `@solana/kit`'s compiled transaction objects.
+ * `@solana/kit`'s compiled transaction objects. Message signing sends the raw
+ * bytes as base64 and decodes CDP's base58 signature, which is what
+ * `batch-settlement` needs to sign vouchers.
  *
  * @param account - A CDP Solana account from `cdpClient.solana.getOrCreateAccount()`
- * @returns A `TransactionSigner` compatible with `@x402/svm`'s `registerExactSvmScheme`
+ * @returns A signer compatible with `@x402/svm`'s `registerExactSvmScheme` and `BatchSvmScheme`
  */
-export function cdpSolanaAccountToSvmSigner(account: CdpSolanaAccount): TransactionSigner {
+export function cdpSolanaAccountToSvmSigner(account: CdpSolanaAccount): CdpSvmSigner {
   const signerAddress = toSolanaAddress(account.address);
   const signerAddressKey = signerAddress as string;
   const encoder = getTransactionEncoder();
+  const base58Encoder = getBase58Encoder();
 
   return {
     address: signerAddress,
+    async signMessages(messages) {
+      const accountWithMessageSigning = account as Partial<CdpSolanaBatchAccount>;
+      const signMessage = accountWithMessageSigning.signMessage;
+      if (typeof signMessage !== "function") {
+        throw new Error("Batch-settlement requires an account with signMessage support.");
+      }
+      return Promise.all(
+        messages.map(async message => {
+          const { signature } = await signMessage.call(account, {
+            message: Buffer.from(message.content).toString("base64"),
+            encoding: "base64",
+          });
+          return Object.freeze({
+            [signerAddressKey]: base58Encoder.encode(signature) as SignatureBytes,
+          }) as SignatureDictionary;
+        }),
+      );
+    },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     async signTransactions(transactions: readonly any[]): Promise<readonly any[]> {
       const results = [];
@@ -200,25 +285,16 @@ export function cdpSolanaAccountToSvmSigner(account: CdpSolanaAccount): Transact
         const { signedTransaction } = await account.signTransaction({
           transaction: base64Transaction,
         });
-        const signedBytes = Buffer.from(signedTransaction, "base64");
-        const { value: signatureCount, bytesRead: signatureSectionOffset } =
-          decodeShortVecLength(signedBytes);
-        if (signerIndex >= signatureCount) {
-          throw new Error(
-            `Signer index ${signerIndex} is out of bounds for ${signatureCount} signatures.`,
-          );
-        }
-        const signatureOffset = signatureSectionOffset + signerIndex * 64;
-        const signatureEnd = signatureOffset + 64;
-        if (signatureEnd > signedBytes.length) {
-          throw new Error(
-            "Invalid Solana transaction wire format: signed transaction is missing signature bytes.",
-          );
-        }
-        const signature = new Uint8Array(signedBytes.slice(signatureOffset, signatureEnd));
+        const signedBytes = new Uint8Array(Buffer.from(signedTransaction, "base64"));
+        const signature = extractSignature(
+          signedBytes,
+          new Uint8Array(transaction.messageBytes),
+          signerIndex,
+          Object.keys(transaction.signatures).length,
+        );
         results.push({ [signerAddressKey]: signature });
       }
       return results;
     },
-  } as TransactionSigner;
+  } as CdpSvmSigner;
 }

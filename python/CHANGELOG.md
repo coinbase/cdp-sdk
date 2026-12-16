@@ -2,6 +2,13 @@
 
 <!-- towncrier release notes start -->
 
+## [1.54.2] - 2026-12-16
+
+### Improved Documentation
+
+- Documented that a matching reject rule takes precedence over a matching accept rule for the same operation, regardless of rule order.
+
+
 ## [1.54.1] - 2026-12-09
 
 ### Bugfixes

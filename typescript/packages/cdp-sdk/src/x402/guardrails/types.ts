@@ -175,7 +175,8 @@ export type SpendControls = {
   allowedAssets?: Asset[];
   /**
    * Allowed payment recipients. When set, fee-bearing requirements with a non-zero
-   * `extra.maxFeeBps` also require a non-zero `extra.feeRecipient` in this allowlist.
+   * `extra.maxFeeBps` also require a non-zero `extra.feeRecipient` in this allowlist,
+   * and split payments require every `extra.splits[].payTo` in this allowlist.
    * Omitted or empty means unrestricted.
    */
   allowedPayees?: Address[];

@@ -76,10 +76,17 @@ import { assertBuilderCode, declareServerBuilderCodeExtension } from "./builder-
 import {
   baseMainnetCaip2,
   baseSepoliaCaip2,
+  networkFamily,
   solanaMainnetCaip2,
   solanaDevnetCaip2,
 } from "./constants.js";
 import { createCdpFacilitatorClient } from "./facilitator.js";
+import {
+  assertBatchNetworkSupported,
+  BATCH_SETTLEMENT_SCHEME,
+  validateBatchSettlementAccepts,
+  planBatchSettlementRegistrations,
+} from "./server-batch-settlement.js";
 import {
   getCdpDefaultSchemes,
   getCdpExtensionRegistrations,
@@ -154,10 +161,16 @@ export const CDP_SERVER_DEVELOPMENT_NETWORKS: readonly string[] = [
  *   and the server settles the actual amount charged (≤ max), via Permit2 on
  *   EVM and a payment channel on Solana.
  *
- * Both support EVM and Solana networks. Solana `upto` delegates voucher signing
- * to the facilitator.
+ * - `"batch-settlement"` — Reuses an off-chain voucher channel across many
+ *   requests; the route price is a per-request ceiling. EVM only: the facilitator
+ *   holds the vouchers and claims them. Self-managed or Solana batch needs a custom
+ *   `x402ResourceServer` (see `getCdpBatchSettlementSchemes`).
+ *
+ * `"exact"` and `"upto"` support EVM and Solana networks. Solana `upto` delegates
+ * voucher signing to the facilitator. `"batch-settlement"` is registered on demand,
+ * only for the networks a route uses.
  */
-export type CdpPaymentScheme = "exact" | "upto";
+export type CdpPaymentScheme = "exact" | "upto" | "batch-settlement";
 
 /**
  * Payment flows supported on the simplified CDP route format.
@@ -191,21 +204,26 @@ export interface CdpRouteConfig {
   /** Human-readable description of what this route provides. */
   description?: string;
   /**
-   * Payment scheme to use for this route.
+   * Payment scheme, or an ordered list of schemes, to use for this route.
    *
-   * Defaults to `"exact"`. Both `"exact"` and `"upto"` support Base and
-   * Solana out of the box — see {@link CdpPaymentScheme}.
+   * Defaults to `"exact"`. `"exact"` and `"upto"` support Base and Solana
+   * out of the box — see {@link CdpPaymentScheme}.
+   *
+   * A list advertises one accept per scheme and network, in list order. Clients
+   * pay the first accept they support, so `["batch-settlement", "exact"]`
+   * prefers batch and falls back to `exact`, while `["exact", "batch-settlement"]`
+   * never leads a batch-capable client to batch.
    */
-  scheme?: CdpPaymentScheme;
+  scheme?: CdpPaymentScheme | CdpPaymentScheme[];
   /**
-   * Payment flow for this route. Exact-scheme only.
+   * Payment flow for this route. Applies to the `"exact"` accepts only.
    *
    * Defaults to `"authorization"` (the x402 protocol default) when omitted.
    * `"upfront"` settles on-chain before the route handler runs, and is
-   * stamped onto every payment option this route expands to — including the
-   * default Base and Solana networks when `networks` is omitted.
+   * stamped onto every `"exact"` payment option this route expands to —
+   * including the default Base and Solana networks when `networks` is omitted.
    *
-   * Throws if set on a non-`"exact"` scheme. For other schemes, pass a
+   * Throws if the route has no `"exact"` scheme. For other schemes, pass a
    * full x402 route with `accepts[].extra.paymentFlow`.
    */
   paymentFlow?: CdpPaymentFlow;
@@ -213,7 +231,8 @@ export interface CdpRouteConfig {
    * CAIP-2 network identifiers for which the route accepts payments.
    * Defaults to `CDP_SERVER_DEFAULT_NETWORKS` (Base mainnet + Solana mainnet),
    * or `CDP_SERVER_DEVELOPMENT_NETWORKS` (Base Sepolia + Solana Devnet) when
-   * `environment` is `"development"`.
+   * `environment` is `"development"`. The `"batch-settlement"` default is the
+   * EVM network only, and a Solana network is rejected for it.
    */
   networks?: string[];
   /**
@@ -499,28 +518,77 @@ async function provisionServerAccounts(
  */
 
 /**
- * Classifies a CAIP-2 network identifier into a receiver-wallet family.
+ * Returns the default networks for a simplified route scheme that omits `networks`.
+ * `"exact"` and `"upto"` cover Base + Solana; `"batch-settlement"` covers EVM only,
+ * because Solana batch is self-managed.
  *
- * @param network - CAIP-2 network identifier, e.g. `"eip155:8453"`.
- * @returns `"evm"` for `eip155:*`, `"svm"` for `solana:*`, otherwise `"other"`.
- */
-function networkFamily(network: string): "evm" | "svm" | "other" {
-  if (network.startsWith("eip155:")) return "evm";
-  if (network.startsWith("solana:")) return "svm";
-  return "other";
-}
-
-/**
- * Returns the default networks for a simplified route that omits `networks`.
- * Both supported schemes (`"exact"` and `"upto"`) cover Base + Solana.
- *
+ * @param scheme - The simplified route scheme.
  * @param environment - Deployment environment controlling mainnet vs testnet defaults.
  * @returns The default CAIP-2 networks.
  */
-function getDefaultNetworks(environment: "production" | "development"): readonly string[] {
+function getDefaultNetworks(
+  scheme: CdpPaymentScheme,
+  environment: "production" | "development",
+): readonly string[] {
+  if (scheme === BATCH_SETTLEMENT_SCHEME) {
+    return environment === "development"
+      ? CDP_SERVER_DEVELOPMENT_EVM_NETWORKS
+      : CDP_SERVER_DEFAULT_EVM_NETWORKS;
+  }
   return environment === "development"
     ? CDP_SERVER_DEVELOPMENT_NETWORKS
     : CDP_SERVER_DEFAULT_NETWORKS;
+}
+
+/**
+ * Normalizes a simplified route's `scheme` to an ordered list, defaulting to `["exact"]`.
+ * Order is the order of the accepts the route advertises, and clients pay the first one
+ * they can, so list the preferred scheme first.
+ *
+ * @param scheme - The raw `scheme` value from a simplified route config.
+ * @returns The validated, de-duplicated schemes in route order.
+ */
+function resolveRouteSchemes(scheme: unknown): CdpPaymentScheme[] {
+  const requested = scheme === undefined ? ["exact"] : Array.isArray(scheme) ? scheme : [scheme];
+  if (requested.length === 0) {
+    throw new Error("Simplified route `scheme` must not be an empty array.");
+  }
+  const schemes = requested.map(assertValidSimplifiedScheme);
+  if (new Set(schemes).size !== schemes.length) {
+    throw new Error(`Simplified route \`scheme\` lists a scheme twice: ${schemes.join(", ")}.`);
+  }
+  return schemes;
+}
+
+/**
+ * Resolves the networks a simplified route offers one scheme on.
+ *
+ * When a route lists multiple schemes (e.g. `["batch-settlement", "exact"]`) alongside explicit
+ * multi-family `networks`, `batch-settlement` is scoped to the EVM subset of those networks —
+ * matching the EVM-only default behavior — while other schemes receive the full list. When
+ * `batch-settlement` is the sole scheme, explicit `networks` are returned as-is so non-EVM entries
+ * are rejected during validation.
+ *
+ * @param route - Simplified CDP route config.
+ * @param scheme - The scheme whose networks are wanted.
+ * @param environment - Deployment environment controlling default network selection.
+ * @param schemesCount - Total number of schemes configured on the route.
+ * @returns The route's resolved networks for `scheme`.
+ */
+function routeNetworksForScheme(
+  route: CdpRouteConfig,
+  scheme: CdpPaymentScheme,
+  environment: "production" | "development",
+  schemesCount = 1,
+): readonly string[] {
+  if (route.networks === undefined) {
+    return getDefaultNetworks(scheme, environment);
+  }
+  if (scheme === BATCH_SETTLEMENT_SCHEME && schemesCount > 1) {
+    const evmNetworks = route.networks.filter(network => networkFamily(network) === "evm");
+    return evmNetworks.length > 0 ? evmNetworks : route.networks;
+  }
+  return route.networks;
 }
 
 /**
@@ -539,7 +607,10 @@ function routeNetworkFamilies(
     const accepts = Array.isArray(route.accepts) ? route.accepts : [route.accepts];
     networks = accepts.map(option => option.network as string);
   } else {
-    networks = [...(route.networks ?? getDefaultNetworks(environment))];
+    const schemes = resolveRouteSchemes(route.scheme);
+    networks = schemes.flatMap(scheme => [
+      ...routeNetworksForScheme(route, scheme, environment, schemes.length),
+    ]);
   }
   return {
     evm: networks.some(network => networkFamily(network) === "evm"),
@@ -569,12 +640,15 @@ function requiredNetworkFamilies(
 
 /**
  * Throws when `paymentFlow` is set on a simplified route that cannot use it:
- * unknown flow names, or any scheme other than `"exact"`.
+ * unknown flow names, or a route with no `"exact"` scheme.
  *
  * @param route - Simplified CDP route config being converted.
- * @param scheme - Resolved scheme for the route (`"exact"` or `"upto"`).
+ * @param schemes - Resolved schemes for the route.
  */
-function assertPaymentFlowCompatible(route: CdpRouteConfig, scheme: CdpPaymentScheme): void {
+function assertPaymentFlowCompatible(
+  route: CdpRouteConfig,
+  schemes: readonly CdpPaymentScheme[],
+): void {
   if (route.paymentFlow === undefined) return;
   if (!CDP_EXACT_PAYMENT_FLOWS.has(route.paymentFlow)) {
     throw new Error(
@@ -582,10 +656,10 @@ function assertPaymentFlowCompatible(route: CdpRouteConfig, scheme: CdpPaymentSc
         `The simplified route format only supports "authorization" (default) and "upfront".`,
     );
   }
-  if (scheme !== "exact") {
+  if (!schemes.includes("exact")) {
     throw new Error(
       `paymentFlow is only supported on the "exact" scheme. ` +
-        `Route uses scheme "${scheme}". Omit paymentFlow, or pass a full x402 route ` +
+        `Route uses scheme "${schemes.join('", "')}". Omit paymentFlow, or pass a full x402 route ` +
         `with accepts[].extra.paymentFlow to configure other schemes.`,
     );
   }
@@ -600,6 +674,7 @@ function assertPaymentFlowCompatible(route: CdpRouteConfig, scheme: CdpPaymentSc
 const CDP_SIMPLIFIED_ROUTE_SCHEMES: ReadonlySet<string> = new Set<CdpPaymentScheme>([
   "exact",
   "upto",
+  BATCH_SETTLEMENT_SCHEME,
 ]);
 
 /**
@@ -629,6 +704,9 @@ function assertValidSimplifiedScheme(scheme: unknown): CdpPaymentScheme {
  * has already created real receiver wallets for the (wrongly) inferred
  * network families.
  *
+ * Also rejects `batch-settlement` accepts on non-EVM networks, since only the
+ * facilitator-managed EVM scheme is served here.
+ *
  * @param routes - Map of route patterns to simplified or full x402 route configs.
  * @param environment - Deployment environment controlling default network selection.
  */
@@ -636,23 +714,36 @@ function validateRouteSemantics(
   routes: Record<string, CdpRouteConfig | RouteConfig>,
   environment: "production" | "development",
 ): void {
+  const fullRouteBatchAccepts: unknown[] = [];
   for (const route of Object.values(routes)) {
-    if ("accepts" in route) continue;
-    const scheme = assertValidSimplifiedScheme(route.scheme ?? "exact");
-    assertPaymentFlowCompatible(route, scheme);
-    const networks = route.networks ?? getDefaultNetworks(environment);
-    if (networks.length === 0) {
-      throw new Error("Simplified route must include at least one network.");
+    if ("accepts" in route) {
+      const accepts = Array.isArray(route.accepts) ? route.accepts : [route.accepts];
+      fullRouteBatchAccepts.push(
+        ...accepts.filter(option => option.scheme === BATCH_SETTLEMENT_SCHEME),
+      );
+      continue;
     }
-    for (const network of networks) {
-      if (networkFamily(network) === "other") {
-        throw new Error(
-          `Unsupported network family for simplified route: "${network}". ` +
-            `Simplified routes only support "eip155:*" (EVM) and "solana:*" networks.`,
-        );
+    const schemes = resolveRouteSchemes(route.scheme);
+    assertPaymentFlowCompatible(route, schemes);
+    for (const scheme of schemes) {
+      const networks = routeNetworksForScheme(route, scheme, environment, schemes.length);
+      if (networks.length === 0) {
+        throw new Error("Simplified route must include at least one network.");
+      }
+      for (const network of networks) {
+        if (networkFamily(network) === "other") {
+          throw new Error(
+            `Unsupported network family for simplified route: "${network}". ` +
+              `Simplified routes only support "eip155:*" (EVM) and "solana:*" networks.`,
+          );
+        }
+        if (scheme === BATCH_SETTLEMENT_SCHEME) {
+          assertBatchNetworkSupported(network);
+        }
       }
     }
   }
+  validateBatchSettlementAccepts(fullRouteBatchAccepts);
 }
 
 /**
@@ -741,54 +832,56 @@ function convertCdpRoute(
   environment: "production" | "development",
   available: NetworkFamilies,
 ): RouteConfig {
-  const scheme = route.scheme ?? "exact";
-  assertPaymentFlowCompatible(route, scheme);
+  const schemes = resolveRouteSchemes(route.scheme);
+  assertPaymentFlowCompatible(route, schemes);
   const usingDefaultNetworks = route.networks === undefined;
-  const defaultNetworks = getDefaultNetworks(environment);
-  /*
-   * For default networks, drop families that have no receiver address so a
-   * partial payToConfig (e.g. EVM-only) doesn't fail on an unused default
-   * network. Explicit `networks` are always honored (and validated) as-is.
-   */
-  const networks = usingDefaultNetworks
-    ? defaultNetworks.filter(network => {
-        const family = networkFamily(network);
-        if (family === "evm") return available.evm;
-        if (family === "svm") return available.svm;
-        return true;
-      })
-    : route.networks!;
+  const maxTimeoutSeconds = route.maxTimeoutSeconds ?? 300;
 
-  if (networks.length === 0) {
+  const accepts = schemes.flatMap(scheme => {
+    /*
+     * For default networks, drop families that have no receiver address so a
+     * partial payToConfig (e.g. EVM-only) doesn't fail on an unused default
+     * network. Explicit `networks` are always honored (and validated) as-is.
+     */
+    const resolved = routeNetworksForScheme(route, scheme, environment, schemes.length);
+    const networks = usingDefaultNetworks
+      ? resolved.filter(network => {
+          const family = networkFamily(network);
+          if (family === "evm") return available.evm;
+          if (family === "svm") return available.svm;
+          return true;
+        })
+      : resolved;
+
+    return networks.map(network => {
+      const family = networkFamily(network);
+      if (family === "other") {
+        throw new Error(
+          `Cannot resolve payTo for network "${network}": unrecognised network family.`,
+        );
+      }
+      const payTo = family === "evm" ? (evmAddress as string) : (svmAddress as string);
+      assertNonEmptyPayTo(payTo, network);
+      return {
+        scheme,
+        price: route.price,
+        network: network as `${string}:${string}`,
+        payTo,
+        maxTimeoutSeconds,
+        ...(scheme === "exact" && route.paymentFlow === "upfront"
+          ? { extra: { paymentFlow: "upfront" as const } }
+          : {}),
+      };
+    });
+  });
+
+  if (accepts.length === 0) {
     throw new Error(
-      `No receiver address available for any default network of scheme "${scheme}". ` +
+      `No receiver address available for any default network of scheme "${schemes.join('", "')}". ` +
         `Provide a receiver address via payToConfig (e.g. { type: "address", evm: "0x...", solana: "..." }), ` +
         `set explicit \`networks\` on the route, or use payToConfig: { type: "eoa" } to auto-provision a CDP wallet.`,
     );
   }
-
-  const maxTimeoutSeconds = route.maxTimeoutSeconds ?? 300;
-
-  const accepts = networks.map(network => {
-    const payTo = network.startsWith("eip155:")
-      ? (evmAddress as string)
-      : network.startsWith("solana:")
-        ? (svmAddress as string)
-        : (() => {
-            throw new Error(
-              `Cannot resolve payTo for network "${network}": unrecognised network family.`,
-            );
-          })();
-    assertNonEmptyPayTo(payTo, network);
-    return {
-      scheme,
-      price: route.price,
-      network: network as `${string}:${string}`,
-      payTo,
-      maxTimeoutSeconds,
-      ...(route.paymentFlow === "upfront" ? { extra: { paymentFlow: "upfront" as const } } : {}),
-    };
-  });
 
   return {
     accepts: accepts.length === 1 ? accepts[0]! : accepts,
@@ -882,7 +975,7 @@ function resolveRoutes(
   svmAddress: string,
   environment: "production" | "development",
   builderCode?: BuilderCodeRequiredExtension,
-): RoutesConfig {
+): Record<string, RouteConfig> {
   const result: Record<string, RouteConfig> = {};
   const available: NetworkFamilies = { evm: evmAddress !== "", svm: svmAddress !== "" };
 
@@ -1101,6 +1194,10 @@ export class X402Server extends x402HTTPResourceServer {
       environment,
       builderCodeDeclaration,
     );
+
+    for (const scheme of planBatchSettlementRegistrations(resolvedRoutes)) {
+      resourceServer.register(scheme.network, scheme.server);
+    }
 
     const instance = new X402Server(
       resourceServer,

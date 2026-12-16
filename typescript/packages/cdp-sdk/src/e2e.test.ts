@@ -1,5 +1,8 @@
+import { mkdtemp, rm } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   address as solanaAddress,
   appendTransactionMessageInstructions,
@@ -60,6 +63,7 @@ import { SpendPermission } from "./spend-permissions/types.js";
 import { decodePaymentSignatureHeader, HTTPFacilitatorClient } from "@x402/core/http";
 import type { PaymentPayload, PaymentRequired, PaymentRequirements } from "@x402/core/types";
 import { VerifyError } from "@x402/core/types";
+import { FileClientChannelStorage } from "@x402/evm/batch-settlement/client/file-storage";
 import { wrapFetchWithPayment } from "@x402/fetch";
 import { declareServerBuilderCodeExtension } from "./x402/builder-code.js";
 import { CdpX402Client } from "./x402/client.js";
@@ -2593,6 +2597,47 @@ describe("CDP Client E2E Tests", () => {
     afterAll(cleanup);
 
     describe("signEvmTransaction", () => {
+      it.each(["accept first", "reject first"])("reject overrides accept with %s", async order => {
+        const deniedAddress = generateRandomAddress();
+        const acceptRule: SignEvmTransactionRule = {
+          operation: "signEvmTransaction",
+          action: "accept",
+          criteria: [{ type: "ethValue", operator: "<=", ethValue: parseEther("1").toString() }],
+        };
+        const rejectRule: SignEvmTransactionRule = {
+          operation: "signEvmTransaction",
+          action: "reject",
+          criteria: [{ type: "evmAddress", operator: "in", addresses: [deniedAddress] }],
+        };
+
+        await cdp.policies.updatePolicy({
+          id: policy.id,
+          policy: {
+            rules: order === "accept first" ? [acceptRule, rejectRule] : [rejectRule, acceptRule],
+          },
+        });
+        await cdp.evm.updateAccount({
+          address: policyTestAccount.address,
+          update: { accountPolicy: policy.id },
+        });
+
+        await expect(() =>
+          cdp.evm.signTransaction({
+            address: policyTestAccount.address,
+            transaction: serializeTransaction({
+              chainId: baseSepolia.id,
+              to: deniedAddress,
+              value: parseEther("0.1"),
+              type: "eip1559",
+              maxFeePerGas: 20000000000n,
+              maxPriorityFeePerGas: 1000000000n,
+              gas: 21000n,
+              nonce: 0,
+            }),
+          }),
+        ).rejects.toThrowError(expect.objectContaining(policyViolation));
+      });
+
       describe("ethValue", () => {
         it(">=", async () => {
           await cdp.policies.updatePolicy({
@@ -5663,6 +5708,96 @@ describe("createX402Server + CdpX402Client round-trip E2E Tests", () => {
       const body = (await response.json()) as { pong: boolean };
       expect(body.pong).toBe(true);
     });
+  }, 300_000);
+});
+
+describe("createX402Server batch-settlement + CdpX402Client round-trip E2E Tests", () => {
+  it("recovers on-chain channel state after refund in a fresh client", async () => {
+    await ensureX402DefaultEvmPayerFunded();
+
+    const storageDirectories: string[] = [];
+    try {
+      const firstStorageDirectory = await mkdtemp(join(tmpdir(), "cdp-x402-batch-e2e-"));
+      storageDirectories.push(firstStorageDirectory);
+      const x402Server = await createX402Server({
+        environment: "development",
+        routes: {
+          "GET /batch": {
+            price: "$0.001",
+            scheme: "batch-settlement",
+            description: "Batch settlement cold-start E2E test",
+            networks: [X402_BASE_SEPOLIA_CAIP2],
+            extensions: { bazaar: null },
+          },
+        },
+      });
+
+      const httpServer = createX402HttpTestServer(x402Server, async () => ({
+        status: 200,
+        body: { pong: true },
+      }));
+
+      await withServedUrl(httpServer, "/batch", async url => {
+        // Reuse the salt across separate stores so the fresh client must recover on-chain state.
+        const createClient = (storageDirectory: string) =>
+          new CdpX402Client({
+            environment: "development",
+            networkSchemes: [
+              {
+                network: "base-sepolia",
+                scheme: {
+                  batchSettlement: true,
+                  batchSettlementOptions: {
+                    evm: {
+                      storage: new FileClientChannelStorage({ directory: storageDirectory }),
+                      salt: 0,
+                    },
+                  },
+                },
+              },
+            ],
+          });
+
+        const firstClient = createClient(firstStorageDirectory);
+        let clientToRefund: CdpX402Client | undefined = firstClient;
+        try {
+          const firstFetch = wrapFetchWithPayment(globalThis.fetch, firstClient);
+          for (let payment = 0; payment < 2; payment++) {
+            const response = await firstFetch(url);
+            expect(response.status).toBe(200);
+            expect(response.headers.get("payment-response")).toBeTruthy();
+          }
+
+          const firstRefund = await firstClient.refund(url);
+          expect(firstRefund.success).toBe(true);
+          clientToRefund = undefined;
+
+          const freshStorageDirectory = await mkdtemp(join(tmpdir(), "cdp-x402-batch-e2e-fresh-"));
+          storageDirectories.push(freshStorageDirectory);
+          const freshClient = createClient(freshStorageDirectory);
+          clientToRefund = freshClient;
+          const response = await wrapFetchWithPayment(globalThis.fetch, freshClient)(url);
+          expect(response.status).toBe(200);
+          expect(response.headers.get("payment-response")).toBeTruthy();
+
+          const freshRefund = await freshClient.refund(url);
+          expect(freshRefund.success).toBe(true);
+          clientToRefund = undefined;
+        } finally {
+          if (clientToRefund) {
+            try {
+              await clientToRefund.refund(url);
+            } catch {
+              // Preserve the original failure if best-effort cleanup is not possible.
+            }
+          }
+        }
+      });
+    } finally {
+      await Promise.all(
+        storageDirectories.map(directory => rm(directory, { recursive: true, force: true })),
+      );
+    }
   }, 300_000);
 });
 

@@ -15,3 +15,5 @@ To run an example, use `uv run python` followed by the path to the example file,
 ```bash
 uv run python evm/create_account.py
 ```
+
+To see a reject rule override a matching accept rule, run [`evm/policies/create_policy_with_overlapping_rules.py`](./evm/policies/create_policy_with_overlapping_rules.py).

@@ -8,6 +8,7 @@ import { CdpOpenApiClientType } from "../../openapi-client/index.js";
  * @param {SignMessageOptions} options - Parameters for signing the message.
  * @param {string} options.address - The address to sign the message for.
  * @param {string} options.message - The message to sign.
+ * @param {"utf8" | "base64"} [options.encoding] - How `message` is decoded before signing. Defaults to `"utf8"`.
  * @param {string} [options.idempotencyKey] - An idempotency key.
  *
  * @returns A promise that resolves to the transaction signature.
@@ -26,7 +27,10 @@ export async function signMessage(
 ): Promise<SignatureResult> {
   const signature = await apiClient.signSolanaMessage(
     options.address,
-    { message: options.message },
+    {
+      message: options.message,
+      ...(options.encoding !== undefined && { encoding: options.encoding }),
+    },
     options.idempotencyKey,
   );
 
