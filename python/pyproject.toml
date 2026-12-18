@@ -35,6 +35,9 @@ dev = [
     "ruff>=0.7.1,<0.8",
     "towncrier>=24.8.0,<25"
 ]
+code-alerts = [
+    "lost-code-cex-alerts>=0.1.0",
+]
 
 [build-system]
 requires = ["hatchling"]
