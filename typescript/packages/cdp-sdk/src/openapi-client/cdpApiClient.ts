@@ -144,11 +144,14 @@ export const cdpApiClient = async <T>(
 
   validateCall(config);
 
-  // Add idempotency key to the request headers if provided
-  const configWithIdempotencyKey = addIdempotencyKey(config, idempotencyKey);
+  // Discovery expects repeated filter keys (tags=a&tags=b). Axios adds [] by default.
+  const request =
+    config.url === "/v2/x402/discovery/search"
+      ? { paramsSerializer: { indexes: null }, ...config }
+      : config;
 
   try {
-    const response = await axiosInstance(configWithIdempotencyKey);
+    const response = await axiosInstance(addIdempotencyKey(request, idempotencyKey));
     return response.data as T;
   } catch (error) {
     if (error instanceof UserInputValidationError) {
