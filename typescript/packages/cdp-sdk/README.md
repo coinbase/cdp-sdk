@@ -977,6 +977,9 @@ SolanaAccount supports the following actions:
 
 You can use the policies SDK to manage sets of rules that govern the behavior of accounts and projects, such as enforce allowlists and denylists.
 
+> [!IMPORTANT]
+> A policy only restricts the operations its rules target. An operation that no rule targets is accepted by default, which `simulate` reports as `no_rule_for_operation`. For example, a policy whose only rules are for `sendEvmTransaction` still accepts any `signEvmTransaction`, `signEvmMessage` or `signEvmHash` request. Add a rule for each operation you want to restrict.
+
 ### Create a Project-level policy that applies to all accounts
 
 This policy will accept any account sending less than a specific amount of ETH to a specific address.
@@ -985,7 +988,7 @@ This policy will accept any account sending less than a specific amount of ETH t
 const policy = await cdp.policies.createPolicy({
   policy: {
     scope: "project",
-    description: "Project-wide Allowlist Policy",
+    description: "Project Allowlist Policy",
     rules: [
       {
         action: "accept",
